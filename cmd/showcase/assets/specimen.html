@@ -1,0 +1,58 @@
+{{define "specimen"}}<!doctype html>
+<html lang="en" {{if ne .Theme "light"}}data-brand-dark{{end}}>
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shared elements — Label</title>
+<link id="pack-style" rel="stylesheet" href="/pack.css?pack={{.Current.Name}}&amp;theme={{.Theme}}">
+<link rel="stylesheet" href="/label/ui/common.css">
+<link rel="stylesheet" href="/label/ui/specimen.css">
+<script src="/assets/specimen.js" defer></script>
+</head>
+<body class="bb-ui bb-specimen" data-pack="{{.Current.Name}}" data-theme="{{.Theme}}">
+<a class="spec-skip" href="#work">Skip to the specimen</a>
+<header class="spec-toolbar">
+ <a href="/">Label examples</a>
+ <form id="appearance" method="get" action="/specimen">
+  <label for="pack">Pack</label><select id="pack" name="pack">{{range .Packs}}<option value="{{.Name}}" {{if eq $.Current.Name .Name}}selected{{end}}>{{.Title}}</option>{{end}}</select>
+  <label for="theme">Mode</label><select id="theme" name="theme"><option value="light" {{if eq .Theme "light"}}selected{{end}}>Light</option><option value="dark" {{if eq .Theme "dark"}}selected{{end}}>Dark</option><option value="system" {{if eq .Theme "system"}}selected{{end}}>System</option></select>
+  <button type="submit" class="spec-action">Apply</button>
+ </form>
+</header>
+<main id="work" tabindex="-1">
+ <header class="spec-heading"><h1>Shared elements</h1><p id="appearance-result" role="status">Local examples. Changes are kept on this page only.</p></header>
+ <noscript><p>JavaScript is off. Appearance changes reload this page; the form and dialog are static examples.</p></noscript>
+ <div class="spec-columns">
+ <section aria-labelledby="edit-title">
+  <h2 id="edit-title">Inspection reminder</h2>
+  <form id="reminder" novalidate>
+   <div class="spec-field"><label for="contact">Email address</label><input id="contact" type="email" value="crew@" required aria-invalid="true" aria-describedby="contact-hint contact-error" autocomplete="off"><p id="contact-hint" class="spec-hint">Where the inspection reminder would go.</p><div class="spec-error-slot"><p id="contact-error" class="field-error">Enter an email address, for example crew@example.org.</p></div></div>
+   <div class="spec-field"><label for="frequency">Reminder</label><select id="frequency"><option>One day before</option><option>One week before</option><option>On the inspection date</option></select></div>
+   <label class="spec-check"><input type="checkbox" id="include-parts" checked><span>Include the parts list and any outstanding inspection notes</span></label>
+   <div class="spec-actions"><button class="spec-action spec-action--primary" id="save" type="submit" disabled>Update preview</button><button class="spec-action" id="reset" type="reset">Reset fields</button></div>
+   <p class="spec-result" id="form-result" role="status"></p>
+  </form>
+ </section>
+ <section aria-labelledby="record-title">
+  <h2 id="record-title">Reading and status</h2>
+  <article class="spec-reading"><h3>Running rigging inspection</h3><p>Check the halyard and its attachment before the next session. The inspection is awaiting a second check.</p><dl><div><dt>Record</dt><dd>INSP-024</dd></div><div><dt>Due</dt><dd>12 December 2026</dd></div></dl></article>
+  <ul class="spec-states" aria-label="State examples"><li><span class="spec-status" data-state="success">Completed</span></li><li><span class="spec-status" data-state="warning">Needs a second check</span></li><li><span class="spec-status" data-state="failure">Inspection failed</span></li><li><span class="spec-status" data-state="unknown">Not recorded</span></li></ul>
+ </section>
+ </div>
+ <section aria-labelledby="actions-title">
+  <h2 id="actions-title">Actions and feedback</h2>
+  <div class="spec-actions"><button type="button" class="spec-action" id="busy-toggle" disabled>Show busy state</button><button type="button" class="spec-action" disabled>Unavailable action</button><button type="button" class="spec-action spec-action--danger" id="delete-open" disabled>Delete example note</button></div>
+  <div class="spec-notice" role="note"><h3>Reminder delivery is unavailable</h3><p>This example cannot send reminders. Your entries remain in the form.</p></div>
+ </section>
+ <section aria-labelledby="table-title">
+  <h2 id="table-title">Inspection records</h2>
+  <div class="spec-table-scroll" tabindex="0" role="region" aria-labelledby="table-title"><table><caption>Example records, including long and missing values</caption><colgroup><col class="spec-name-col"><col class="spec-count-col"><col class="spec-date-col"><col></colgroup><thead><tr><th scope="col">Equipment</th><th scope="col" class="spec-number">Checks left</th><th scope="col">Last inspection</th><th scope="col">State</th></tr></thead><tbody>
+   <tr><th scope="row">Training boat — running rigging and replacement halyard assembly</th><td class="spec-number spec-alert-cell">12</td><td>10 Dec 2026</td><td><span class="spec-status" data-state="warning">Needs a second check</span></td></tr>
+   <tr><th scope="row">Launch trolley</th><td class="spec-number">0</td><td>9 Dec 2026</td><td><span class="spec-status" data-state="success">Completed</span></td></tr>
+   <tr><th scope="row">Spare mainsail</th><td class="spec-number"><span aria-label="Not recorded">—</span></td><td>Not recorded</td><td><span class="spec-status" data-state="unknown">Not recorded</span></td></tr>
+  </tbody></table></div>
+ </section>
+ <details class="spec-scope"><summary>Scope of this specimen</summary><p>One markup and interaction example in six packs. This first slice covers fields, retained errors, actions, states, a notice, a table and a confirmation dialog. It does not yet cover every element, the layout matrix, production pack switching or consumer adoption.</p></details>
+ <dialog id="delete-dialog" aria-labelledby="delete-title" aria-describedby="delete-description"><form method="dialog"><h2 id="delete-title">Delete the example note?</h2><p id="delete-description">This demonstrates confirmation. No stored note will be deleted.</p><div class="spec-actions"><button class="spec-action" value="cancel" autofocus>Keep the note</button><button class="spec-action spec-action--danger" value="confirm">Delete example note</button></div></form></dialog>
+ <p class="spec-result" id="dialog-result" role="status"></p>
+</main>
+</body></html>{{end}}

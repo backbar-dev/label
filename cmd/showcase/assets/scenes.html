@@ -1,0 +1,460 @@
+{{define "scenes"}}
+<nav class="screen-list" aria-label="Example screen"><a href="/?pack={{.Current.Name}}&amp;theme={{.Theme}}&amp;view=overview" data-view="overview" {{if eq .View "overview"}}aria-current="page"{{end}}>{{if eq .Current.Name "atlas"}}Journal{{else}}Overview{{end}}</a><a href="/?pack={{.Current.Name}}&amp;theme={{.Theme}}&amp;view=detail" data-view="detail" {{if eq .View "detail"}}aria-current="page"{{end}}>{{if eq .Current.Name "helm"}}Activity{{else if eq .Current.Name "atlas"}}Article{{else}}Detail{{end}}</a><a class="atlas-workspace-tab" href="/?pack=atlas&amp;theme={{.Theme}}&amp;view=workspace" data-view="workspace" {{if eq .View "workspace"}}aria-current="page"{{end}}>Library</a></nav>
+<div id="example" class="language-stage" tabindex="-1">
+<!-- SC1–SC6: an illustrated community event with practical participation details. -->
+<section class="scene scene-sailcloth" data-language="sailcloth" data-scene="sailcloth" aria-label="Community events and first visits">
+ <header class="sc-mast"><strong>South Bay <span>Sailing club</span></strong><nav aria-label="Community sections"><a href="/?pack=sailcloth&amp;theme={{.Theme}}&amp;view=overview" data-screen="overview" {{if eq .View "overview"}}aria-current="page"{{end}}>What’s on</a><a href="/?pack=sailcloth&amp;theme={{.Theme}}&amp;view=detail" data-screen="detail" {{if eq .View "detail"}}aria-current="page"{{end}}>Your first visit</a></nav></header>
+ <div class="screen overview-screen">
+  <section class="sc-event"><div class="sc-cover">{{template "sailcloth-community" .}}</div><div class="sc-event-copy"><p class="sc-date">Saturday 12 December · 09:00–11:00</p><h2>Saturday sailing</h2><p>Join a coached sail, then stay for lunch at the clubhouse. New visitors can join a crew on the day.</p><dl class="sc-facts"><div><dt>Who can join</dt><dd>Members and guests</dd></div><div><dt>Meet at</dt><dd>Boatshed, 08:45</dd></div><div><dt>Provided</dt><dd>Boat and buoyancy aid</dd></div></dl><a class="sc-action" href="/?pack=sailcloth&amp;theme={{.Theme}}&amp;view=detail" data-screen="detail">Plan your first visit <span aria-hidden="true">→</span></a></div></section>
+  <section class="sc-next"><h3>Also at the club</h3><div class="sc-event-row"><time datetime="2026-12-19"><b>19</b> Dec</time><div><h4>Working bee</h4><p>08:30 · Clubhouse · Bring sturdy shoes</p></div><span class="sc-event-status">Details soon</span></div><div class="sc-event-row"><time datetime="2026-12-20"><b>20</b> Dec</time><div><h4>Sunday lunch</h4><p>12:30 · Clubhouse · Members and guests</p></div><span class="sc-event-status">Drop in</span></div></section>
+ </div>
+ <div class="screen detail-screen"><div class="sc-visit-head"><p class="sc-date">Saturday 12 December · Coached sailing</p><h2>Your first sailing session</h2><p>You don’t need your own boat or an existing crew.</p></div><div class="sc-visit"><section><h3>Before you arrive</h3><ul class="sc-preparation"><li><strong>Meet at the boatshed at 08:45.</strong><p>Ask for the session host. We’ll introduce the crew and check equipment before heading out.</p></li><li><strong>Bring closed shoes and a change of clothes.</strong><p>Bring a water bottle too. Buoyancy aids are available at the boatshed.</p></li><li><strong>Check the plan with the host.</strong><p>The host will confirm conditions and the session plan before launch.</p></li></ul><a class="sc-back" href="/?pack=sailcloth&amp;theme={{.Theme}}&amp;view=overview" data-screen="overview">← Back to events</a></section><aside><div class="sc-cover">{{template "sailcloth-community" .}}</div><div class="sc-visit-facts"><h3>Saturday’s session</h3><dl class="sc-facts"><div><dt>Sailing</dt><dd>09:00–11:00</dd></div><div><dt>Afterwards</dt><dd>Lunch at the clubhouse</dd></div><div><dt>Experience</dt><dd>All levels welcome</dd></div></dl></div></aside></div></div>
+ <footer class="sc-foot">South Bay Sailing Club</footer>
+</section>
+<!-- Chartroom. Material list-detail workspace for the staff handover. -->
+<section class="scene scene-chartroom" data-language="chartroom" data-scene="chartroom" aria-label="South Bay staff requests">
+  <svg class="cr-symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="cr-inbox" viewBox="0 0 24 24"><path d="m3 14 3-9h12l3 9v5H3zM3 14h5l2 3h4l2-3h5"/></symbol>
+      <symbol id="cr-log" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 5v5h5m3-3v5l3 2"/></symbol>
+      <symbol id="cr-team" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M2 20v-2a7 7 0 0 1 14 0v2m0-15a3 3 0 0 1 0 6m2 3a5 5 0 0 1 4 5"/></symbol>
+      <symbol id="cr-arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+    </defs>
+  </svg>
+  <div class="cr-rail">
+    <div class="cr-mark" aria-label="South Bay"><svg aria-hidden="true" viewBox="0 0 40 40"><path fill="currentColor" d="M5 24 20 5v19zm18 0V10l12 14zM4 28h32l-5 6H10z"/></svg></div>
+    <nav aria-label="Staff workspace">
+      <a data-screen="overview" href="/?pack=chartroom&amp;theme={{.Theme}}&amp;view=overview" {{if eq .View "overview"}}aria-current="page"{{end}}><span><svg aria-hidden="true"><use href="#cr-inbox"/></svg></span>Inbox</a>
+      <a data-screen="detail" href="/?pack=chartroom&amp;theme={{.Theme}}&amp;view=detail" {{if eq .View "detail"}}aria-current="page"{{end}}><span><svg aria-hidden="true"><use href="#cr-log"/></svg></span>Work log</a>
+    </nav>
+    <button class="cr-team-trigger" type="button" popovertarget="cr-duty-team"><span><svg aria-hidden="true"><use href="#cr-team"/></svg></span>Duty team</button>
+    <div id="cr-duty-team" class="cr-popover" popover="auto">
+      <h3>Thursday duty team</h3>
+      <dl><dt>Equipment desk</dt><dd>Sam Mercer</dd><dt>Volunteer desk</dt><dd>Alex Lin</dd></dl>
+      <button type="button" popovertarget="cr-duty-team" popovertargetaction="hide">Close</button>
+    </div>
+  </div>
+  <div class="cr-work">
+    <header class="cr-appbar"><strong>South Bay <span>/ Staff operations</span></strong><time datetime="2026-12-10">Thu, 10 Dec</time></header>
+    <div class="screen overview-screen">
+      <header class="cr-heading"><h2>Team inbox</h2><p>Four open requests. Two need a decision before Saturday.</p></header>
+      <div class="cr-split">
+        <section class="cr-list" aria-label="Open requests">
+          <fieldset class="cr-filter">
+            <legend>Show requests</legend>
+            <label><input type="radio" name="cr-filter" value="all" checked><span>All requests <b>4</b></span></label>
+            <label><input type="radio" name="cr-filter" value="decisions"><span>Needs decision <b>2</b></span></label>
+          </fieldset>
+          <ul class="cr-rows">
+            <li class="cr-needs"><a class="cr-picked" data-screen="detail" href="/?pack=chartroom&amp;theme={{.Theme}}&amp;view=detail"><span><small>REQ-024 · Equipment</small><strong>Replace training-boat mainsheet</strong><em>Needs decision</em></span><svg aria-hidden="true"><use href="#cr-arrow"/></svg></a></li>
+            <li class="cr-needs"><details><summary><span><small>REQ-023 · Volunteers</small><strong>Confirm Sunday duty roster</strong><em>Needs decision</em></span></summary><p>Two members offered to cover the same shift. Alex will confirm who takes the morning watch.</p></details></li>
+            <li><details><summary><span><small>REQ-021 · Membership</small><strong>Access to the equipment store</strong><em>In progress</em></span></summary><p>The membership desk is checking the induction record before handing over the store key.</p></details></li>
+            <li><details><summary><span><small>REQ-019 · Training</small><strong>Update the junior briefing notes</strong><em>In progress</em></span></summary><p>The junior coordinator is reviewing the meeting point in the next edition.</p></details></li>
+          </ul>
+        </section>
+        <aside class="cr-focus">
+          <div class="cr-illustration" aria-hidden="true">
+            <svg viewBox="0 0 360 116" preserveAspectRatio="xMidYMid slice">
+              <g fill="none" stroke="currentColor" stroke-width="2" opacity=".22"><path d="M-15 76C55 68 70 29 141 33s93 54 164 42l76-18M-15 86C55 78 70 39 141 43s93 54 164 42l76-18M-15 96C55 88 70 49 141 53s93 54 164 42l76-18M-15 106C55 98 70 59 141 63s93 54 164 42l76-18"/></g>
+              <g transform="translate(202 58) rotate(29)" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path stroke-width="8" d="M0-65v34m-12 63v29m24-39v39"/><rect x="-10" y="-38" width="20" height="20" rx="9" stroke-width="5"/><rect x="-24" y="-19" width="48" height="53" rx="22" fill="var(--cr-art)" stroke-width="5"/><circle cy="8" r="13" stroke-width="4"/><circle cy="8" r="3" fill="currentColor"/></g>
+            </svg>
+          </div>
+          <div class="cr-focus-copy"><p class="cr-code">REQ-024 · Equipment</p><h3>Replace training-boat mainsheet</h3><p>The cover is worn where the line meets the cleat. Dinghy 04 is held from use.</p><dl class="cr-facts"><div><dt>Owner</dt><dd>Equipment team</dd></div><div><dt>Due</dt><dd>Before Saturday’s session</dd></div></dl><a class="cr-action" data-screen="detail" href="/?pack=chartroom&amp;theme={{.Theme}}&amp;view=detail">Open work log <svg aria-hidden="true"><use href="#cr-arrow"/></svg></a></div>
+        </aside>
+      </div>
+    </div>
+    <div class="screen detail-screen">
+      <header class="cr-heading"><p class="cr-code">REQ-024 · Equipment</p><h2>Replace training-boat mainsheet</h2><p>Dinghy 04 is held from use until the equipment team records an inspection.</p></header>
+      <div class="cr-split cr-record">
+        <section class="cr-log"><h3>Work log</h3><ol><li><time datetime="2026-12-10T09:12">09:12</time><div><strong>Wear reported</strong><p>The duty instructor found damage to the cover at the cleat and held the boat from use.</p></div></li><li><time datetime="2026-12-10T09:35">09:35</time><div><strong>Replacement specified</strong><p>Sam checked the replacement line against the boat’s equipment sheet.</p></div></li></ol></section>
+        <aside class="cr-decision"><p class="cr-code">Needs decision</p><h3>Approve the replacement</h3><p>The equipment team needs a decision before Saturday’s session. The inspection is still open.</p><dl class="cr-facts"><div><dt>Owner</dt><dd>Sam Mercer</dd></div><div><dt>Boat</dt><dd>Training dinghy 04</dd></div></dl><a class="cr-action" data-screen="overview" href="/?pack=chartroom&amp;theme={{.Theme}}&amp;view=overview">Return to inbox <svg aria-hidden="true"><use href="#cr-arrow"/></svg></a></aside>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HM1–HM5: Monitor overview and activity. -->
+<section class="scene scene-helm" data-language="helm" data-scene="helm" aria-label="Engineering overview and server activity">
+<aside class="helm-rail">
+ <div class="helm-brand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17V7h18v10H3Zm4 4h10M12 17v4M6 13l3-3 3 2 4-4 2 2"/></svg><strong>Monitor<small>South Bay</small></strong></div>
+ <p class="helm-nav-label">Server telemetry</p>
+ <nav class="instrument-tabs helm-nav" aria-label="Monitor views">
+  <a href="/?pack=helm&amp;theme={{.Theme}}&amp;view=overview" data-screen="overview" {{if eq .View "overview"}}aria-current="page"{{end}}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3zm11 0h7v7h-7zM3 14h7v7H3zm11 0h7v7h-7z"/></svg>Overview</a>
+  <a href="/?pack=helm&amp;theme={{.Theme}}&amp;view=detail" data-screen="detail" {{if eq .View "detail"}}aria-current="page"{{end}}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18M5 16l4-6 4 3 6-8"/></svg>Activity</a>
+ </nav>
+
+</aside>
+<div class="helm-work">
+ <header class="helm-head"><span>South Bay <span aria-hidden="true">/</span> Monitor</span><span>Node 01</span></header>
+ <div class="helm-body">
+  <div class="screen overview-screen">
+  <header class="helm-title"><div><h2>Overview</h2></div>
+    <a class="helm-link" data-screen="detail" href="/?pack=helm&amp;theme={{.Theme}}&amp;view=detail">Activity history <span aria-hidden="true">→</span></a></header>
+  <div class="helm-status"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg>Snapshot recorded</span><time datetime="2026-12-10T10:42:00Z">10 December 2026 · 10:42 UTC</time></div>
+
+  <nav class="hm-attention" aria-label="Conditions needing attention">
+    <strong>Needs attention</strong><ul>
+      <li><a class="hm-attention-warning" href="#hm-disk"><span aria-hidden="true">△</span> Disk at 90%</a></li>
+      <li><a class="hm-attention-warning" href="#hm-backups"><span aria-hidden="true">△</span> Website backup overdue</a></li>
+      <li><a class="hm-attention-failure" href="#hm-audits" data-audit-scope="failures"><span aria-hidden="true">×</span> 2 audits with failures</a></li>
+    </ul>
+    <p>Evidence gaps: <a href="#hm-cpu">CPU unavailable</a> · <a href="#hm-audits" data-audit-scope="gaps">1 audit stale, 1 not run</a></p>
+  </nav>
+  <section class="hm-group" aria-labelledby="hm-now"><div class="hm-group-head"><h3 id="hm-now">Latest measurements</h3><span>Node 01 · 60 s sample interval</span></div>
+    <dl class="hm-metrics"><div class="hm-metric-warning" id="hm-disk" tabindex="-1"><dt>Disk in use <span class="hm-state hm-state-warning"><span aria-hidden="true">△</span> Warning</span></dt><dd><strong class="hm-reading">90<span> %</span></strong><small class="hm-reading-context">Data volume · 460.4 GiB</small><div class="hm-metric-detail">
+<svg class="hm-capacity" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><rect class="hm-capacity-track" x="0" y="2" width="100" height="6" rx="1"/><rect class="hm-capacity-fill" x="0" y="2" width="90" height="6" rx="1"/><path class="hm-capacity-warning" d="M85 0v10"/><path class="hm-capacity-critical" d="M95 0v10"/></svg>
+<small class="hm-limit">Example limits: warning ≥85%; critical ≥95%</small></div></dd></div><div><dt>Memory available<span class="hm-state hm-state-placeholder" aria-hidden="true">Status</span></dt><dd><strong class="hm-reading">884<span> MiB</span></strong><small class="hm-reading-context">of 1.9 GiB</small><div class="hm-metric-detail"></div></dd></div>
+<div class="hm-unavailable" id="hm-cpu" tabindex="-1"><dt>CPU busy<span class="hm-state hm-state-placeholder" aria-hidden="true">Status</span></dt><dd><strong class="hm-reading">Unavailable<span></span></strong><small class="hm-reading-context">Collector returned no sample</small><div class="hm-metric-detail"></div></dd></div>
+<div><dt>Load per core<span class="hm-state hm-state-placeholder" aria-hidden="true">Status</span></dt><dd><strong class="hm-reading">0.21<span></span></strong><small class="hm-reading-context">1-minute average</small><div class="hm-metric-detail"></div></dd></div>
+<div><dt>Containers running<span class="hm-state hm-state-placeholder" aria-hidden="true">Status</span></dt><dd><strong class="hm-reading">4<span></span></strong><small class="hm-reading-context">of 4 configured</small><div class="hm-metric-detail"></div></dd></div>
+
+<div><dt>Requests per second<span class="hm-state hm-state-placeholder" aria-hidden="true">Status</span></dt><dd><strong class="hm-reading">14.2<span></span></strong><small class="hm-reading-context">Latest minute</small><div class="hm-metric-detail"></div></dd></div>
+<div><dt>Response time · p95<span class="hm-state hm-state-placeholder" aria-hidden="true">Status</span></dt><dd><strong class="hm-reading">37<span> ms</span></strong><small class="hm-reading-context">Latest minute</small><div class="hm-metric-detail"></div></dd></div>
+<div><dt>Requests that failed<span class="hm-state hm-state-placeholder" aria-hidden="true">Status</span></dt><dd><strong class="hm-reading">0.2<span> %</span></strong><small class="hm-reading-context">Latest minute</small><div class="hm-metric-detail"></div></dd></div></dl>
+    <dl class="hm-meta"><div><dt>CPU capacity</dt><dd>2 cores</dd></div><div><dt>Previous collection</dt><dd>30.7 ms CPU · 7.3 MiB peak</dd></div></dl>
+  </section>
+  <section class="hm-audits hm-group" aria-labelledby="hm-audits"><div class="hm-group-head"><div><h3 id="hm-audits" tabindex="-1">Audit results</h3><p>6 suites · 2 with failures · 1 stale · 1 without a run</p></div><fieldset class="hm-audit-filters"><legend>Show audit results</legend><label class="hm-filter"><input type="radio" name="hm-audit-scope" value="all" checked> All 6</label><label class="hm-filter"><input type="radio" name="hm-audit-scope" value="failures"> Failures 2</label><label class="hm-filter"><input type="radio" name="hm-audit-scope" value="gaps"> Evidence gaps 2</label></fieldset></div>
+    <table class="hm-audit-table" role="table" aria-labelledby="hm-audits"><colgroup><col class="hm-col-check"><col class="hm-col-freshness"><col span="3" class="hm-col-result"><col class="hm-col-skipped"><col class="hm-col-na"><col class="hm-col-exception"></colgroup><thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Check</th><th scope="col" role="columnheader">Freshness / UTC</th><th role="columnheader" scope="col" class="hm-count">Pass</th><th role="columnheader" scope="col" class="hm-count">Fail</th><th role="columnheader" scope="col" class="hm-count">Error</th><th role="columnheader" scope="col" class="hm-count">Not checked</th><th role="columnheader" scope="col" class="hm-count">N/A</th><th role="columnheader" scope="col" class="hm-count">Exception</th></tr></thead><tbody role="rowgroup">
+    <tr role="row" class="hm-has-failures"><th role="rowheader" scope="row">Ubuntu CIS host<small class="hm-fail">Failed: 4 · Errors: 0</small></th><td role="cell" class="hm-audit-time">Current<small>10 Dec · 09:41</small></td><td role="cell" class="hm-count"><span aria-hidden="true">Pass</span><b>12</b></td><td role="cell" class="hm-count hm-count-alert"><span aria-hidden="true">Fail</span><b>4</b></td><td role="cell" class="hm-count"><span aria-hidden="true">Error</span><b>0</b></td><td role="cell" class="hm-count"><span aria-hidden="true">Not checked</span><b>0</b></td><td role="cell" class="hm-count"><span aria-hidden="true">N/A</span><b>12</b></td><td role="cell" class="hm-count"><span aria-hidden="true">Exception</span><b>17</b></td></tr>
+<tr role="row" class="hm-has-failures"><th role="rowheader" scope="row">Live-state checks<small class="hm-fail">Failed: 1 · Errors: 1</small></th><td role="cell" class="hm-audit-time">Current<small>10 Dec · 10:35</small></td><td role="cell" class="hm-count"><span aria-hidden="true">Pass</span><b>11</b></td><td role="cell" class="hm-count hm-count-alert"><span aria-hidden="true">Fail</span><b>1</b></td><td role="cell" class="hm-count hm-count-alert"><span aria-hidden="true">Error</span><b>1</b></td><td role="cell" class="hm-count"><span aria-hidden="true">Not checked</span><b>0</b></td><td role="cell" class="hm-count"><span aria-hidden="true">N/A</span><b>0</b></td><td role="cell" class="hm-count"><span aria-hidden="true">Exception</span><b>0</b></td></tr>
+<tr role="row"><th role="rowheader" scope="row">Scaffold conformance</th><td role="cell" class="hm-audit-time">Current<small>10 Dec · 08:18</small></td><td role="cell" class="hm-count"><span aria-hidden="true">Pass</span><b>18</b></td><td role="cell" class="hm-count"><span aria-hidden="true">Fail</span><b>0</b></td><td role="cell" class="hm-count"><span aria-hidden="true">Error</span><b>0</b></td><td role="cell" class="hm-count"><span aria-hidden="true">Not checked</span><b>0</b></td><td role="cell" class="hm-count"><span aria-hidden="true">N/A</span><b>0</b></td><td role="cell" class="hm-count"><span aria-hidden="true">Exception</span><b>0</b></td></tr>
+<tr role="row" class="hm-evidence-gap"><th role="rowheader" scope="row">Docker host benchmark</th><td role="cell" class="hm-audit-time"><span class="hm-state hm-state-warning">Stale</span><small>05 Dec · 07:20</small></td><td role="cell" class="hm-count"><span aria-hidden="true">Pass</span><b>13</b></td><td role="cell" class="hm-count"><span aria-hidden="true">Fail</span><b>0</b></td><td role="cell" class="hm-count"><span aria-hidden="true">Error</span><b>0</b></td><td role="cell" class="hm-count"><span aria-hidden="true">Not checked</span><b>2</b></td><td role="cell" class="hm-count"><span aria-hidden="true">N/A</span><b>0</b></td><td role="cell" class="hm-count"><span aria-hidden="true">Exception</span><b>1</b></td></tr>
+<tr role="row"><th role="rowheader" scope="row">Container policy</th><td role="cell" class="hm-audit-time">Current<small>10 Dec · 08:30</small></td><td role="cell" class="hm-count"><span aria-hidden="true">Pass</span><b>32</b></td><td role="cell" class="hm-count"><span aria-hidden="true">Fail</span><b>0</b></td><td role="cell" class="hm-count"><span aria-hidden="true">Error</span><b>0</b></td><td role="cell" class="hm-count"><span aria-hidden="true">Not checked</span><b>0</b></td><td role="cell" class="hm-count"><span aria-hidden="true">N/A</span><b>2</b></td><td role="cell" class="hm-count"><span aria-hidden="true">Exception</span><b>0</b></td></tr>
+<tr role="row" class="hm-evidence-gap"><th role="rowheader" scope="row">Authentication</th><td role="cell" class="hm-audit-time"><span class="hm-state hm-state-unknown">No recorded run</span><small>—</small></td><td role="cell" class="hm-count"><span aria-hidden="true">Pass</span><b>—</b></td><td role="cell" class="hm-count"><span aria-hidden="true">Fail</span><b>—</b></td><td role="cell" class="hm-count"><span aria-hidden="true">Error</span><b>—</b></td><td role="cell" class="hm-count"><span aria-hidden="true">Not checked</span><b>—</b></td><td role="cell" class="hm-count"><span aria-hidden="true">N/A</span><b>—</b></td><td role="cell" class="hm-count"><span aria-hidden="true">Exception</span><b>—</b></td></tr></tbody></table>
+    <details class="hm-method"><summary>Audit categories</summary><p>Pass, fail and error count completed checks. “Not checked” counts checks skipped in a recorded run. N/A means not applicable. Exceptions were accepted in that run. A dash means no result was recorded.</p></details>
+  </section>
+  <div class="hm-two-up"><section class="hm-group" aria-labelledby="hm-latency"><div class="hm-group-head"><div><h3 id="hm-latency">Response time</h3><p>p95 per minute · 10:37–10:42 UTC</p></div></div>
+    <figure class="hm-plot"><div class="hm-chart-body"><div class="hm-y-axis" aria-hidden="true"><span>40 ms</span><span>35 ms</span><span>30 ms</span></div><svg viewBox="0 0 341 72" preserveAspectRatio="none" role="img" aria-label="Six synthetic response time observations, in milliseconds: 31, 33, 30, 40, 35, 37.">
+      <g class="hm-gridlines"><path d="M0 0H341M0 36H341M0 72H341"/></g>
+      <polyline vector-effect="non-scaling-stroke" points="0,64.8 68,50.4 136,72 205,0 273,36 341,21.6"/><circle cx="341" cy="21.6" r="3"/>
+    </svg><div class="hm-chart-time" aria-hidden="true"><span>10:37</span><span>10:42</span></div></div><figcaption>6 observations · range 30–40 ms</figcaption></figure>
+  </section><section class="hm-group"><div class="hm-group-head"><h3 id="hm-backups" tabindex="-1">Backups</h3><span>26 h limit</span></div>
+    <dl class="hm-mini"><div><dt>Monitor</dt><dd>2 min ago <small>Within limit</small></dd></div><div class="hm-backup-overdue"><dt>Website</dt><dd>50 h ago <small class="hm-state hm-state-warning">Overdue by 24 h</small></dd></div></dl>
+    <h3 class="hm-subhead">External availability</h3><p class="hm-availability"><strong>100%</strong> · 60 of 60 probes succeeded</p><p class="hm-meta-note">09:42–10:42 UTC · external probe</p>
+  </section></div>
+</div>
+<div class="screen detail-screen">
+   <div class="helm-title"><div><h2>Activity</h2><p>7 events · newest first · 1 failed, 1 rolled back</p></div></div>
+   <div class="helm-status"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg>Snapshot recorded</span><time datetime="2026-12-10T10:42:00Z">10 December 2026 · 10:42 UTC</time></div>
+   <dl class="helm-sources"><div><dt>Deploys</dt><dd>Collected</dd></div><div><dt>Scheduled jobs</dt><dd>Collected</dd></div><div><dt>Interventions</dt><dd>Collected</dd></div><div><dt>Recovery drills</dt><dd>Collected</dd></div></dl>
+   <label class="hm-event-filter"><input type="checkbox"> Failed or rolled back only <span>2 of 7</span></label>
+   <table class="helm-timeline" role="table" aria-label="Synthetic server activity, newest first"><colgroup><col class="hm-col-when"><col class="hm-col-event"><col class="hm-col-outcome"><col class="hm-col-evidence"></colgroup><thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">When</th><th role="columnheader" scope="col">What</th><th role="columnheader" scope="col">Outcome</th><th role="columnheader" scope="col">Evidence</th></tr></thead><tbody role="rowgroup"><tr role="row" class="helm-event-success"><td role="cell"><span class="helm-cell-label" aria-hidden="true">When</span><time datetime="2026-12-10T10:40:00Z">10 Dec 2026 <br>10:40 UTC</time></td><th role="rowheader" scope="row">Backup</th><td role="cell"><span class="helm-outcome helm-outcome-success">Succeeded</span><span class="helm-event-note">Scheduled backup completed.</span></td><td role="cell">Example record<code>job-028</code></td></tr>
+<tr role="row" class="helm-event-warning"><td role="cell"><span class="helm-cell-label" aria-hidden="true">When</span><time datetime="2026-12-10T09:30:00Z">10 Dec 2026 <br>09:30 UTC</time></td><th role="rowheader" scope="row">Release deployed</th><td role="cell"><span class="helm-outcome helm-outcome-warning">Rolled back</span><span class="helm-event-note">The new release did not pass its checks. The previous release was restored.</span></td><td role="cell"><details class="hm-rollback"><summary>Deploy record <code>deploy-024</code></summary>
+<dl><div><dt>Attempted release</dt><dd><code>example-release-024</code></dd></div>
+<div><dt>Restored release</dt><dd><code>example-release-023</code></dd></div></dl>
+<ol><li><time>09:30:00</time> Release started.</li><li><time>09:30:30</time> Health check failed.</li><li><time>09:30:45</time> Previous release restored and checked.</li></ol></details></td></tr>
+<tr role="row" class="helm-event-success"><td role="cell"><span class="helm-cell-label" aria-hidden="true">When</span><time datetime="2026-12-10T08:15:00Z">10 Dec 2026 <br>08:15 UTC</time></td><th role="rowheader" scope="row">Host maintenance</th><td role="cell"><span class="helm-outcome helm-outcome-success">Succeeded</span><span class="helm-event-note">Host configuration applied.</span></td><td role="cell">Example record<code>job-027</code></td></tr>
+<tr role="row" class="helm-event-danger"><td role="cell"><span class="helm-cell-label" aria-hidden="true">When</span><time datetime="2026-12-09T19:48:00Z">09 Dec 2026 <br>19:48 UTC</time></td><th role="rowheader" scope="row">Backup</th><td role="cell"><span class="helm-outcome helm-outcome-danger">Failed</span><span class="helm-event-note">The job ended with an error.</span></td><td role="cell">Example record<code>job-026</code></td></tr>
+<tr role="row" class="helm-event-success"><td role="cell"><span class="helm-cell-label" aria-hidden="true">When</span><time datetime="2026-12-09T17:00:00Z">09 Dec 2026 <br>17:00 UTC</time></td><th role="rowheader" scope="row">Recovery drill</th><td role="cell"><span class="helm-outcome helm-outcome-success">Passed</span><span class="helm-event-note">The restore check completed.</span></td><td role="cell">Example record<code>drill-012</code></td></tr>
+<tr role="row" class="helm-event-neutral"><td role="cell"><span class="helm-cell-label" aria-hidden="true">When</span><time datetime="2026-12-09T14:12:00Z">09 Dec 2026 <br>14:12 UTC</time></td><th role="rowheader" scope="row">Manual intervention</th><td role="cell"><span class="helm-outcome helm-outcome-neutral">Recorded</span><span class="helm-event-note">A person retried a host update.</span></td><td role="cell">Example record<code>intervention-009</code></td></tr>
+<tr role="row" class="helm-event-success"><td role="cell"><span class="helm-cell-label" aria-hidden="true">When</span><time datetime="2026-12-09T11:30:00Z">09 Dec 2026 <br>11:30 UTC</time></td><th role="rowheader" scope="row">Release deployed</th><td role="cell"><span class="helm-outcome helm-outcome-success">Succeeded</span><span class="helm-event-note">Release checks completed.</span></td><td role="cell">Example record<code>deploy-023</code></td></tr>
+</tbody></table>
+
+  </div>
+  </div><footer class="helm-foot"><span>South Bay / Monitor</span></footer>
+</div></section>
+
+<!-- HG1–HG5: a booking planner, rounded choices and a separate navigation shelf. -->
+<section class="scene scene-harbour-glass" data-language="harbour-glass" data-scene="harbour-glass" aria-label="Booking and planning example">
+<div class="harbour-shelf"><strong>South Bay</strong><nav aria-label="Booking sections"><a href="/?pack=harbour-glass&amp;theme={{.Theme}}&amp;view=overview" data-screen="overview" {{if eq .View "overview"}}aria-current="page"{{end}}>Find a session</a><a href="/?pack=harbour-glass&amp;theme={{.Theme}}&amp;view=detail" data-screen="detail" {{if eq .View "detail"}}aria-current="page"{{end}}>Session details</a></nav><span>Member bookings</span></div>
+<div class="screen overview-screen"><div class="harbour-title harbour-invitation"><div><h2>Choose a session</h2></div>{{template "harbour-illustration" .}}</div><section class="harbour-planner"><header><h3>December 2026</h3><span>Selected: Saturday 12 December</span></header><div class="week-strip" aria-label="Week starting 7 December"><span>MON<b>7</b></span><span>TUE<b>8</b></span><span>WED<b>9</b></span><span>THU<b>10</b></span><span>FRI<b>11</b></span><span class="chosen" aria-label="Saturday 12 December, selected">SAT<b>12</b></span><span>SUN<b>13</b></span></div><div class="session-choices"><a href="/?pack=harbour-glass&amp;theme={{.Theme}}&amp;view=detail" data-screen="detail"><small>09:00 — 11:00</small><h3>Coached sailing</h3><p>A relaxed morning with an instructor and a small crew.</p><span class="availability">4 places available <b aria-hidden="true">↗</b></span></a><div class="session-unavailable"><small>13:00 — 15:00</small><h3>Junior practice</h3><p>For members who have completed their introduction.</p><span>Fully booked</span></div></div></section></div>
+<div class="screen detail-screen"><div class="harbour-title"><p class="kicker">Saturday 12 December / 09:00–11:00</p><h2>Coached sailing</h2><p>A small crew, an instructor and two hours to build confidence.</p></div><div class="harbour-detail"><section><h3>Your session</h3><dl class="booking-facts"><div><dt>Meeting point</dt><dd>Boatshed, 08:45</dd></div><div><dt>Experience</dt><dd>All levels welcome</dd></div><div><dt>Equipment</dt><dd>Boat and buoyancy aid included</dd></div><div><dt>Availability</dt><dd>4 places available</dd></div></dl><details><summary>Weather and preparation</summary><p>Bring closed shoes and a change of clothes. The session host confirms the plan after checking conditions.</p></details></section><aside><h3>Before booking</h3><p>Check the time, meeting point and equipment before making a booking.</p><a class="scene-action" href="/?pack=harbour-glass&amp;theme={{.Theme}}&amp;view=overview" data-screen="overview">Choose another session</a></aside></div></div>
+</section>
+<!-- DD1–DD6: an illustrated workshop job, with numbered parts tied to the checks. -->
+<section class="scene scene-drydock" data-language="drydock" data-scene="drydock" aria-label="Inspection and maintenance example">
+ <header class="dock-head"><strong>SOUTH BAY / WORKSHOP</strong><span>JOB 041 <b>BOAT HELD</b></span></header>
+ <div class="dock-body">
+  <div class="screen overview-screen">
+   <div class="dock-title"><p class="dock-asset-meta">Training fleet · SB-004</p><h2>Training dinghy <span class="dock-asset-number">04</span></h2></div>
+   <div class="dock-bench">
+    <section class="dock-job-brief"><p class="dock-stamp">02 / Inspect</p><h3>Running rigging</h3><p class="dock-report">Mainsheet cover wear reported at the cleat.</p><dl class="dock-job-facts"><div><dt>Equipment tag</dt><dd>SB-004</dd></div><div><dt>Assigned to</dt><dd>Equipment team</dd></div><div><dt>Return to service</dt><dd>Held pending inspection</dd></div></dl><a class="scene-action" href="/?pack=drydock&amp;theme={{.Theme}}&amp;view=detail" data-screen="detail">Open the inspection <span aria-hidden="true">→</span></a></section>
+    {{template "dock-plate" .}}
+   </div>
+   <ol class="dock-job-stages" aria-label="Job progress"><li><span>01</span><div><strong>Identify</strong><small>Boat and equipment tag recorded</small></div></li><li aria-current="step"><span>02</span><div><strong>Inspect — current</strong><small>Three checks to work through</small></div></li><li><span>03</span><div><strong>Record</strong><small>Outcome still required</small></div></li></ol>
+  </div>
+  <div class="screen detail-screen">
+   <div class="dock-title"><p class="dock-asset-meta">Job 041 · Training dinghy 04 · Step 02</p><h2>Inspect the running rigging</h2><p>Match each numbered part to the check beside it.</p></div>
+   <div class="dock-inspection-bench">
+    {{template "dock-plate" .}}
+    <div class="dock-check-pane"><fieldset class="dock-checks"><legend>Inspection checklist</legend>
+     <label data-zone="1"><input id="dock-check-cover" type="checkbox"><span><strong><b>1</b> Mainsheet cover</strong><small>Check the working length, especially around the cleat.</small></span></label>
+     <label data-zone="2"><input id="dock-check-attachments" type="checkbox"><span><strong><b>2</b> Attachment points</strong><small>Look for wear, distortion and loose fittings.</small></span></label>
+     <label data-zone="3"><input id="dock-check-movement" type="checkbox"><span><strong><b>3</b> Block movement</strong><small>Check that the moving parts run freely.</small></span></label>
+    </fieldset><output id="dock-check-count" for="dock-check-cover dock-check-attachments dock-check-movement">Local checks only; no inspection record is saved.</output><p class="dock-check-note">Marking a check does not release the boat.</p></div>
+   </div>
+   <div class="dock-held"><strong>Boat remains held</strong><span>The reported wear needs a recorded outcome before the boat returns to use.</span></div>
+   <a class="dock-return" href="/?pack=drydock&amp;theme={{.Theme}}&amp;view=overview" data-screen="overview">← Return to the job</a>
+  </div>
+ </div>
+ <footer class="dock-foot"><b>NO RELEASE RECORDED</b></footer>
+</section>
+<!-- AT1–AT5: an atlas/pilot-book reading hierarchy, contents and a measured article. -->
+<section class="scene scene-atlas" data-language="atlas" data-scene="atlas" aria-label="Publication and reference example">
+<header class="atlas-mast"><span>SOUTH BAY / FIELD NOTES</span><strong>The club journal</strong><span>VOL. 06 · DECEMBER 2026</span></header>
+<div class="screen overview-screen"><div class="atlas-spread"><aside class="atlas-index"><p class="kicker">In this edition</p><a href="/?pack=atlas&amp;theme={{.Theme}}&amp;view=detail" data-screen="detail"><b>01</b> Reading the harbour</a><span><b>02</b> A season of learning</span><span><b>03</b> Notes from the workshop</span></aside><article class="atlas-lead"><h2>Reading the harbour</h2><p class="atlas-deck">The old harbour appears in the margins: pencilled dates, renamed boats and a jetty that no longer reaches the water.</p><p>A box of club charts surfaced during the boatshed clear-out. We spent a wet Saturday matching their annotations to photographs from the same years.</p><a class="atlas-read" href="/?pack=atlas&amp;theme={{.Theme}}&amp;view=detail" data-screen="detail">Open the field note <span aria-hidden="true">→</span></a></article><aside class="atlas-margin"><h3>Archive contents</h3><dl><dt>Collection</dt><dd>Club charts</dd><dt>Material</dt><dd>Three charts and photographs</dd></dl></aside></div></div>
+<div class="screen detail-screen"><div class="atlas-article"><nav aria-label="Article navigation"><a href="/?pack=atlas&amp;theme={{.Theme}}&amp;view=overview" data-screen="overview">← Contents</a><span>01 / Reading the harbour</span></nav><header><h2>A harbour in the margins</h2><p class="atlas-deck">Three charts, a packet of photographs and the names people remembered.</p><p class="atlas-article-meta">Archive note 01.1 · Notes from the archive table</p></header><div class="atlas-reading"><div><p class="opening-paragraph">At the bottom of the box was a chart folded into quarters. Someone had circled the old timber jetty in pencil and written “launch here” beside it. There was no date.</p><p>We laid it beside a photograph of the same shoreline. The shed roof matched; the jetty did not. Two members remembered helping to shorten it, but disagreed about the year. We kept both accounts with the photograph.</p><h3>What the paper kept</h3><p>The printed chart described the harbour. Its handwritten additions described the club: a boat’s former name, a borrowed trailer, the spot where a race briefing once took place. Those small marks were the reason to keep it.</p><p class="atlas-article-caution">Historical charts are not current navigation guidance.</p></div></div></div></div>
+<div class="screen workspace-screen">
+  <section class="atlas-library" aria-labelledby="atlas-library-heading">
+    <header class="atlas-library-head">
+      <h2 id="atlas-library-heading">Reference library</h2>
+      <a href="/?pack=atlas&amp;theme={{.Theme}}&amp;view=overview" data-screen="overview">Journal contents</a>
+    </header>
+    <div class="atlas-library-tools">
+      <label id="atlas-search-control" class="atlas-search-control" hidden for="atlas-search">Search titles
+        <input type="search" id="atlas-search" autocomplete="off">
+      </label>
+      <label class="atlas-review-filter"><input type="checkbox" id="atlas-review-only"> Needs review only</label>
+      <span class="atlas-library-count" role="status" id="atlas-record-count"><span class="atlas-count-all">5 records</span><span class="atlas-count-review">2 records</span></span>
+    </div>
+
+    <table class="atlas-catalogue" role="table" aria-label="Club reference records">
+      <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Title</th><th role="columnheader" scope="col">Type</th><th role="columnheader" scope="col">Updated</th><th role="columnheader" scope="col">Status</th></tr></thead>
+      <tbody role="rowgroup">
+        <tr role="row" data-review="needed">
+          <th role="rowheader" scope="row" aria-labelledby="atlas-title-01">
+            <details><summary><span class="atlas-shelfmark" aria-hidden="true">01</span><span class="atlas-entry-title" id="atlas-title-01">Annotated chart of South Bay</span></summary>
+              <div class="atlas-entry-detail"><p>The pencilled launch mark sits beside a timber jetty. Two members remember its shortening in different years. The date remains open.</p>
+                <label for="atlas-catalogue-note">Draft catalogue note</label><textarea id="atlas-catalogue-note" rows="3" aria-describedby="atlas-note-hint">Check the jetty date against the committee minutes.</textarea><small id="atlas-note-hint">Edits last until this page is reloaded.</small>
+              </div>
+            </details>
+          </th>
+          <td role="cell"><span class="atlas-cell-label">Type</span>Chart</td><td role="cell"><span class="atlas-cell-label">Updated</span><time datetime="2026-12-10">10 Dec 2026</time></td><td role="cell" class="atlas-review-state"><span class="atlas-cell-label">Status</span>Needs review</td>
+        </tr>
+        <tr role="row" data-review="catalogued">
+          <th role="rowheader" scope="row" aria-labelledby="atlas-title-02"><details><summary><span class="atlas-shelfmark" aria-hidden="true">02</span><span class="atlas-entry-title" id="atlas-title-02">Timber jetty at low tide</span></summary><div class="atlas-entry-detail"><p>A contact print from the boatshed shows the eastern face of the jetty and the shed roof behind it. The photographer’s name is on the reverse.</p></div></details></th>
+          <td role="cell"><span class="atlas-cell-label">Type</span>Photograph</td><td role="cell"><span class="atlas-cell-label">Updated</span><time datetime="2026-12-09">9 Dec 2026</time></td><td role="cell" class="atlas-review-state"><span class="atlas-cell-label">Status</span>Catalogued</td>
+        </tr>
+        <tr role="row" data-review="needed">
+          <th role="rowheader" scope="row" aria-labelledby="atlas-title-03"><details><summary><span class="atlas-shelfmark" aria-hidden="true">03</span><span class="atlas-entry-title" id="atlas-title-03">Committee minute on jetty repairs</span></summary><div class="atlas-entry-detail"><p>A loose sheet approves replacement decking. The meeting month is legible, but the year is missing from the copy.</p></div></details></th>
+          <td role="cell"><span class="atlas-cell-label">Type</span>Minutes</td><td role="cell"><span class="atlas-cell-label">Updated</span><time datetime="2026-12-08">8 Dec 2026</time></td><td role="cell" class="atlas-review-state"><span class="atlas-cell-label">Status</span>Needs review</td>
+        </tr>
+        <tr role="row" data-review="catalogued">
+          <th role="rowheader" scope="row" aria-labelledby="atlas-title-04"><details><summary><span class="atlas-shelfmark" aria-hidden="true">04</span><span class="atlas-entry-title" id="atlas-title-04">Winter race start book, 1984</span></summary><div class="atlas-entry-detail"><p>The starter recorded sail numbers, start times and retirements in blue ink. A hand-drawn course is folded inside the front cover.</p></div></details></th>
+          <td role="cell"><span class="atlas-cell-label">Type</span>Logbook</td><td role="cell"><span class="atlas-cell-label">Updated</span><time datetime="2026-12-06">6 Dec 2026</time></td><td role="cell" class="atlas-review-state"><span class="atlas-cell-label">Status</span>Catalogued</td>
+        </tr>
+        <tr role="row" data-review="catalogued">
+          <th role="rowheader" scope="row" aria-labelledby="atlas-title-05"><details><summary><span class="atlas-shelfmark" aria-hidden="true">05</span><span class="atlas-entry-title" id="atlas-title-05">Register of boat-name changes</span></summary><div class="atlas-entry-detail"><p>Former names are cross-referenced to sail numbers. The register identifies two boats named in the margins of the club chart.</p></div></details></th>
+          <td role="cell"><span class="atlas-cell-label">Type</span>Register</td><td role="cell"><span class="atlas-cell-label">Updated</span><time datetime="2026-12-04">4 Dec 2026</time></td><td role="cell" class="atlas-review-state"><span class="atlas-cell-label">Status</span>Catalogued</td>
+        </tr>
+      </tbody>
+    </table>
+    <p id="atlas-no-results" hidden>No titles match these filters.</p>
+  </section>
+</div>
+
+<footer class="atlas-foot"><span>SOUTH BAY / THE CLUB JOURNAL</span><span>REFERENCE EDITION</span></footer>
+</section>
+</div>
+<section class="comparison-note"><label for="note">Your comparison note</label><p>Notes are not saved. Reloading or following a full-page link clears them.</p><textarea id="note" rows="2" placeholder="What makes this language recognisable?"></textarea></section>
+{{end}}
+
+{{define "dock-plate"}}
+<figure class="dock-plate">
+ <div class="dock-plate-heading"><strong>Rigging / inspection points</strong><span>SB-004</span></div>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 320" width="100%"
+     class="dock-rigging-plate" role="img" focusable="false"
+     aria-label="Workshop drawing of three inspection zones: 1, braided mainsheet cover; 2, shackle attachment points; 3, the wheel inside a block.">
+  <!-- A parts plate. Separate elevations keep the drawing independent of a rigging arrangement. -->
+  <g fill="none" stroke="var(--brand-rule)" stroke-width="1.5">
+    <path d="M20 44V20h24m512 0h24v24M20 276v24h24m512 0h24v-24"/>
+    <path d="M30 234h540" stroke-dasharray="16 5 3 5"/>
+  </g>
+
+  <!-- Braided cover. Two broken edges indicate a sample of a longer line. -->
+  <g transform="translate(115 191) rotate(-29)" stroke="currentColor" stroke-linejoin="round">
+    <path d="M-75-20H68q12 0 12 20T68 20H-75z"
+          fill="var(--brand-surface-2, #eaede0)" stroke-width="5"/>
+    <g fill="none" stroke-width="2.5">
+      <path d="m-67-18 19 25 17-12-17-15m17 0 17 25 16-11-15-14m18 0 15 23L37-9 25-20m18 0 12 19 14-10-7-9"/>
+      <path d="m-64 20 15-11m2 11L-29 8m15-2 13-9m-12 23L5 8m15-4L34-6m-13 26 16-11m19-8 12-9m-10 28 14-11"/>
+      <path d="m-57-16 6 8m30-7 5 7m30-8 5 7m27-7 4 6"/>
+    </g>
+    <ellipse cx="-75" cy="0" rx="10" ry="20" fill="var(--brand-surface, #fff)" stroke-width="4"/>
+    <g fill="currentColor" stroke="none">
+      <ellipse cx="-76" cy="-8" rx="2" ry="3.5"/><ellipse cx="-72" cy="1" rx="2" ry="3.5"/><ellipse cx="-77" cy="8" rx="2" ry="3.5"/>
+    </g>
+  </g>
+
+  <!-- Attachment. Front elevation of the bow and its captive pin. -->
+  <g transform="translate(294 159) rotate(12)" stroke="currentColor" stroke-linejoin="round">
+    <path d="M-32 27v-41a32 32 0 0 1 64 0v41H17v-41a17 17 0 0 0-34 0v41z"
+          fill="var(--brand-surface-2, #eaede0)" stroke-width="5"/>
+    <path d="M-24-11a25 25 0 0 1 26-26" fill="none" stroke-width="2.5"/>
+    <path d="M-37 20h22v24h-22zm53 0h21v24H16z" fill="var(--brand-surface, #fff)" stroke-width="5"/>
+    <path d="M-47 27h90v9h-90zm-8-5h10v20h-10l-5-5V27z"
+          fill="var(--brand-highlight-tint, #feece0)" stroke-width="4"/>
+    <path d="m-29 44 8-8m42 7 6-6" fill="none" stroke-width="2"/>
+  </g>
+
+  <!-- Block. Side elevation with an open cheek showing the sheave and axle. -->
+  <g transform="translate(459 176) rotate(18)" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M-10-71v-12a13 13 0 0 1 26 0v20H5v-20a3 3 0 0 0-6 0v12z"
+          fill="var(--brand-surface-2, #eaede0)" stroke-width="5"/>
+    <path d="M-9-70h28l32 60c18 37-7 69-38 73H0L-8 47l-24-35z"
+          fill="var(--brand-highlight-tint, #feece0)" stroke-width="5"/>
+    <path d="M-19-69H9l34 63a43 43 0 1 1-78-1z"
+          fill="var(--brand-surface, #fff)" stroke-width="5"/>
+    <path d="m-10-55-7 32m13-32-7 32m13-28-6 24" fill="none" stroke-width="2"/>
+    <circle cx="4" cy="14" r="32" fill="var(--brand-surface-2, #eaede0)" stroke-width="4"/>
+    <path d="M-17 24a23 23 0 0 1 28-32m13 10a23 23 0 0 1-15 34" fill="none" stroke-width="2.5"/>
+    <circle cx="4" cy="14" r="8" fill="var(--brand-highlight, #aa6325)" stroke-width="4"/>
+    <path d="m44 32 8-5m-12 13 10-5m-14 13 8-4" fill="none" stroke-width="2"/>
+  </g>
+
+  <!-- The checklist can target each numbered marker and its ring with CSS. -->
+  <g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" stroke-linejoin="miter">
+    <g class="dock-zone-1">
+      <path d="M62 79v18l38 38v49"/><circle cx="100" cy="184" r="4" fill="var(--brand-highlight, #aa6325)"/>
+      <circle class="dock-zone-ring" cx="62" cy="60" r="19" fill="var(--brand-surface, #fff)" stroke-width="3"/>
+      <text x="62" y="60" dy=".35em" text-anchor="middle" font-family="var(--brand-font-heading, sans-serif)" font-size="27" font-weight="700" fill="currentColor" stroke="none">1</text>
+    </g>
+    <g class="dock-zone-2">
+      <path d="M258 269h19l27-27v-41"/><circle cx="304" cy="201" r="4" fill="var(--brand-highlight, #aa6325)"/>
+      <circle class="dock-zone-ring" cx="239" cy="269" r="19" fill="var(--brand-surface, #fff)" stroke-width="3"/>
+      <text x="239" y="269" dy=".35em" text-anchor="middle" font-family="var(--brand-font-heading, sans-serif)" font-size="27" font-weight="700" fill="currentColor" stroke="none">2</text>
+    </g>
+    <g class="dock-zone-3">
+      <path d="M541 80v41l-56 58"/><circle cx="485" cy="179" r="4" fill="var(--brand-highlight, #aa6325)"/>
+      <circle class="dock-zone-ring" cx="541" cy="61" r="19" fill="var(--brand-surface, #fff)" stroke-width="3"/>
+      <text x="541" y="61" dy=".35em" text-anchor="middle" font-family="var(--brand-font-heading, sans-serif)" font-size="27" font-weight="700" fill="currentColor" stroke="none">3</text>
+    </g>
+  </g>
+</svg>
+<figcaption><ol class="dock-legend"><li><b>1</b> Mainsheet cover</li><li><b>2</b> Attachment points</li><li><b>3</b> Block movement</li></ol><small>Numbers match the inspection checks</small></figcaption>
+</figure>
+{{end}}
+
+{{define "harbour-illustration"}}<div class="harbour-art"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 180" width="100%"
+     class="harbour-scene-art" aria-hidden="true" focusable="false">
+  <!-- A sheltered inlet seen from the club, with the breakwater and dinghy in separate planes. -->
+  <path d="M4 32Q4 12 24 12h352q20 0 20 20v118q0 18-20 18H24Q4 168 4 148z"
+        fill="currentColor" opacity=".07"/>
+  <path d="M4 92c29-9 50-12 71-22 20-10 36-22 54-21 21 1 26 9 48 10 22 1 34-10 56-12 30-3 45 5 67 14 31 13 57 16 96 18v28H4z"
+        fill="currentColor" opacity=".19"/>
+  <path d="M112 100c37-7 73-16 109-14 26 2 52-2 77-10 23-7 45-9 65-7l33 4v35H112z"
+        fill="var(--brand-primary-deep, #0a5157)" opacity=".54"/>
+  <path d="M4 78c30-3 49 2 71 10l35 12 40 6H4z"
+        fill="var(--brand-on-highlight, #0b222c)" opacity=".6"/>
+
+  <!-- A boatshed and a short timber jetty give the shoreline a club scale. -->
+  <g fill="var(--brand-on-highlight, #0b222c)">
+    <path d="m45 82 14-10 17 11-1 9-30-6z" opacity=".86"/>
+    <path d="m41 82 18-13 21 14-3 2-18-11-16 10z"/>
+    <path d="m76 91 42 6v3l-42-5zm9 4 3 1v10h-3zm22 3 3 1v9h-3z" opacity=".85"/>
+  </g>
+  <path d="M4 104c60-4 103 1 150 0 87-1 149-8 242-3v49q0 18-20 18H24Q4 168 4 148z"
+        fill="var(--brand-highlight, #7cc7c9)" opacity=".37"/>
+  <path d="M4 105c51 0 78 1 120 0l-43 7 36 2-41 2-29-4-43 2z"
+        fill="var(--brand-on-highlight, #0b222c)" opacity=".2"/>
+  <path d="M396 103c-40 0-78 1-114 3l47 2-19 3 50-1 36 3z"
+        fill="var(--brand-primary-deep, #0a5157)" opacity=".37"/>
+
+  <!-- The sail's curved leech and its broken reflection carry the eye across the water. -->
+  <g transform="translate(260 116)">
+    <path d="M0-61C-3-45-13-25-30-10c12-2 20-2 30-1z" fill="var(--brand-surface, #fff)"/>
+    <path d="m3-46 22 36c-7-2-15-3-22-3z" fill="var(--brand-accent-2, #ad4c33)"/>
+    <path d="M1-62 2-3" fill="none" stroke="var(--brand-on-highlight, #0b222c)" stroke-width="1.4"/>
+    <path d="M-29-6c15 2 35 3 61-1l-6 7c-15 4-35 3-47 0z"
+          fill="var(--brand-on-highlight, #0b222c)"/>
+    <path d="m-22 6 44-1-6 3-34 1zm6 7 33-2-6 3-23 1zm11 8 13-2-5 3z"
+          fill="var(--brand-primary-deep, #0a5157)" opacity=".52"/>
+    <path d="m-16 10 13 1-3 2-9-1zm6 8 9-1-3 3-5-1z" fill="var(--brand-surface, #fff)" opacity=".45"/>
+  </g>
+  <g fill="none" stroke="currentColor" stroke-linecap="round" opacity=".36">
+    <path d="M24 122c23-2 32-2 47-1m54-7 37-1m-86 22c19-2 41-3 64-2m35 12 21-1m103-19 24-1m23 9 27 1" stroke-width="1.4"/>
+    <path d="m45 148 17-1m90-25 18-1m143 24 24 1" stroke-width=".9"/>
+  </g>
+</svg>
+</div>{{end}}
+
+{{define "sailcloth-community"}}<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" width="100%" class="sailcloth-community-art"
+     role="img" aria-label="Three club members gather beside a dinghy at the timber jetty. One passes a yellow buoyancy aid to the crew while another brings the kit bag.">
+  <!-- Opaque paper colours keep the faces, canvas and water legible in either page theme. -->
+  <path fill="#e9ecdf" d="M0 0h600v400H0z"/>
+  <path fill="#c4d9cf" d="m0 131 41-8 41 3 36-12 34 2 37 12 42-1 47 9 53-7 40 4 75-17 39-1 54 8 61-13v58H0z"/>
+  <path fill="#598a87" d="m0 146 73-10 61 2 39 11 63 1 54-7 53 6 64-4 53 6 65-10 75-2v32H0z"/>
+  <path fill="#72a7a0" d="m0 155 96-5 101 6 110-5 78 3 112-3 103 3v246H0z"/>
+  <path fill="#397c7e" d="m0 187 107-7 49 2-52 6-60 2zm155-17 65-5 46 2-41 4zm353 19 92-7v4l-54 5zm2 136 90-10v54l-87 13-94-3 28-4 74-7-120-3-80 4 21-10 105-7-62-4zm-165 61 53-4 56 2-74 6z"/>
+  <path fill="#b8d5c6" d="m4 174 97-8 40 2-72 7zm153 33 53-5 25 2-55 5zm332-36 66-5 32 1-58 5zm39 105 72-9v4l-53 8zm-176 99 36-3 35 2-45 4z"/>
+
+  <!-- Low clubhouse and distant posts establish the shore behind the crew. -->
+  <path fill="#365f60" d="m0 137 23-17 45-1 20 14-3 3-72 6z"/>
+  <path fill="#e6d9b5" d="m12 138 65-6v14l-65 5z"/>
+  <path fill="#537b73" d="m24 140 10-1v9l-10 1zm23-3 15-2v10l-15 2z"/>
+  <path fill="#345e60" d="m0 150 102-8v3L0 155zm92-13 3-1v15l-3 1zm-50 13 3-1v9l-3 1z"/>
+
+  <!-- The sail carries a single broad reef band. The curved edge is built from broad paper cuts. -->
+  <path fill="#d6c9a9" d="m438 12 84 210-96 8z"/>
+  <path fill="#fff7de" d="M438 12c-18 62-49 128-107 197l99 17z"/>
+  <path fill="#e4d7b7" d="M438 12c-7 46-18 88-37 125l17 23 12 66z"/>
+  <path fill="#faf1d5" d="m443 48 81 164-82-2z"/>
+  <path fill="var(--brand-highlight, #f2c230)" d="m463 95 14 27 22 43-54 4v-17l45-1-15-29z"/>
+  <g fill="none" stroke="#b5ab91" stroke-width="1.7">
+    <path d="m365 160 67 12m-85 11 84 17m17-14 64-2"/>
+  </g>
+  <path fill="#25424b" d="m436 9 4-1 1 247-5 2z"/>
+  <path fill="#f5bc33" d="m440 9 25 3-17 10-8 2z"/>
+  <path fill="#29484e" d="m328 210 106 14 2 5-107-13z"/>
+  <path fill="none" stroke="#57736c" stroke-width="1.8" d="m438 13 119 228m-223-27-38 55"/>
+
+  <!-- Open dinghy, with a long sheer line and pale bench seats. -->
+  <path fill="#1e4353" d="M199 265c93 14 241 3 378-37l9 5-9 23c-107 47-244 77-344 66z"/>
+  <path fill="#e0c497" d="M208 266c111 13 241-2 368-37-91 49-234 73-350 59z"/>
+  <path fill="#598985" d="M239 271c99 5 207-7 298-29-78 30-201 52-283 44z"/>
+  <path fill="#e9dfc5" d="m351 266 10-1 20 18-11 2zm81-10 10-2 19 13-11 3z"/>
+  <path fill="#17374b" d="m437 224 5 1-1 38-5 1z"/>
+
+  <!-- A crew member seated inside the dinghy reaches towards the spare buoyancy aid. -->
+  <path fill="#223a48" d="m355 248 24-4 19 19 20 2 4 7-32 7-23-14-14 15-23 2-3-6z"/>
+  <path fill="#dd9d73" d="m365 193 4 14 12 5-5 11-16-6-5-16z"/>
+  <path fill="#bd7857" d="m358 199 10-7 2 10-10 7z"/>
+  <path fill="#e8ad86" d="M354 170q9-9 18-4c9 4 10 17 5 23l-8 9-12 2-4-5-4-2 3-7z"/>
+  <path fill="#483c38" d="M351 176q1-13 13-15c7-1 12 4 16 10l-2 13-4 1-3-12-11 4-7 1z"/>
+  <path fill="#d87546" d="M350 174c2-11 9-15 17-14l9 5 4 9-18-2-14 6-8-1z"/>
+  <path fill="#f6e9c7" d="m365 207 11-5 11 9 8 21-12 6-7-13 2 23-27 7-10-13 9-25z"/>
+  <path fill="#21575d" d="m357 207 6-3 9 17 7-15 5 4-1 27 6 13-38 6-5-14z"/>
+  <path fill="#173d46" d="m350 238 33-7 2 5-34 8z"/>
+  <path fill="#e8ad86" d="m350 214-13 11-20-3-5 2-5-2-1-4 8-4 20 2 12-12zm35 16-19 10-16-4-8 2-4-4 6-4 20 2 16-11z"/>
+  <path fill="#f1e5c4" d="M206 267c126 20 257-5 372-38l6 3c-113 39-250 67-372 43z"/>
+  <path fill="var(--brand-highlight, #f2c230)" d="M228 295c115 12 235-16 344-49l-4 5c-98 38-226 66-335 54z"/>
+
+  <!-- The near jetty overlaps the gunwale. Individual boards follow its perspective. -->
+  <path fill="#2c454a" d="m0 265 191-30 116 85-30 32L0 400z"/>
+  <path fill="#bd986b" d="m0 261 192-29 114 86L0 381z"/>
+  <path fill="#d4b384" d="m0 277 200-36 15 12L0 293zm0 51 247-51 24 17L0 350z"/>
+  <path fill="#987a57" d="m0 294 217-43 3 2L0 298zm0 29 241-49 3 2L0 326zm0 34 276-58 3 2L0 362z"/>
+  <path fill="#1d3945" d="m0 383 306-66-3 8L0 392z"/>
+  <path fill="#5c5d4d" d="m45 372 15-3 2 31H48zm193-41 10-2 2 36-9 3z"/>
+
+  <!-- Member with kit bag. -->
+  <path fill="#223d49" d="m92 217 23-1 9 48-12 35-11-1 8-37-10-24-2 31-13 33-13-2 11-35z"/>
+  <path fill="#182f3b" d="m72 295 13 2 1 6-20 4-6-3zm28 0 14 1 6 5 10 2-2 4-31-3z"/>
+  <path fill="#b87856" d="m98 149 11-5 3 13 7 4-6 13-18-8z"/>
+  <path fill="#c88a64" d="M94 128q4-12 16-10l10 7-1 9 4 5-4 2-1 8-8 4-13-7z"/>
+  <path fill="#332f30" d="m88 140 4-15-1-8 8-8 16 1 7 8-1 7-9 1-5 6-5-2-4 7 3 7-7 10-10-4z"/>
+  <path fill="#f5edcf" d="m95 155 10 2 11-3 13 12-3 19-8 3-1 34-33 3 1-37-11 3-4-12 9-18z"/>
+  <path fill="#d8aa34" d="m92 157 7-3 5 22 9-20 6 2 2 55-37 6 3-33z"/>
+  <path fill="var(--brand-highlight, #f2c230)" d="m88 169 11-9 3 27-3 24-13 4zm18 17 9-22 3 41-12 5z"/>
+  <path fill="#3e4540" d="m86 199 34-4v5l-34 5z"/>
+  <path fill="#c88a64" d="m78 180 9 4-3 18-10 18 2 6-4 4-7-5 1-7 9-21zm45-5 8-5 5 11 19 6 11-3 4 4-7 5-8 1-27-6z"/>
+  <path fill="none" stroke="#283e43" stroke-width="3" d="M56 239q2-19 12-18 9 0 13 13"/>
+  <path fill="#25666a" d="m43 239 34-7 16 8-1 18-43 9-11-8z"/>
+  <path fill="#204b50" d="m44 249 47-10 2 19-43 9-11-8z"/>
+  <path fill="#e0c894" d="m52 236 5-1 5 27-5 1zm21-4 4-1 4 26-5 1z"/>
+
+  <!-- The session host lifts a folded vest for the crew. -->
+  <path fill="#23424b" d="m202 218 33-4 14 36 7 48-13 3-11-43-16-23-6 29-22 45-14-5 18-46z"/>
+  <path fill="#183442" d="m176 299 14 7-3 6-20 6-7-4 8-5zm67-2 14-2 6 7 12 1 1 5-30 2z"/>
+  <path fill="#83533d" d="m231 143 11-5 6 15 11 5-10 13-19-15z"/>
+  <path fill="#9b6247" d="M230 122q8-11 20-5l8 8-1 8 5 5-3 3-2 8-9 3-14-8-5-12z"/>
+  <path fill="#2b3031" d="m224 135-3-8 5-7-1-6 9-5 9 1 5-2 10 6 5 8-7 5-8-1-6 8-4-3-4 3 1 7-7 3z"/>
+  <path fill="#2b7373" d="m227 150 14 2 17 8 12 18-14 12-10-8-3 17-6 27-39 1-4-9 10-30 8-24z"/>
+  <path fill="#f7edd4" d="m226 150 8 1-7 12-9 26-9 31-10-1 10-43zm13 5 8 1-3 16-12 25-4 20-12 1 8-31z"/>
+  <path fill="#1a444a" d="m202 201 35 7-2 6-35-7z"/>
+  <path fill="#9b6247" d="m259 179 9-6 12 14 20 7-2 9-27-6-14-14zm-19 13 11-3 11 13 20 3 2 8-29-2-15-11z"/>
+  <path fill="#b58032" d="m292 184 12 2 17 13 1 25-9 11-25-10 1-18-9 7-8-6z"/>
+  <path fill="var(--brand-highlight, #f2c230)" d="m292 184 11 2 4 12 8-5 8 9-4 15-8 10-21-7 4-19-13 12-6-6z"/>
+  <path fill="#665232" d="m292 209 26 8-2 4-25-8z"/>
+  <path fill="#a76c4e" d="m297 193 5 1 4-2 3 2-4 5-6 3-6-4zm-17 12 6-3 7 2 1 3-8 5-7-1z"/>
+</svg>
+{{end}}

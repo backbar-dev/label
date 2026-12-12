@@ -1,0 +1,25 @@
+# The engineering UI is recorded with its source. The derived register reports
+# repository implementation; a consumer still needs a published Label pin.
+schema: 1
+component: Label
+slug: label
+roots:
+  - ui/*.css
+capabilities:
+  - id: label.engineering-dashboard
+    name: Shared engineering dashboard presentation
+    kind: capability
+    summary: An opt-in stylesheet supplies responsive navigation, metric panels, tables and metadata layouts using the consuming app's semantic colour tokens.
+    aka: [engineering UI, technical dashboard, operator dashboard, structured evidence]
+    code: [ui/common.css, ui/engineering.css]
+    tests: []
+    docs: [ui/README.md, ui/COMMON.md, design-docs/design-principles.md, design-docs/label-structure.md, design-docs/design-evidence.md]
+
+  - id: label.collection-trial
+    name: Local six-language design comparison
+    kind: capability
+    summary: A loopback viewer compares six design languages with synthetic screens, Material request controls, engineering evidence and illustrated inspection checks; release acceptance remains separate.
+    aka: [Label showcase, style collection, pack preview]
+    code: [cmd/showcase/main.go, cmd/showcase/assets/index.html, cmd/showcase/assets/scenes.html, ui/languages.css, cmd/showcase/assets/showcase.css, cmd/showcase/assets/showcase.js, cmd/showcase/assets/specimen.html, cmd/showcase/assets/specimen.js, ui/specimen.css, brands/drydock/brand.yaml, brands/atlas/brand.yaml, brands/helm/brand.yaml]
+    tests: [brands_test.go]
+    docs: [cmd/showcase/README.md, ui/SPECIMEN.md, design-docs/pack-collection.md, design-docs/design-languages.md, design-docs/design-voice.md, design-docs/design-evidence.md, design-docs/adoption-and-feedback.md, design-docs/design-creation.md, design-docs/illustration-creation.md]

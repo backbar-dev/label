@@ -1,0 +1,122 @@
+/* Experimental shared-element trial. Opt in with bb-ui bb-specimen.
+   The six briefs supply identity; this is not a released grammar schema.
+   SC4/CR4/HM4/HG4/DD4/AT4: same semantics, different reading/action/state forms. */
+.bb-ui.bb-specimen {
+  --spec-action-radius: .375rem;
+  --spec-field-radius: .375rem;
+  --spec-surface-radius: 0;
+  --spec-reading-fill: transparent;
+  margin: 0;
+  background: var(--brand-ground);
+  color: var(--brand-ink);
+  font: var(--brand-text-body)/1.55 var(--brand-font-body);
+  overflow-wrap: anywhere;
+  color-scheme: light;
+}
+.bb-ui.bb-specimen[data-theme="dark"] { color-scheme: dark; }
+@media (prefers-color-scheme: dark) { .bb-ui.bb-specimen[data-theme="system"] { color-scheme: dark; } }
+.bb-ui.bb-specimen a { color: inherit; text-underline-offset: .2em; }
+.bb-ui.bb-specimen button, .bb-ui.bb-specimen input, .bb-ui.bb-specimen select { font: inherit; }
+.bb-ui.bb-specimen h1, .bb-ui.bb-specimen h2, .bb-ui.bb-specimen h3 { font-family: var(--brand-font-heading); line-height: 1.25; }
+.bb-ui.bb-specimen h1 { font-size: clamp(1.75rem, 3vw, 2.5rem); margin: 0; }
+.bb-ui.bb-specimen h2 { font-size: 1.35rem; margin: 0 0 1.5rem; }
+.bb-ui.bb-specimen h3 { font-size: 1.125rem; margin: 0 0 .75rem; }
+.bb-ui.bb-specimen p { margin: 0 0 1rem; }
+.bb-ui.bb-specimen main { max-width: 76rem; margin: auto; padding: 2rem clamp(1rem, 4vw, 3rem); }
+.bb-ui.bb-specimen section { min-width: 0; margin-bottom: 2.5rem; }
+.bb-ui.bb-specimen .spec-heading { margin-bottom: 2rem; }
+.bb-ui.bb-specimen .spec-heading p { margin: .75rem 0 0; color: var(--brand-muted); }
+.bb-ui.bb-specimen #appearance-result { min-block-size: 3.1em; }
+.bb-ui.bb-specimen .spec-toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .75rem 2rem; padding: .75rem clamp(1rem, 4vw, 3rem); border-bottom: 1px solid var(--brand-rule); }
+.bb-ui.bb-specimen .spec-toolbar form { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; }
+.bb-ui.bb-specimen .spec-toolbar label { font-size: .875rem; }
+.bb-ui.bb-specimen .spec-toolbar a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+.bb-ui.bb-specimen .spec-skip { position: fixed; top: -10rem; left: 1rem; z-index: 10; padding: 1rem; background: var(--brand-surface); }
+.bb-ui.bb-specimen .spec-skip:focus { top: 1rem; }
+.bb-ui.bb-specimen .spec-columns { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 3rem; }
+.bb-ui.bb-specimen .spec-field { margin-bottom: 1.25rem; }
+.bb-ui.bb-specimen .spec-field>label { display: block; font-weight: 600; margin-bottom: .5rem; }
+.bb-ui.bb-specimen input:not([type="checkbox"]), .bb-ui.bb-specimen select { min-height: 2.75rem; padding: .625rem .75rem; border: 1px solid var(--brand-muted); border-radius: var(--spec-field-radius); background: var(--brand-surface); color: var(--brand-ink); max-width: 100%; }
+.bb-ui.bb-specimen .spec-field input, .bb-ui.bb-specimen .spec-field select { width: 100%; }
+.bb-ui.bb-specimen input[aria-invalid="true"] { border: 2px solid var(--brand-danger); padding: calc(.625rem - 1px) calc(.75rem - 1px); }
+.bb-ui.bb-specimen .spec-hint { font-size: .875rem; color: var(--brand-muted); padding-top: .5rem; }
+.bb-ui.bb-specimen .spec-hint { margin-bottom: .25rem; }
+.bb-ui.bb-specimen .spec-error-slot { min-block-size: 3.5rem; }
+.bb-ui.bb-specimen .field-error { color: var(--brand-danger-ink); margin: 0; padding-left: .75rem; border-left: 3px solid var(--brand-danger); font-size: .9375rem; }
+.bb-ui.bb-specimen .spec-check { display: flex; align-items: flex-start; gap: .75rem; margin: 0 0 1.5rem; min-height: 2.75rem; }
+.bb-ui.bb-specimen .spec-check input { width: 1.375rem; height: 1.375rem; flex: none; margin: .125rem 0 0; accent-color: var(--brand-primary); }
+.bb-ui.bb-specimen .spec-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
+.bb-ui.bb-specimen .spec-action { display: inline-flex; align-items: center; justify-content: center; min-height: 2.75rem; max-width: 100%; padding: .625rem 1rem; border: 1px solid var(--brand-primary); border-radius: var(--spec-action-radius); background: var(--brand-surface); color: var(--brand-ink); text-align: center; overflow-wrap: anywhere; cursor: pointer; }
+.bb-ui.bb-specimen .spec-action--primary { background: var(--brand-primary); color: var(--brand-on-primary); font-weight: 600; }
+.bb-ui.bb-specimen .spec-action--danger { border-color: var(--brand-danger); color: var(--brand-danger-ink); }
+.bb-ui.bb-specimen .spec-action:hover:not(:disabled) { box-shadow: inset 0 0 0 1px currentColor; }
+.bb-ui.bb-specimen .spec-action:disabled { background: var(--brand-ground); border-color: var(--brand-rule); color: var(--brand-muted); cursor: default; }
+.bb-ui.bb-specimen #save { min-inline-size: min(14rem, 100%); }
+.bb-ui.bb-specimen #busy-toggle { min-inline-size: min(12rem, 100%); }
+.bb-ui.bb-specimen .spec-result { min-block-size: 3.5rem; margin: .75rem 0 0; }
+.bb-ui.bb-specimen .spec-reading { border-top: 1px solid var(--brand-rule); border-bottom: 1px solid var(--brand-rule); background: var(--spec-reading-fill); border-radius: var(--spec-surface-radius); padding: 1.5rem 0; }
+.bb-ui.bb-specimen .spec-reading dl { margin: 1.5rem 0 0; }
+.bb-ui.bb-specimen .spec-reading dl>div { display: flex; flex-wrap: wrap; gap: .25rem 1rem; margin-top: .5rem; }
+.bb-ui.bb-specimen .spec-reading dt { color: var(--brand-muted); min-width: 5rem; }
+.bb-ui.bb-specimen .spec-reading dd { margin: 0; font-variant-numeric: tabular-nums; }
+.bb-ui.bb-specimen .spec-states { display: flex; flex-wrap: wrap; gap: 1rem; list-style: none; padding: 0; margin: 1.5rem 0 0; }
+.bb-ui.bb-specimen .spec-status { --state: var(--brand-muted); --state-ink: var(--brand-ink); --state-fill: var(--brand-surface); display: inline-block; border-left: 3px solid var(--state); padding: .25rem .625rem; color: var(--state-ink); font-size: .9375rem; line-height: 1.5; }
+.bb-ui.bb-specimen .spec-status[data-state="success"] { --state: var(--brand-success); --state-ink: var(--brand-success-ink); --state-fill: var(--brand-success-tint); }
+.bb-ui.bb-specimen .spec-status[data-state="warning"] { --state: var(--brand-warning); --state-ink: var(--brand-warning-ink); --state-fill: var(--brand-warning-tint); }
+.bb-ui.bb-specimen .spec-status[data-state="failure"] { --state: var(--brand-danger); --state-ink: var(--brand-danger-ink); --state-fill: var(--brand-danger-tint); border-left-style: double; border-left-width: 5px; }
+.bb-ui.bb-specimen .spec-status[data-state="unknown"] { border-left-style: dashed; }
+.bb-ui.bb-specimen .spec-notice { margin-top: 1.5rem; padding: 1rem 1.25rem; border-left: 4px solid var(--brand-warning); background: var(--brand-warning-tint); color: var(--brand-warning-ink); }
+.bb-ui.bb-specimen .spec-notice p { margin-bottom: 0; }
+.bb-ui.bb-specimen .spec-table-scroll { max-width: 100%; overflow-x: auto; padding: .25rem; }
+.bb-ui.bb-specimen table { border-collapse: collapse; table-layout: fixed; width: 100%; min-width: 42rem; }
+.bb-ui.bb-specimen caption { text-align: left; color: var(--brand-muted); font-size: .875rem; padding: 0 0 1rem; }
+.bb-ui.bb-specimen th, .bb-ui.bb-specimen td { padding: 1rem; text-align: left; vertical-align: middle; border-bottom: 1px solid var(--brand-rule); overflow-wrap: anywhere; }
+.bb-ui.bb-specimen thead th { font-weight: 600; font-size: .875rem; border-bottom-width: 2px; }
+.bb-ui.bb-specimen tbody th { font-weight: 400; }
+.bb-ui.bb-specimen .spec-number { text-align: center; font-variant-numeric: tabular-nums; }
+.bb-ui.bb-specimen .spec-name-col { width: 36%; }.bb-ui.bb-specimen .spec-count-col { width: 14%; }.bb-ui.bb-specimen .spec-date-col { width: 20%; }
+.bb-ui.bb-specimen .spec-alert-cell { background: var(--brand-warning-tint); color: var(--brand-warning-ink); box-shadow: inset 0 -3px var(--brand-warning); }
+.bb-ui.bb-specimen .spec-scope { margin-top: 2rem; max-width: 70ch; }
+.bb-ui.bb-specimen .spec-scope summary { padding: .75rem 0; cursor: pointer; }
+.bb-ui.bb-specimen dialog { max-width: min(35rem, calc(100% - 2rem)); max-height: calc(100% - 2rem); padding: clamp(1rem, 4vw, 2rem); border: 2px solid var(--brand-rule); border-radius: var(--spec-surface-radius); background: var(--brand-surface); color: var(--brand-ink); }
+.bb-ui.bb-specimen dialog::backdrop { background: rgb(0 0 0 / .5); }
+/* SC3–4: warm open reading, generous navy actions and edge-flag states. */
+.bb-ui.bb-specimen[data-pack="sailcloth"] { --spec-action-radius: .5rem; }
+.bb-ui.bb-specimen[data-pack="sailcloth"] .spec-action { padding-inline: 1.25rem; }
+/* CR3–5: tonal containers and pill actions, state rules outside the action form. */
+.bb-ui.bb-specimen[data-pack="chartroom"] { --spec-action-radius: 2rem; --spec-field-radius: .25rem; --spec-surface-radius: 1.5rem; --spec-reading-fill: var(--brand-primary-tint); }
+.bb-ui.bb-specimen[data-pack="chartroom"] .spec-reading { border: 0; padding: 1.5rem; }
+/* HM4–8: square reading, fixed table columns and explicit static outcomes. */
+.bb-ui.bb-specimen[data-pack="helm"] { --spec-action-radius: .25rem; }
+.bb-ui.bb-specimen[data-pack="helm"] .spec-reading { border: 0; background: var(--brand-surface); padding: 1.5rem; }
+.bb-ui.bb-specimen[data-pack="helm"] .spec-status { border: 1px solid var(--state); background: var(--state-fill); }
+.bb-ui.bb-specimen[data-pack="helm"] .spec-status[data-state="unknown"] { border-style: dashed; }
+.bb-ui.bb-specimen[data-pack="helm"] .spec-status[data-state="failure"] { border-bottom-width: 3px; }
+.bb-ui.bb-specimen[data-pack="helm"] tbody tr:nth-child(even) { background: var(--brand-surface); }
+/* HG3–4: opaque, rounded reading. No unmeasured blur in this element trial. */
+.bb-ui.bb-specimen[data-pack="harbour-glass"] { --spec-action-radius: 2rem; --spec-surface-radius: 1.5rem; --spec-reading-fill: var(--brand-surface); }
+.bb-ui.bb-specimen[data-pack="harbour-glass"] .spec-reading { padding: 1.5rem; border: 0; box-shadow: 0 .25rem 1rem rgb(0 0 0 / .06); }
+/* DD3–4: square actions and strong rules; status has a clipped filled stamp. */
+.bb-ui.bb-specimen[data-pack="drydock"] { --spec-action-radius: 0; --spec-field-radius: 0; }
+.bb-ui.bb-specimen[data-pack="drydock"] .spec-action { border-width: 2px; font-weight: 600; }
+.bb-ui.bb-specimen[data-pack="drydock"] .spec-reading { border-top: 3px solid var(--brand-ink); }
+.bb-ui.bb-specimen[data-pack="drydock"] .spec-status { border: 0; padding: .375rem .875rem; background: var(--state-fill); clip-path: polygon(0 0, calc(100% - .4rem) 0, 100% .4rem, 100% 100%, .4rem 100%, 0 calc(100% - .4rem)); }
+/* AT3–4: ruled reading, underlined actions, plain written states. */
+.bb-ui.bb-specimen[data-pack="atlas"] { --spec-action-radius: 0; --spec-field-radius: 0; }
+.bb-ui.bb-specimen[data-pack="atlas"] .spec-action { background: transparent; color: var(--brand-ink); border: 0; border-bottom: 2px solid currentColor; padding-inline: .5rem; text-decoration: underline; text-underline-offset: .2em; }
+.bb-ui.bb-specimen[data-pack="atlas"] .spec-action--danger { color: var(--brand-danger-ink); }
+.bb-ui.bb-specimen[data-pack="atlas"] .spec-action:disabled { color: var(--brand-muted); border-color: var(--brand-rule); text-decoration: none; }
+.bb-ui.bb-specimen[data-pack="atlas"] .spec-status { border: 0; padding: .25rem 0; font-style: italic; }
+@media (max-width: 700px) {
+  .bb-ui.bb-specimen .spec-columns { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .bb-ui.bb-specimen .spec-toolbar { gap: .5rem; }
+  .bb-ui.bb-specimen .spec-toolbar form { width: 100%; }
+  .bb-ui.bb-specimen .spec-toolbar #pack { max-width: 10rem; }
+  .bb-ui.bb-specimen main { padding-top: 1.5rem; }
+}
+@media (forced-colors: active) {
+  .bb-ui.bb-specimen .spec-status { border-color: CanvasText; }
+  .bb-ui.bb-specimen[data-pack="drydock"] .spec-status { border-left: 4px double CanvasText; clip-path: none; }
+  .bb-ui.bb-specimen .spec-alert-cell { border-bottom: 3px double CanvasText; }
+  .bb-ui.bb-specimen .spec-action:disabled { color: GrayText; border-color: GrayText; }
+}

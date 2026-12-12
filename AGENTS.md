@@ -1,0 +1,13 @@
+# Working in vps-site-brands
+
+This repository is Label, the component of Backbar that holds appearance only.
+[How it fits together](https://github.com/backbar-dev/machine/blob/main/design-docs/how-it-fits-together.md) shows where Label sits among Backbar's other
+components.
+
+The [Backbar charter](https://github.com/backbar-dev/machine/blob/main/docs/charter.md) sets out the principles that every change keeps, and says which changes an agent decides alone, which need an independent review and which need the owner's approval.
+
+For design work, start with [Creating and improving a design](design-docs/design-creation.md).
+Read the chosen pack's brief and existing project decisions, then use the relevant
+review guidance linked there. For artwork, also use
+[Creating illustrations](design-docs/illustration-creation.md). Keep implementation,
+checks, visual acceptance and adoption distinct in progress reports.

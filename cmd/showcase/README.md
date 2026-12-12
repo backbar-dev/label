@@ -1,0 +1,57 @@
+# Local Label collection trial
+
+From the Label checkout, run `go run ./cmd/showcase` and open
+http://127.0.0.1:8768/ on the same computer. The viewer binds loopback only,
+uses synthetic content, reads embedded assets and writes no user data. It is a
+local development tool, not a production deployment or an accepted app pattern.
+
+Six candidates are offered: Sailcloth, Chartroom, Helm, Harbour Glass,
+Drydock and Atlas. Neutral and Example remain starter packs. Helm replaces the earlier Datasheet candidate; Drydock and Atlas began as
+Fieldwork and Folio. The design-stage names have no compatibility aliases. All
+need review in the intended task, and Harbour Glass retains its cheap-device
+measurement requirement.
+
+The viewer now follows [six design-language briefs](../../design-docs/design-languages.md),
+with overview and detail screens for each, plus an Atlas reference library. It applies real pack tokens to distinct
+compositions in `ui/languages.css`; their source comments cite the brief's decision
+IDs. The scenes are experimental patterns, not an automatically supported Gas or
+Block style-selection contract. All content is synthetic.
+
+For explicit dark mode the local CSS handler changes the pack's dark media
+condition to `all`; for the root preview URL it resolves the existing shared-font
+import to its served location. Original generated pack CSS stays unchanged.
+Pack and theme inputs are allowlisted. No CDN, remote fonts, runtime build tool
+or framework is used.
+
+With JavaScript, switching preserves the note and keyboard focus and updates a
+shareable pack/theme/screen URL. Without JavaScript, ordinary links and the GET form
+still work, but navigation clears the note. The note is never included in the
+URL, persisted or sent. Changing language selects its task-specific synthetic example. Theme changes
+keep that example and its screen.
+
+## Design and review loop
+
+Each direction has a [brief and review status](../../design-docs/pack-collection.md).
+Use the same realistic records and states for comparison, then inspect a task
+appropriate to that direction. Preserve first renders, independent findings and
+the redesign. A local screenshot check and a passing pack contract are evidence
+of implementation, not final visual acceptance or usability research.
+
+For organisation/project ownership and how difficulties become issue drafts,
+see [Adopting a style and learning from its use](../../design-docs/adoption-and-feedback.md).
+
+## Shared-element specimen
+
+Open <http://127.0.0.1:8768/specimen> to compare the same form, reading surface,
+states, notice, table and confirmation dialog in all six packs. This is the
+first common-element slice of the demo design work. It leaves the existing
+task-specific screens intact. See [scope and sources](../../ui/SPECIMEN.md).
+
+The form retains invalid input, exposes an inline error and reserves room for
+feedback. Its actions only change the local example. With JavaScript, Apply
+changes the appearance without replacing the form or moving focus. Without it,
+the GET appearance form still works; editing and dialog actions are static.
+No field contents enter the URL or a request.
+
+If the default port is occupied, use `go run ./cmd/showcase -port 18768`.
+The listener remains restricted to loopback on either port.

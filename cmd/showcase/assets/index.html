@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en" {{if ne .Theme "light"}}data-brand-dark{{end}}>
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Label — a collection of working styles</title>
+<link id="pack-style" rel="stylesheet" href="/pack.css?pack={{.Current.Name}}&amp;theme={{.Theme}}">
+<link rel="stylesheet" href="/label/ui/common.css">
+<link rel="stylesheet" href="/assets/showcase.css">
+<link rel="stylesheet" href="/label/ui/languages.css">
+<script src="/assets/showcase.js" defer></script>
+</head>
+<body class="bb-ui" data-theme="{{.Theme}}" data-view="{{.View}}" data-pack="{{.Current.Name}}" data-material="{{.Current.Material}}" data-navigation="{{.Current.Navigation}}" data-texture="{{.Current.Texture}}" data-density="{{.Current.Density}}">
+<a class="skip" href="#example">Skip to the example</a>
+<header class="gallery-head">
+ <a class="wordmark" href="/">Label</a>
+ <p>This preview uses example data and does not save changes.</p>
+ <form method="get" id="appearance"><select class="mobile-pack-picker" id="pack-choice" name="pack" aria-label="Design">{{range .Packs}}<option value="{{.Name}}" {{if eq $.Current.Name .Name}}selected{{end}}>{{.Title}}</option>{{end}}</select><input type="hidden" name="view" value="{{.View}}"><label for="theme">Appearance</label><select name="theme" id="theme"><option value="system" {{if eq .Theme "system"}}selected{{end}}>System</option><option value="light" {{if eq .Theme "light"}}selected{{end}}>Light</option><option value="dark" {{if eq .Theme "dark"}}selected{{end}}>Dark</option></select><button class="bb-button" type="submit">Apply</button></form>
+</header>
+<main>
+<section class="collection" aria-label="Choose a design candidate">
+ <nav class="pack-list" aria-label="Label packs">{{range .Packs}}<a href="/?pack={{.Name}}&amp;theme={{$.Theme}}&amp;view={{if and (eq $.View "workspace") (ne .Name "atlas")}}overview{{else}}{{$.View}}{{end}}" data-pack="{{.Name}}" data-title="{{.Title}}" data-intent="{{.Intent}}" data-status="{{.Status}}" data-material="{{.Material}}" data-navigation="{{.Navigation}}" data-texture="{{.Texture}}" data-density="{{.Density}}" {{if eq $.Current.Name .Name}}aria-current="page"{{end}}>{{.Title}}</a>{{end}}</nav>
+ <div class="collection-title"><div><h1 id="pack-name">{{.Current.Title}}</h1></div><p id="pack-intent">{{.Current.Intent}}</p></div>
+ <p id="pack-status" class="status-note" role="status"></p>
+</section>
+{{template "scenes" .}}
+<details class="scope"><summary>About this design trial</summary><p id="pack-review-status">{{.Current.Status}}</p><p>Six distinct languages, with task examples and an additional Atlas reference library. The layouts follow language briefs held in Label; shared focus, spacing and clear state meanings remain consistent. The records, dates and measurements are synthetic. Actions navigate examples or change local demonstration controls only.</p><p>These are design candidates, not accepted production styles. Harbour Glass still needs cheap-device measurement. Recognition and task success need observation with representative users; screenshots and agent reviews do not establish those results.</p></details>
+</main>
+<footer class="gallery-foot"><span>Label / Backbar</span><span>Local design review</span></footer>
+</body></html>

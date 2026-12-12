@@ -1,0 +1,178 @@
+// Command showcase serves the local, synthetic Label design trial on loopback.
+// It is a development viewer, not a production app or an accepted pack catalogue.
+package main
+
+import (
+	"embed"
+	"flag"
+	"fmt"
+	"html/template"
+	"io/fs"
+	"log"
+	"net/http"
+	"strings"
+	"time"
+
+	brands "github.com/backbar-dev/label"
+)
+
+//go:embed assets/*
+var assets embed.FS
+
+type pack struct {
+	Name, Title, Intent, Status            string
+	Material, Navigation, Texture, Density string
+}
+
+var candidates = []pack{
+	{Name: "sailcloth", Title: "Sailcloth", Intent: "Members find events and plan their first visit."},
+	{Name: "chartroom", Title: "Chartroom", Intent: "Staff review requests and decide what happens next."},
+	{Name: "helm", Title: "Helm", Intent: "Operators inspect measurements, checks and activity records."},
+	{Name: "harbour-glass", Title: "Harbour Glass", Intent: "Members compare sessions and plan bookings.", Status: "Experimental · cheap-device measurement pending"},
+	{Name: "drydock", Title: "Drydock", Intent: "Equipment teams identify parts and work through inspections.", Status: "New design candidate · usability trial pending"},
+	{Name: "atlas", Title: "Atlas", Intent: "Readers find articles, reports and reference material.", Status: "New design candidate · usability trial pending"},
+}
+
+func catalogue() ([]pack, error) {
+	out := append([]pack(nil), candidates...)
+	for i := range out {
+		b, err := fs.ReadFile(brands.Files(), "brands/"+out[i].Name+"/brand.yaml")
+		if err != nil {
+			return nil, err
+		}
+		v, err := brands.ParseV2(b)
+		if err != nil {
+			return nil, err
+		}
+		out[i].Material, out[i].Navigation, out[i].Texture, out[i].Density = v.Material, v.Navigation, v.Texture, v.Density
+		if out[i].Status == "" {
+			out[i].Status = "Existing pack · this composition is under review"
+		}
+	}
+	return out, nil
+}
+
+func handler() (http.Handler, error) {
+	packs, err := catalogue()
+	if err != nil {
+		return nil, err
+	}
+	t, err := template.ParseFS(assets, "assets/index.html", "assets/scenes.html", "assets/specimen.html")
+	if err != nil {
+		return nil, err
+	}
+	mux := http.NewServeMux()
+	sub, _ := fs.Sub(assets, "assets")
+	mux.Handle("/assets/", http.StripPrefix("/assets/", http.FileServer(http.FS(sub))))
+	mux.Handle("/label/", http.StripPrefix("/label/", http.FileServer(http.FS(brands.Files()))))
+	choose := func(r *http.Request) (pack, string, bool) {
+		name := r.URL.Query().Get("pack")
+		if name == "" {
+			name = "sailcloth"
+		}
+		theme := r.URL.Query().Get("theme")
+		if theme == "" {
+			theme = "system"
+		}
+		if theme != "system" && theme != "light" && theme != "dark" {
+			return pack{}, "", false
+		}
+		for _, p := range packs {
+			if p.Name == name {
+				return p, theme, true
+			}
+		}
+		return pack{}, "", false
+	}
+	mux.HandleFunc("/pack.css", func(w http.ResponseWriter, r *http.Request) {
+		p, theme, ok := choose(r)
+		if !ok {
+			http.Error(w, "Unknown appearance", http.StatusBadRequest)
+			return
+		}
+		b, err := fs.ReadFile(brands.Files(), "brands/"+p.Name+"/brand.css")
+		if err != nil {
+			http.Error(w, "Pack unavailable", 500)
+			return
+		}
+		css := string(b)
+		// The trial can force dark mode on a light device. Pack sources stay intact;
+		// only their one dark media condition changes for this preview response.
+		if theme == "dark" {
+			css = strings.Replace(css, "@media (prefers-color-scheme: dark)", "@media all", 1)
+		}
+		// The preview URL lives at the root; preserve the shared font import target.
+		css = strings.ReplaceAll(css, "../fonts/fonts.css", "/label/brands/fonts/fonts.css")
+		w.Header().Set("Content-Type", "text/css; charset=utf-8")
+		_, _ = w.Write([]byte(css))
+	})
+	mux.HandleFunc("/specimen", func(w http.ResponseWriter, r *http.Request) {
+		p, theme, ok := choose(r)
+		if !ok {
+			http.Error(w, "Unknown appearance", http.StatusBadRequest)
+			return
+		}
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		if err := t.ExecuteTemplate(w, "specimen", struct {
+			Packs   []pack
+			Current pack
+			Theme   string
+		}{packs, p, theme}); err != nil {
+			log.Print(err)
+		}
+	})
+	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/" {
+			http.NotFound(w, r)
+			return
+		}
+		p, theme, ok := choose(r)
+		if !ok {
+			http.Error(w, "Unknown appearance", http.StatusBadRequest)
+			return
+		}
+		view := r.URL.Query().Get("view")
+		if view == "" {
+			view = "overview"
+		}
+		// The native pack picker can leave Atlas's library without JavaScript.
+		if view == "workspace" && p.Name != "atlas" {
+			view = "overview"
+		}
+		if view != "overview" && view != "detail" && !(p.Name == "atlas" && view == "workspace") {
+			http.Error(w, "Unknown example screen", http.StatusBadRequest)
+			return
+		}
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		if err := t.Execute(w, struct {
+			Packs   []pack
+			Current pack
+			Theme   string
+			View    string
+		}{packs, p, theme, view}); err != nil {
+			log.Print(err)
+		}
+	})
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Security-Policy", "default-src 'none'; style-src 'self'; script-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'")
+		w.Header().Set("X-Content-Type-Options", "nosniff")
+		w.Header().Set("Cache-Control", "no-store")
+		mux.ServeHTTP(w, r)
+	}), nil
+}
+
+func main() {
+	port := flag.Int("port", 8768, "local preview port (loopback only)")
+	flag.Parse()
+	if *port < 1 || *port > 65535 {
+		log.Fatal("port must be between 1 and 65535")
+	}
+	h, err := handler()
+	if err != nil {
+		log.Fatal(err)
+	}
+	addr := fmt.Sprintf("127.0.0.1:%d", *port)
+	log.Printf("Label design trial: http://%s/ (synthetic examples)", addr)
+	s := &http.Server{Addr: addr, Handler: h, ReadHeaderTimeout: 5 * time.Second}
+	log.Fatal(s.ListenAndServe())
+}

@@ -1,0 +1,44 @@
+/* The gallery frame supports comparison; each scene's language lives in Label. */
+:root{color-scheme:light dark}body{margin:0;background:var(--brand-ground);color:var(--brand-ink);font:var(--brand-text-body)/1.6 var(--brand-font-body)}a{color:inherit;text-underline-offset:.2em}button,input,textarea,select{font:inherit}button,select{cursor:pointer}h1,h2,h3,p{margin-top:0}h1,h2,h3{font-family:var(--brand-font-heading);font-weight:var(--brand-heading-weight);letter-spacing:var(--brand-heading-tracking)}h1{font-size:clamp(2rem,4vw,3.5rem);line-height:1.12;margin-bottom:0}main{max-width:1600px;margin:auto;padding:0 clamp(16px,4vw,64px)}.skip{position:fixed;top:-100px;left:16px;padding:12px;background:var(--brand-surface);z-index:20}.skip:focus{top:8px}
+.gallery-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:24px;padding:24px clamp(16px,4vw,64px);border-bottom:1px solid var(--brand-rule)}.wordmark{font-family:var(--brand-font-heading);font-size:1.5rem;font-weight:650;text-decoration:none}.wordmark span{display:block;font:400 .75rem/1.5 var(--brand-font-body);color:var(--brand-muted)}.gallery-head>p{font-size:.85rem;color:var(--brand-muted);margin:0}.gallery-head form{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:.8rem}select{background:var(--brand-surface);color:var(--brand-ink);border:1px solid var(--brand-rule);border-radius:var(--brand-radius-m);min-height:44px;padding:8px}
+.collection{padding:32px 0 24px}.pack-list{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:32px}.pack-list a{display:flex;align-items:center;min-height:44px;padding:8px 16px;text-decoration:none;border:1px solid var(--brand-rule);border-radius:var(--brand-radius-m);font-size:.85rem}.pack-list a[aria-current]{color:var(--brand-on-primary);background:var(--brand-primary);border-color:var(--brand-primary)}.pack-list a:hover{outline:2px solid var(--brand-focus);outline-offset:2px}.collection-title{display:flex;align-items:center;justify-content:space-between;gap:24px}.collection-title>p{max-width:48ch;margin:0;color:var(--brand-muted)}.eyebrow{text-transform:uppercase;letter-spacing:.12em;font-size:.7rem;font-weight:650;color:var(--brand-muted);margin:0 0 12px}.status-note{font-size:.75rem;color:var(--brand-muted);margin:16px 0 0}
+.screen-list{display:flex;align-items:center;flex-wrap:wrap;gap:8px 24px;border-bottom:1px solid var(--brand-rule);margin-bottom:24px;font-size:.85rem}.screen-list a{padding:12px 0;border-bottom:3px solid transparent;text-decoration:none}.screen-list a[aria-current]{border-bottom-color:var(--brand-focus);font-weight:650}.screen-list>span{margin-left:auto;color:var(--brand-muted);font-size:.75rem}.comparison-note{max-width:70ch;margin:32px 0}.comparison-note label{font-size:1rem;font-weight:600}.comparison-note p,.comparison-note small{font-size:.8rem;color:var(--brand-muted)}textarea{display:block;width:100%;max-width:100%;margin:12px 0;padding:12px;border:1px solid var(--brand-rule);border-radius:var(--brand-radius-m);background:var(--brand-surface);color:var(--brand-ink);resize:vertical}textarea::placeholder{color:var(--brand-muted)}.scope{font-size:.85rem;margin:24px 0 40px;color:var(--brand-muted)}.scope summary{cursor:pointer;min-height:44px;padding:8px 0}.scope p{max-width:90ch}.gallery-foot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px;padding:24px clamp(16px,4vw,64px);border-top:1px solid var(--brand-rule);font-size:.75rem;color:var(--brand-muted)}
+@media(max-width:800px){.gallery-head>p{display:none}.collection-title{display:block}.collection-title>p{margin-top:16px}.screen-list>span{margin:0 0 8px;width:100%}}
+@media(max-width:450px){.gallery-head form{width:100%}.pack-list a{padding:8px 12px}}
+@media(forced-colors:active){.pack-list a[aria-current],.screen-list a[aria-current]{outline:2px solid Highlight}}
+
+/* The comparison controls leave room for the first item of work at 1280×800. */
+.gallery-head { padding:12px clamp(16px,3vw,48px); gap:12px 24px; }
+.gallery-head>p { font-size:.75rem; }
+main { padding:0 clamp(16px,3vw,48px); }
+.collection { padding:18px 0 14px; }
+.pack-list { margin-bottom:16px; gap:6px; }
+.pack-list a { padding:6px 14px; }
+.collection-title h1 { font-size:1.8rem; }
+.collection-title>p { font-size:.85rem; max-width:55ch; }
+.status-note:empty { display:none; }
+.screen-list { margin-bottom:16px; }
+.screen-list a { padding:10px 0; }
+@media(max-width:800px) { .gallery-head>p { display:block; order:3; width:100%; }.collection-title>p { margin-top:10px; } }
+
+/* The gallery is a compact tool strip, separate from each app's shape grammar. */
+.mobile-pack-picker { display:none; }
+.pack-list a { border:0; border-radius:0; border-bottom:2px solid transparent; }
+.pack-list a[aria-current] { background:transparent; color:var(--brand-ink); border-color:var(--brand-ink); font-weight:650; }
+@media(max-width:650px) {
+ .gallery-head { gap:8px 12px; padding:10px 16px; }
+ .gallery-head .wordmark { font-size:1.15rem; }
+ .gallery-head form { width:auto; flex:1; justify-content:flex-end; gap:6px; }
+ .gallery-head form>label { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+ .mobile-pack-picker { display:block; max-width:8rem; }
+ .gallery-head select { padding:6px; min-width:0; font-size:.8125rem; border-radius:3px; }
+ .gallery-head #theme { width:5rem; }
+ .gallery-head .bb-button { font-size:.8125rem; padding:6px 8px; border-radius:3px; }
+ .gallery-head>p { line-height:1.4; }
+ .pack-list { display:none; }
+ .collection { padding:10px 0 4px; }
+ .collection-title h1 { font-size:1.5rem; }
+ .collection-title>p { display:none; }
+ .screen-list { gap:8px 20px; margin-bottom:12px; }
+ .screen-list a { min-height:44px; }
+}

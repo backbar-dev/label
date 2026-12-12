@@ -1,0 +1,145 @@
+package brands_test
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"errors"
+	"fmt"
+	"io/fs"
+	"os"
+	"reflect"
+	"regexp"
+	"strings"
+	"testing"
+	"testing/fstest"
+
+	brands "github.com/backbar-dev/label"
+	"github.com/backbar-dev/label/contract"
+)
+
+// The kit ships the neutral pack, which a site or app shows until it names
+// another, and one fictional example. An organisation's own pack lives in
+// its own repository and meets the same contract (CONTRACT.md).
+func TestKitPacks(t *testing.T) {
+	if got, want := brands.Names(), []string{"atlas", "backbar", "chartroom", "drydock", "example", "harbour-glass", "helm", "neutral", "sailcloth"}; !reflect.DeepEqual(got, want) {
+		t.Fatalf("the kit's packs are %v, want %v. An organisation's own pack belongs in its own repository; see CONTRACT.md.", got, want)
+	}
+}
+
+// Every pack in the kit meets the contract that an organisation's own pack
+// must meet.
+func TestPacksMeetContract(t *testing.T) {
+	for _, name := range brands.Names() {
+		sub, err := fs.Sub(brands.Files(), "brands/"+name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, p := range contract.Pack(sub, name) {
+			t.Errorf("%s: %s", name, p)
+		}
+		if _, err := brands.Load(name); err != nil {
+			t.Error(err)
+		}
+	}
+}
+
+// The example pack must also pass as a pack module, because CONTRACT.md
+// tells an organisation to copy it into a repository of its own. The
+// module check refuses the kit's own pack names, so the copy is renamed.
+func TestExampleWorksAsModule(t *testing.T) {
+	m := fstest.MapFS{
+		"go.mod":    {Data: []byte("module example.org/site-brand\n")},
+		"hugo.toml": {Data: []byte("[module]\n  [[module.mounts]]\n    source = \"brands\"\n    target = \"assets/brands\"\n")},
+	}
+	for _, f := range brands.Required {
+		b, err := fs.ReadFile(brands.Files(), "brands/example/"+f)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if f == "brand.yaml" {
+			b = []byte(strings.Replace(string(b), "name: example", "name: acme", 1))
+		}
+		m["brands/acme/"+f] = &fstest.MapFile{Data: b}
+	}
+	for _, p := range contract.Module(m) {
+		t.Error(p)
+	}
+}
+
+func TestStatus(t *testing.T) {
+	b, err := fs.ReadFile(brands.Files(), "status/status.css")
+	if err != nil {
+		t.Fatal(err)
+	}
+	m := map[string]string{}
+	for _, v := range regexp.MustCompile(`--([a-z0-9-]+):\s*(#[0-9a-f]{6})\b`).FindAllStringSubmatch(string(b), -1) {
+		m[v[1]] = v[2]
+	}
+	for _, pair := range [][2]string{
+		{"status-important-ink", "status-important-tint"},
+		{"status-danger-ink", "status-danger-tint"},
+		{"status-ok-ink", "status-ok-tint"},
+	} {
+		fg, bg := m[pair[0]], m[pair[1]]
+		if fg == "" || bg == "" {
+			t.Errorf("status: --%s or --%s is not set", pair[0], pair[1])
+			continue
+		}
+		if c := contract.Contrast(fg, bg); c < contract.MinText {
+			t.Errorf("status: --%s %s on --%s %s is %.2f:1", pair[0], fg, pair[1], bg, c)
+		}
+	}
+}
+
+func TestAsset(t *testing.T) {
+	for _, pack := range brands.Names() {
+		for _, name := range []string{"logo.svg", "logo-on-band.svg", "icon.svg", "mark.svg", "logo-dark.svg"} {
+			want, err := fs.ReadFile(brands.Files(), "brands/"+pack+"/"+name)
+			absentOptional := (name == "mark.svg" || name == "logo-dark.svg") && errors.Is(err, fs.ErrNotExist)
+			if err != nil && !absentOptional {
+				t.Fatal(err)
+			}
+			got, ok := brands.Asset(pack, name)
+			if ok != (err == nil) || !bytes.Equal(got, want) {
+				t.Errorf("Asset(%q, %q) returned the wrong content or presence", pack, name)
+			}
+		}
+	}
+	for _, name := range []string{"brand.css", "art/logo.svg", "badge.svg"} {
+		if got, ok := brands.Asset("neutral", name); ok || got != nil {
+			t.Errorf("Asset accepted undeclared name %q", name)
+		}
+	}
+}
+
+func TestLoadRefusesUnknown(t *testing.T) {
+	for _, n := range []string{"", "fonts", "../neutral", "NEUTRAL", "nope"} {
+		if _, err := brands.Load(n); err == nil {
+			t.Errorf("Load(%q) succeeded", n)
+		}
+	}
+}
+
+// TestFonts checks that every font fonts.css names is present and matches
+// the checksum VENDOR.md records.
+func TestFonts(t *testing.T) {
+	css, err := fs.ReadFile(brands.Files(), "brands/fonts/fonts.css")
+	if err != nil {
+		t.Fatal(err)
+	}
+	vendor, err := os.ReadFile("VENDOR.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, m := range regexp.MustCompile(`url\("([^"]+\.woff2)"\)`).FindAllStringSubmatch(string(css), -1) {
+		b, err := fs.ReadFile(brands.Files(), "brands/fonts/"+m[1])
+		if err != nil {
+			t.Errorf("fonts.css names %s, which is missing", m[1])
+			continue
+		}
+		sum := fmt.Sprintf("%x", sha256.Sum256(b))
+		if !strings.Contains(string(vendor), "`"+m[1]+"`") || !strings.Contains(string(vendor), sum) {
+			t.Errorf("%s: VENDOR.md does not record it with SHA-256 %s", m[1], sum)
+		}
+	}
+}
