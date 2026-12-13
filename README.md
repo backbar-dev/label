@@ -44,6 +44,8 @@ Run the [local comparison page](cmd/showcase/README.md) with `go run ./cmd/showc
 The [adoption workflow](design-docs/adoption-and-feedback.md) separates organisation
 preferences, project choices, personal settings and upstream issue drafts.
 
+Read the [Backbar engineering handbook](https://github.com/backbar-dev/engineering) for the shared workflow. With [Induction](https://github.com/backbar-dev/cli) installed, run `backbar guide label` and `backbar guide engineering`.
+
 ## Pack formats and design-stage changes
 
 The owner has explicitly chosen to avoid backward-compatibility obligations for
