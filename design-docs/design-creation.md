@@ -16,6 +16,8 @@ recommend a suitable route, prepare a concrete example and ask only for missing
 information that changes the outcome. Do not make the person complete a design
 questionnaire or choose individual tokens before seeing their application.
 
+Use [whole screens and interactions](whole-screen-references.md) to select a precedent for the task and one difficult return path. Preserve sound spacing and record the principle you adapt.
+
 ## Choose the starting point
 
 | Starting point | Work to do | Result and destination |

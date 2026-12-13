@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Label · Whole screens</title>
+<style>
+* { box-sizing: border-box }
+body { margin: 0 auto; max-width: 1800px; padding: 3vw; font: 16px/1.5 system-ui; color: #182c30; background: #eeefec }
+header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap }
+h1 { font: normal clamp(2rem, 4vw, 3rem)/1.1 Georgia, serif; letter-spacing: -.03em; margin: 0 }
+p { max-width: 80ch; margin: 1rem 0; color: #435657 }
+.controls { display: flex; flex-wrap: wrap; gap: .6rem 1.2rem; align-items: center }
+select, button { font: inherit; background: white; color: inherit; border: 1px solid #839392; padding: .5rem; border-radius: .3rem; cursor: pointer }
+label { padding-block: .65rem; cursor: pointer }
+:focus-visible { outline: 3px solid #006382; outline-offset: 3px }
+main { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 1.6rem 1.2rem; margin-block: 2rem }
+.phone main { grid-template-columns: repeat(auto-fit,minmax(min(100%,260px),1fr)) }
+figure { margin: 0; min-width: 0 }
+figure button { display: block; padding: 0; width: 100%; aspect-ratio: 1280/900; border-radius: 0; overflow: hidden; position: relative }
+.phone figure button { aspect-ratio: 390/844 }
+img { display: block; width: 100% }
+figure img { position: absolute; inset: 0 }
+.grey img { filter: grayscale(1) }
+figcaption { margin-top: .5rem; font-variant-numeric: tabular-nums }
+figcaption small { display: block; color: #435657; font-size: .92rem }
+dialog { padding: 0; border: none; max-width: 96vw; max-height: 95vh; color: inherit }
+dialog::backdrop { background: #112328c9 }
+dialog header { position: sticky; top: 0; background: white; padding: .6rem; border-bottom: 1px solid #aaa; z-index: 1 }
+dialog img { width: auto; max-width: 100% }
+dialog.actual img { max-width: none }
+dialog.actual header { left: 0 }
+@media (max-width: 920px) { main { grid-template-columns: repeat(2,minmax(0,1fr)) } }
+@media (max-width: 600px) { main { grid-template-columns: 1fr } }
+</style>
+<body class="grey">
+<header>
+  <h1>Label / Whole screens</h1>
+  <div class="controls">
+    <select aria-label="Screen size" id="size"><option value="1280">Desktop · 1280 × 900</option><option value="390">Phone · 390 × 844</option></select>
+    <select aria-label="Task stage" id="view"><option value="overview">Overview</option><option value="detail">Detail</option></select>
+    <select aria-label="Appearance" id="theme"><option value="light">Light</option><option value="dark">Dark</option></select>
+    <label><input type="checkbox" id="colour"> Colour</label>
+    <label><input type="checkbox" id="names"> Names and notes</label>
+  </div>
+</header>
+<p>Where does your eye go first? What would you do next? Open a screen for the full page. Switch to Detail to compare the next step.</p>
+<main></main>
+<p>Static examples from the local showcase. Gallery labels are hidden initially. The apps retain their own branding and different tasks, so this comparison alone cannot establish recognition or usability.</p>
+<details>
+  <summary>Try the same task in two languages</summary>
+  <p>Saturday sailing at 09:00 is cancelled. The next session is Sunday at 11:00. Use those facts in both Sailcloth and Harbour Glass. Can a reader find the cancellation and the next session in each? Compare the invitation with the time chooser, then test the return journey in a working app.</p>
+</details>
+<noscript>Enable JavaScript to compare the embedded screenshots.</noscript>
+<dialog aria-label="Full page">
+  <header><button id="zoom" aria-pressed="false">Actual size</button><button id="close">Close</button></header>
+  <img alt="">
+</dialog>
+<script>
+const captures = /*CAPTURES*/{};
+const studies = [
+  ["Sailcloth", "Does the illustration lead to the meeting time and the invitation?", "Can a first visitor find where to meet and what to bring?"],
+  ["Chartroom", "Which request is selected? Which still needs a decision?", "Can you distinguish work already done from the next action?"],
+  ["Helm", "Which reading needs attention, and how old is it?", "Can you find the failure and tell it apart from missing evidence?"],
+  ["Harbour Glass", "Which day is selected and which sessions have places?", "Can you confirm the chosen time and place without going back?"],
+  ["Drydock", "Can you match the equipment identifier to the job on hold?", "Which part does each check refer to? Is the equipment still held?"],
+  ["Atlas", "Where does the current issue begin? Where is the contents list?", "Can you find the source note and your way back to the contents?"]
+];
+const main = document.querySelector("main");
+const modal = document.querySelector("dialog");
+const full = modal.querySelector("img");
+const get = id => document.getElementById(id);
+function zoom(actual) {
+  modal.classList.toggle("actual", actual);
+  get("zoom").setAttribute("aria-pressed", String(actual));
+  modal.scrollTo(0, 0);
+}
+function render() {
+  const key = [get("size"), get("theme"), get("view")].map(el => el.value).join("-");
+  document.body.classList.toggle("phone", get("size").value === "390");
+  document.body.classList.toggle("grey", !get("colour").checked);
+  main.replaceChildren();
+  studies.forEach(([name, overview, detail], i) => {
+    const figure = document.createElement("figure");
+    const button = document.createElement("button");
+    const image = new Image();
+    const caption = document.createElement("figcaption");
+    const id = "0" + (i + 1);
+    image.src = "data:image/png;base64," + captures[key][i];
+    image.alt = "Open screen " + id;
+    caption.textContent = id;
+    if (get("names").checked) {
+      const note = document.createElement("small");
+      note.textContent = get("view").value === "overview" ? overview : detail;
+      caption.append(" / " + name, note);
+    }
+    button.onclick = () => {
+      full.src = image.src;
+      full.alt = "Screen " + caption.textContent;
+      modal.showModal();
+      zoom(false);
+    };
+    button.append(image);
+    figure.append(button, caption);
+    main.append(figure);
+  });
+}
+get("close").onclick = () => modal.close();
+get("zoom").onclick = () => zoom(!modal.classList.contains("actual"));
+document.querySelector(".controls").onchange = render;
+render();
+</script>
+</body>
+</html>

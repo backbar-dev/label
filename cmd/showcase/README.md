@@ -55,3 +55,39 @@ No field contents enter the URL or a request.
 
 If the default port is occupied, use `go run ./cmd/showcase -port 18768`.
 The listener remains restricted to loopback on either port.
+
+## Compare whole screens
+
+Use the [whole-screen studies](../../design-docs/whole-screen-references.md)
+to choose an interaction and a difficult state. The optional review utility
+makes an offline HTML sheet from this local showcase. It uses Python 3.11+
+with Playwright and its bundled Chromium headless shell. The normal showcase
+and pack build need neither dependency.
+
+Start the showcase from the checkout root with `go run ./cmd/showcase`.
+In another terminal at the same root, using your Playwright environment, run
+
+```sh
+review=$(mktemp -d)
+python3 cmd/showcase/review/capture.py "$review/compare.html"
+python3 cmd/showcase/review/check.py "$review/compare.html"
+echo "$review/compare.html"
+```
+
+If running on a different loopback port, pass `--port` to capture.py. Use a
+fresh output path for each revision and keep the source revision with your
+review notes. Only capture the local synthetic showcase. Keep generated HTML
+outside the repository. The sheet embeds the screen images and works locally
+with JavaScript, without a server or remote assets.
+
+All six packs use the same two viewports (1280 × 900 and 390 × 844), light and
+dark appearances and overview and detail views. The utility removes gallery
+controls and the comparison note. It captures full pages with motion reduced.
+The grid crops to the first viewport. Open a screen to see the rest or to
+inspect at actual size. Escape returns to the opener. Compare hierarchy first,
+then reveal names and notes and restore colour. Real app branding remains.
+The Atlas-only library and the shared specimen are separate review tools.
+
+The check exercises the sheet and its 48 captures. Study transitions in the
+running showcase and verify actual work in the consumer. A successful capture
+cannot tell you whether someone could complete a task.

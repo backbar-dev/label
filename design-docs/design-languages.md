@@ -18,6 +18,8 @@ screen, with a task-related reason for each. Colour alone must not carry identit
 Shared focus, accessibility, clear controls and truthful state meanings remain
 invariants. Do not recolour errors into brand accents merely to look different.
 
+[Whole screens and interactions](whole-screen-references.md) pairs these decisions with annotated references and a working review method.
+
 ## Sailcloth — participation and belonging
 
 **Actions:** Solid navy actions with generous padding; ordinary navigation uses an underline.
