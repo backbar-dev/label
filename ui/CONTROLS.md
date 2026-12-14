@@ -15,7 +15,9 @@ waited for a real consumer.
 
 - **Things you act on, things you read and status marks keep different forms.**
   Buttons and fields are squared, notices are ruled panels with a drawn mark, and
-  tokens are pills.
+  tokens are flags: a square block of tint with a bar on the left edge.
+- **No shape has fully rounded ends.** A token is a flag, and a role or kind word
+  is a plain `bb-kind` label with no container. `TestNoPills` holds the rule.
 - **No state depends on colour alone.** A disabled control has a dashed edge, an
   invalid field has a thick edge and a bar, a notice has a drawn shape and a
   word, and an off token is struck through on a hatched ground.
@@ -109,10 +111,15 @@ that appears in response to an action and needs attention at once, and
 
 A `bb-tokens` list holds the tokens. A `bb-token` names a holder in a `bb-token-name`, such as a group or a network. `bb-token--weaker` is
 amber and marks a holder that admits people who are not identified.
-`bb-token--danger` is red, with a heavier edge, squared corners and an octagon mark before the name, and marks a holder that is an emergency route, such as a break-glass card. `bb-token--off` is struck through on a hatched ground and marks a holder that
+`bb-token--danger` is red, with a wider bar and an octagon mark before the name, and marks a holder that is an emergency route, such as a break-glass card. `bb-token--off` is struck through on a hatched ground and marks a holder that
 does not count. The optional `bb-token-count` is a figure in its own segment. The
 app says in words, nearby, what weaker, danger and off mean. A token may be an anchor.
 A token name wraps within the width available and is never truncated.
+
+A `bb-kind` is a plain word that states a fact about a row, such as a role
+(`<span class="bb-kind">Administrator</span>`) or a kind of account. A `bb-kind` has
+no ground and no edge, and may hold a symbol before the word. `bb-kind--quiet`
+is for a lesser fact, such as a count of further items.
 
 A reach instrument inside `bb-ins--weaker` has amber bars, because the bars take the wrapper's ink. The page shows Network and Guests that way.
 

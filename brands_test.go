@@ -995,3 +995,21 @@ func TestIllustrationFaultsAreFound(t *testing.T) {
 		}
 	}
 }
+
+// TestNoPills holds the rule that no shared shape has fully rounded ends. A
+// token is a flag and a kind word is a plain label.
+func TestNoPills(t *testing.T) {
+	pill := regexp.MustCompile(`border-radius:\s*(999+px|100vmax|[5-9]\d{2,}px)`)
+	for _, name := range []string{"ui/common.css", "ui/controls.css", "ui/finder.css", "ui/illustrations.css", "ui/instruments.css", "ui/symbols.css"} {
+		data, err := os.ReadFile(name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if m := pill.Find(data); m != nil {
+			t.Errorf("%s holds a fully rounded shape: %s", name, m)
+		}
+	}
+	if pill.MatchString(".x { border-radius: 4px; }") || !pill.MatchString(".x { border-radius: 999px; }") {
+		t.Fatal("the pill check does not tell a pill from a small corner")
+	}
+}
