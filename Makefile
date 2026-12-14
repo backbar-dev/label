@@ -4,6 +4,7 @@
 check:
 	go vet ./...
 	go test ./...
+	@if [ "$$RUNNER_OS/$$RUNNER_ARCH" = Linux/X64 ] || [ -n "$$CHROME" ]; then sh testdata/navigation.sh; fi
 
 ## generate: rewrite every version 2 pack's brand.css from its brand.yaml.
 generate:

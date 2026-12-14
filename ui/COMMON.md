@@ -87,3 +87,29 @@ app tile.
 
 [`instruments.css`](INSTRUMENTS.md) adds five small shapes that show state
 beside a word: reach, proof, path, share and time. Load it after `common.css`.
+
+## Keep the header steady
+
+Use the same header for every page and role. Keep the page title in the main
+column. A visitor sees the same logo in the same place when an account appears.
+Omit the account block when signed out. A long address shortens on screen, so
+give the reader the full address on the account page.
+
+```html
+<header class="bb-app-bar">
+  <a href="/"><img src="/logo.svg" alt=""><span>Equipment Log</span></a>
+  <div class="bb-account"><span>Jo Ellis</span><small>Administrator</small></div>
+</header>
+<div class="bb-workspace">
+  <nav aria-label="Sections">
+    <a href="/equipment" aria-current="page">Equipment</a>
+    <a href="/loans">Loans</a>
+  </nav>
+  <main><h1>Equipment</h1></main>
+</div>
+```
+
+The header reserves four rem. Set `--bb-bar-size` once for a taller design.
+The navigation scrolls with the page, even on a short laptop screen.
+Below 44 rem the links wrap above the content. Keep this list short.
+Load the pack's colours and put `bb-ui` on the body as above.
