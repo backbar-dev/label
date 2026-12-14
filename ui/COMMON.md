@@ -58,6 +58,18 @@ link and uses Highlight in forced colours. Links are at least 44px high. The
 component resets list spacing and link margins so a consumer's old tabs cannot
 clip that marker. It requires no JavaScript or app-specific `.tabs` class.
 
+## Stacked lists and tables
+
+A table inside `bb-list-wrap` or `bb-table-wrap` never scrolls sideways. When the
+wrapper is narrower than 800px, `common.css` turns each row into a block. The
+first cell is the heading, and every other cell is a line with its column name on
+the left, taken from the cell's `data-label`, and its value on the right. Every
+cell after the first must carry `data-label`. The header row is hidden from the
+eye and stays available to assistive technology. [`finder.css`](FINDER.md) and
+[`engineering.css`](README.md) supply the table's own appearance. Where the
+browser has no container queries, the same rules apply at a screen width of 800px
+or less.
+
 ## Check an adoption
 
 Render the elements with semantic tokens and this file alone before combining

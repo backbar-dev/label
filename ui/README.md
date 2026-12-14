@@ -22,7 +22,7 @@ generated-file check. A consumer never edits the copy.
 | Page | `bb-topbar`, `bb-breadcrumb`, `bb-page`, `bb-page-head` | Include one heading and a skip link to `main`. |
 | Metrics | `bb-metrics`, `bb-stat`, `bb-value`, `bb-unit` | Use a `dl`; put units beside values and distinguish missing values with `bb-stat--missing`. |
 | Evidence | `bb-panel`, `bb-section-head`, `bb-panel-note` | Group related measurements without inferring an overall status. |
-| Records | `bb-table-wrap`, `bb-table` | Use real tables with row/column headers and `num` for aligned figures. |
+| Records | `bb-table-wrap`, `bb-table` | Use real tables with row/column headers, `num` for aligned figures and `data-label` on every cell after the first, which names the column when the row stacks. |
 | Provenance | `bb-meta`, `bb-provenance`, `bb-details` | Use a `dl` for metadata and `details` for supporting explanation. |
 | Links | `bb-button`, `bb-links` | Use real links or buttons, with destinations and actions supplied by the app. |
 
@@ -39,9 +39,9 @@ visible. Explanatory text may fold into details; a failure or its qualification
 must not depend on opening them. Colour always accompanies a label or symbol.
 Do not draw a trend or gauge unless actual observations support it.
 
-Navigation becomes a horizontally scrollable link strip on narrow screens and
-works without JavaScript. Keyboard focus remains visible. Tables scroll within
-their own region. Navigation links, buttons and disclosure targets are at least
+Navigation links wrap onto further lines on narrow screens and work without
+JavaScript. Keyboard focus remains visible. A table wider than its wrapper stacks
+its rows, each cell showing its `data-label`, and nothing scrolls sideways. Navigation links, buttons and disclosure targets are at least
 44 pixels on narrow screens. Reduced
 motion disables animation; forced colours retain the current navigation marker.
 

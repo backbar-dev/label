@@ -2,7 +2,7 @@
 title: Design principles and review
 summary: Shared requirements, useful defaults and a practical review of whitespace and interaction.
 weight: 5
-lastmod: 2026-12-10
+lastmod: 2026-12-14
 ---
 
 # Design principles and review
@@ -25,9 +25,9 @@ Do not turn navigation links into an ARIA tab widget without its interaction
 contract. Keep validation messages next to their inputs and explain recovery.
 
 Content must remain available at narrow widths and with enlarged or respaced
-text. Tables may scroll within their own region where their two-dimensional
-structure is needed; the rest of the page must reflow. Avoid fixed text heights
-and clipping. Respect reduced motion, reduced transparency and forced colours.
+text. No page or region scrolls sideways at any width, and a list or table
+stacks its rows on a narrow screen instead; the owner set this rule on
+14 December 2026. Avoid fixed text heights and clipping. Respect reduced motion, reduced transparency and forced colours.
 Check the applicable pack contrast requirements on the surfaces actually used.
 These checks contribute evidence; they do not certify an app's accessibility.
 
@@ -98,7 +98,11 @@ error text to enforce a size; revise the allowance when real content exceeds it.
    units, wrapped labels and action baselines. Use long names and large values.
 4. Check adaptation. Inspect a narrow phone, tablet and wide display. Exercise
    320 CSS-pixel reflow, enlarged text and user text-spacing overrides. Keep
-   related content together when columns stack. Inspect scroll regions manually.
+   related content together when columns stack. Look at every page at 320 and 390
+   CSS pixels before it is shown. Render it at each width and confirm that
+   `document.documentElement.scrollWidth` is no more than `clientWidth`, and that
+   no element inside has a `scrollWidth` above its `clientWidth`. A scrolling
+   region is a defect to fix and not a pattern to review.
 5. Check interaction. Tab through controls; find focus and the active view. Open
    disclosures. Verify selected, disabled, error and loading states when present.
    Check light/dark, forced colours and reduced preferences where supported.
