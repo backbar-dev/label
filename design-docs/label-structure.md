@@ -47,7 +47,12 @@ box sizing, focus, reduced motion, a secondary button and navigation tabs live i
 remain in `ui/engineering.css`. Forms and primary and destructive actions were extracted on 14 December 2026,
 once Interlock's administration pages needed them: see
 [the controls guide](../ui/CONTROLS.md) and [the finder](../ui/FINDER.md).
-Interactive ARIA tab widgets have not been extracted. Their app implementations remain in
+The symbol sheet and the lettered app tile were extracted on 14 December 2026,
+once Interlock's pages were found to draw about fifty symbols of their own, with
+the same card drawn six times and line weights from 1.8 to 3: see
+[the symbols guide](../ui/SYMBOLS.md). The sheet is `ui/symbols.svg`, and
+`ui/symbols.css` sizes it and draws the tile from six tile colours that every
+version 2 pack generates. Interactive ARIA tab widgets have not been extracted. Their app implementations remain in
 place until a real consumer and examples establish the shared contract.
 
 ## Existing pack choices and precedence

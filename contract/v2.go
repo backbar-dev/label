@@ -298,6 +298,15 @@ func checkV2(v brands.V2, name string, ownFonts []FontFace) []Problem {
 			add("%s. Choose a different seed, or move colour.light_ground or colour.dark_ground.", r)
 		}
 	}
+	tiles := tokens.Tiles()
+	for _, r := range tokens.TileResults(tiles) {
+		if !r.OK() {
+			add("the tile colours: %s.", r)
+		}
+	}
+	for _, msg := range tokens.TileRules(tiles) {
+		add("the tile colours: %s.", msg)
+	}
 	if v.Texture == "edge" {
 		for _, r := range tokens.Texture(th) {
 			if !r.OK() {
@@ -388,6 +397,15 @@ func siteTokens(v brands.V2, s tokens.Set, dark bool) []Token {
 	if !dark {
 		out = append(out, Token{"brand-line", LineValue(v.LineColours)}, Token{"brand-motif", MotifValue(v.Motif)}, Token{"brand-hero-wash", "none"})
 		out = append(out, LayoutTokens(v)...)
+	}
+	// The tile colours come last, so that every token before them keeps its
+	// place and its value.
+	tiles := tokens.Tiles().Light
+	if dark {
+		tiles = tokens.Tiles().Dark
+	}
+	for _, n := range tiles.Names {
+		out = append(out, Token{"brand-" + n, tiles.Get(n)})
 	}
 	return out
 }

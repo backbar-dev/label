@@ -33,6 +33,24 @@ capabilities:
     tests: [brands_test.go]
     docs: [ui/CONTROLS.md]
 
+  - id: label.symbols
+    name: Shared symbol sheet
+    kind: capability
+    summary: One SVG sheet of 45 outline symbols on a 24 by 24 grid, named by meaning, that a page inlines once or serves from its own origin, with a stylesheet that sizes them from the text around them.
+    aka: [icons, icon set, sprite, interface symbols, glyphs]
+    code: [ui/symbols.svg, ui/symbols.css, brands.go, cmd/showcase/assets/symbols.html]
+    tests: [brands_test.go]
+    docs: [ui/SYMBOLS.md, ui/INSTRUMENTS.md, design-docs/illustration-creation.md, design-docs/label-structure.md]
+
+  - id: label.tiles
+    name: Neutral app tile colours
+    kind: capability
+    summary: Every version 2 pack generates six tile colours with their ink, each at least 45 degrees of hue from the danger, warning and success hues, and a stylesheet draws a two-letter app tile from them.
+    aka: [app tile, avatar, lettered tile, tile colours]
+    code: [tokens/tiles.go, contract/v2.go, ui/symbols.css, brands/backbar/brand.css]
+    tests: [tokens/tiles_test.go, brands_test.go]
+    docs: [ui/SYMBOLS.md, CONTRACT.md, design-docs/what-a-pack-holds.md]
+
   - id: label.finder
     name: Finder for long lists
     kind: capability

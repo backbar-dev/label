@@ -10,6 +10,7 @@ import (
 	"io/fs"
 	"log"
 	"net/http"
+	"regexp"
 	"strings"
 	"time"
 
@@ -31,6 +32,52 @@ var candidates = []pack{
 	{Name: "harbour-glass", Title: "Harbour Glass", Intent: "Members compare sessions and plan bookings.", Status: "Experimental · cheap-device measurement pending"},
 	{Name: "drydock", Title: "Drydock", Intent: "Equipment teams identify parts and work through inspections.", Status: "New design candidate · usability trial pending"},
 	{Name: "atlas", Title: "Atlas", Intent: "Readers find articles, reports and reference material.", Status: "New design candidate · usability trial pending"},
+}
+
+// symbolGroup is a heading and the symbols under it, in the order ui/SYMBOLS.md lists them.
+type symbolGroup struct {
+	Title string
+	IDs   []string
+}
+
+type tileSample struct {
+	N       int
+	Letters string
+	Name    string
+}
+
+// tileSamples are the six tiles with two letters each, from the club's own fiction.
+var tileSamples = []tileSample{
+	{1, "Rr", "Race results"}, {2, "Bb", "Boat bookings"}, {3, "Cn", "Club noticeboard"},
+	{4, "Rv", "Regatta volunteers"}, {5, "Mr", "Member register"}, {6, "Sl", "Shed log"},
+}
+
+// symbolGroups lists the sheet's symbols by what they stand for. A symbol that
+// no group names is shown last, so that a new one cannot be missed.
+func symbolGroups() []symbolGroup {
+	groups := []symbolGroup{
+		{"Who can hold access", strings.Fields("organisation list person people guests network card team app sysadmin")},
+		{"Actions", strings.Fields("add remove edit search menu close settings sign-out back forward external copy download")},
+		{"State and time", strings.Fields("lock unlock clock calendar alert check info blocked none passkey email device phone key")},
+		{"Navigation of an admin tool", strings.Fields("home activity audit sessions")},
+		{"Also drawn for Interlock", strings.Fields("apps person-add send feed")},
+	}
+	named := map[string]bool{}
+	for _, g := range groups {
+		for _, id := range g.IDs {
+			named[id] = true
+		}
+	}
+	var rest []string
+	for _, m := range regexp.MustCompile(`id="bb-sym-([a-z0-9-]+)"`).FindAllStringSubmatch(string(brands.Symbols()), -1) {
+		if !named[m[1]] {
+			rest = append(rest, m[1])
+		}
+	}
+	if len(rest) > 0 {
+		groups = append(groups, symbolGroup{"Other", rest})
+	}
+	return groups
 }
 
 func catalogue() ([]pack, error) {
@@ -57,7 +104,10 @@ func handler() (http.Handler, error) {
 	if err != nil {
 		return nil, err
 	}
-	t, err := template.ParseFS(assets, "assets/index.html", "assets/scenes.html", "assets/specimen.html", "assets/controls.html")
+	t, err := template.New("index.html").Funcs(template.FuncMap{
+		// The symbol sheet, inlined once in the page frame (ui/SYMBOLS.md).
+		"sprite": func() template.HTML { return template.HTML(brands.Symbols()) },
+	}).ParseFS(assets, "assets/index.html", "assets/scenes.html", "assets/specimen.html", "assets/controls.html", "assets/symbols.html")
 	if err != nil {
 		return nil, err
 	}
@@ -141,6 +191,23 @@ func handler() (http.Handler, error) {
 			Current pack
 			Theme   string
 		}{cpacks, p, theme}); err != nil {
+			log.Print(err)
+		}
+	})
+	mux.HandleFunc("/symbols", func(w http.ResponseWriter, r *http.Request) {
+		p, theme, ok := chooseFrom(r, cpacks, "backbar")
+		if !ok {
+			http.Error(w, "Unknown appearance", http.StatusBadRequest)
+			return
+		}
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		if err := t.ExecuteTemplate(w, "symbols", struct {
+			Packs   []pack
+			Current pack
+			Theme   string
+			Groups  []symbolGroup
+			Tiles   []tileSample
+		}{cpacks, p, theme, symbolGroups(), tileSamples}); err != nil {
 			log.Print(err)
 		}
 	})

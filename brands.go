@@ -105,8 +105,17 @@ func Load(name string) (Info, error) {
 	return i, nil
 }
 
-// Files holds brands/<name>/…, brands/fonts/…, status/status.css and the
-// opt-in ui/common.css, ui/engineering.css, ui/instruments.css,
-// ui/controls.css and ui/finder.css stylesheets. Serve
+// Symbols is the symbol sheet, ui/symbols.svg: one SVG holding every symbol
+// as a <symbol> with an id that begins bb-sym-. A page inlines it once in
+// its frame, or serves it from its own origin (ui/SYMBOLS.md).
+func Symbols() []byte {
+	b, _ := fs.ReadFile(files, "ui/symbols.svg")
+	return b
+}
+
+// Files holds brands/<name>/…, brands/fonts/…, status/status.css, the
+// symbol sheet ui/symbols.svg and the opt-in ui/common.css,
+// ui/engineering.css, ui/instruments.css, ui/controls.css, ui/finder.css
+// and ui/symbols.css stylesheets. Serve
 // it under one path, so that each brand.css finds ../fonts/fonts.css.
 func Files() fs.FS { return files }
