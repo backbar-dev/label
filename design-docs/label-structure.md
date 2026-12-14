@@ -52,7 +52,9 @@ once Interlock's pages were found to draw about fifty symbols of their own, with
 the same card drawn six times and line weights from 1.8 to 3: see
 [the symbols guide](../ui/SYMBOLS.md). The sheet is `ui/symbols.svg`, and
 `ui/symbols.css` sizes it and draws the tile from six tile colours that every
-version 2 pack generates. Interactive ARIA tab widgets have not been extracted. Their app implementations remain in
+version 2 pack generates. Scenes with a day and a night were added on 14 December 2026: a pack holds hand-drawn
+SVG files and one palette of colour roles, and `ui/illustrations.css` sizes them. See
+[the scenes guide](../ui/ILLUSTRATIONS.md). Interactive ARIA tab widgets have not been extracted. Their app implementations remain in
 place until a real consumer and examples establish the shared contract.
 
 ## Existing pack choices and precedence

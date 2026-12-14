@@ -29,6 +29,8 @@ still work, but navigation clears the note. The note is never included in the
 URL, persisted or sent. Changing language selects its task-specific synthetic example. Theme changes
 keep that example and its screen.
 
+The scenes page, at `/illustrations`, shows each of the Backbar pack's scenes by day and by night side by side, at full size, at 300 pixels wide and inside a small panel. The handler for `palette.css` changes its dark media condition for explicit dark mode, as `pack.css` does.
+
 ## Design and review loop
 
 Each direction has a [brief and review status](../../design-docs/pack-collection.md).
