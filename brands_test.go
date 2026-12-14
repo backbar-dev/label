@@ -143,3 +143,50 @@ func TestFonts(t *testing.T) {
 		}
 	}
 }
+
+// The instruments are five and no more (ui/INSTRUMENTS.md). Every rule in
+// instruments.css is scoped to the opt-in root and draws one of the five,
+// and the stylesheet needs no inline style or script, so a consumer with a
+// strict content security policy can use it.
+func TestInstruments(t *testing.T) {
+	b, err := fs.ReadFile(brands.Files(), "ui/instruments.css")
+	if err != nil {
+		t.Fatal(err)
+	}
+	css := regexp.MustCompile(`(?s)/\*.*?\*/`).ReplaceAllString(string(b), "")
+	five := map[string]bool{"bb-reach": true, "bb-proof": true, "bb-path": true, "bb-share": true, "bb-time": true}
+	seen := map[string]bool{}
+	for _, c := range regexp.MustCompile(`\.(bb-[a-z-]+)`).FindAllStringSubmatch(css, -1) {
+		switch name := c[1]; {
+		case five[name]:
+			seen[name] = true
+		case name == "bb-ui" || name == "bb-engineering" || strings.HasPrefix(name, "bb-ins"):
+		default:
+			t.Errorf("instruments.css styles %s, which is not one of the five instruments", name)
+		}
+	}
+	for name := range five {
+		if !seen[name] {
+			t.Errorf("instruments.css does not draw %s", name)
+		}
+	}
+	for _, rule := range regexp.MustCompile(`(?m)^\s*([^@{}\s][^{}]*)\{`).FindAllStringSubmatch(css, -1) {
+		for _, sel := range strings.Split(rule[1], ", :is(") {
+			if !strings.Contains(sel, ".bb-ui, .bb-engineering)") {
+				t.Errorf("a rule is not scoped to the opt-in root: %s", strings.TrimSpace(rule[1]))
+			}
+		}
+	}
+	doc, err := os.ReadFile("ui/INSTRUMENTS.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for name := range five {
+		if !strings.Contains(string(doc), "`"+name+"`") {
+			t.Errorf("ui/INSTRUMENTS.md does not describe %s", name)
+		}
+	}
+	if strings.Contains(css, "url(") || strings.Contains(css, "@import") {
+		t.Error("instruments.css loads another file")
+	}
+}

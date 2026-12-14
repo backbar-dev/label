@@ -65,3 +65,8 @@ with app styles. Check keyboard focus, current state and wrapping. Then check th
 real consumer for cascade conflicts, enlarged text and reduced preferences. Keep
 existing app state tests and verify that the served assets exactly match Label.
 The source does not certify every pack, browser or assistive-technology pairing.
+
+## Instruments
+
+[`instruments.css`](INSTRUMENTS.md) adds five small shapes that show state
+beside a word: reach, proof, path, share and time. Load it after `common.css`.
