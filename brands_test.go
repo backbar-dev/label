@@ -170,13 +170,7 @@ func TestInstruments(t *testing.T) {
 			t.Errorf("instruments.css does not draw %s", name)
 		}
 	}
-	for _, rule := range regexp.MustCompile(`(?m)^\s*([^@{}\s][^{}]*)\{`).FindAllStringSubmatch(css, -1) {
-		for _, sel := range strings.Split(rule[1], ", :is(") {
-			if !strings.Contains(sel, ".bb-ui, .bb-engineering)") {
-				t.Errorf("a rule is not scoped to the opt-in root: %s", strings.TrimSpace(rule[1]))
-			}
-		}
-	}
+	checkSharedStylesheet(t, "ui/instruments.css")
 	doc, err := os.ReadFile("ui/INSTRUMENTS.md")
 	if err != nil {
 		t.Fatal(err)
@@ -186,7 +180,58 @@ func TestInstruments(t *testing.T) {
 			t.Errorf("ui/INSTRUMENTS.md does not describe %s", name)
 		}
 	}
+}
+
+// stripComments removes CSS comments.
+func stripComments(b []byte) string {
+	return regexp.MustCompile(`(?s)/\*.*?\*/`).ReplaceAllString(string(b), "")
+}
+
+// checkSharedStylesheet holds a shared stylesheet to the rules every one of
+// them keeps: each rule is scoped to the opt-in root, nothing loads another
+// file.
+func checkSharedStylesheet(t *testing.T, name string) {
+	t.Helper()
+	b, err := fs.ReadFile(brands.Files(), name)
+	if err != nil {
+		t.Fatal(err)
+	}
+	css := stripComments(b)
+	for _, rule := range regexp.MustCompile(`(?m)^\s*([^@{}\s][^{}]*)\{`).FindAllStringSubmatch(css, -1) {
+		for _, sel := range strings.Split(rule[1], ", :is(") {
+			if !strings.Contains(sel, ".bb-ui, .bb-engineering)") {
+				t.Errorf("%s: a rule is not scoped to the opt-in root: %s", name, strings.TrimSpace(rule[1]))
+			}
+		}
+	}
 	if strings.Contains(css, "url(") || strings.Contains(css, "@import") {
-		t.Error("instruments.css loads another file")
+		t.Errorf("%s loads another file", name)
+	}
+}
+
+// controls.css and finder.css are scoped like instruments.css, define only
+// classes of their own, and are described by their Markdown pages.
+func TestControlsAndFinder(t *testing.T) {
+	for _, c := range []struct{ css, doc string }{{"ui/controls.css", "ui/CONTROLS.md"}, {"ui/finder.css", "ui/FINDER.md"}} {
+		checkSharedStylesheet(t, c.css)
+		b, err := fs.ReadFile(brands.Files(), c.css)
+		if err != nil {
+			t.Fatal(err)
+		}
+		doc, err := os.ReadFile(c.doc)
+		if err != nil {
+			t.Fatal(err)
+		}
+		own := map[string]bool{}
+		for _, m := range regexp.MustCompile(`\.(bb-[a-z-]+)`).FindAllStringSubmatch(stripComments(b), -1) {
+			own[m[1]] = true
+		}
+		for name := range own {
+			switch {
+			case name == "bb-ui" || name == "bb-engineering" || name == "bb-button" || strings.HasPrefix(name, "bb-ins"):
+			case !strings.Contains(string(doc), "`"+name+"`"):
+				t.Errorf("%s does not describe %s", c.doc, name)
+			}
+		}
 	}
 }

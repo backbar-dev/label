@@ -40,6 +40,13 @@ of implementation, not final visual acceptance or usability research.
 For organisation/project ownership and how difficulties become issue drafts,
 see [Adopting a style and learning from its use](../../design-docs/adoption-and-feedback.md).
 
+## Controls and finder specimen
+
+Open <http://127.0.0.1:8768/controls> to see every state of `ui/controls.css` and a
+finder with fictional people rows that use the instruments. It opens on Backbar,
+the pack these controls were drawn for, and offers the same pack and mode choices.
+See [the controls guide](../../ui/CONTROLS.md) and [the finder](../../ui/FINDER.md).
+
 ## Shared-element specimen
 
 Open <http://127.0.0.1:8768/specimen> to compare the same form, reading surface,

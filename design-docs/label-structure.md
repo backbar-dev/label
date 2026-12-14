@@ -44,8 +44,10 @@ colour; a palette switch alone cannot stand in for a complete style.
 The first shared extraction is intentionally small: spacing and radius aliases,
 box sizing, focus, reduced motion, a secondary button and navigation tabs live in
 `ui/common.css`. The engineering shell, panels, metric grids and chart composition
-remain in `ui/engineering.css`. Forms, primary/destructive actions and interactive
-ARIA tab widgets have not been extracted. Their app implementations remain in
+remain in `ui/engineering.css`. Forms and primary and destructive actions were extracted on 14 December 2026,
+once Interlock's administration pages needed them: see
+[the controls guide](../ui/CONTROLS.md) and [the finder](../ui/FINDER.md).
+Interactive ARIA tab widgets have not been extracted. Their app implementations remain in
 place until a real consumer and examples establish the shared contract.
 
 ## Existing pack choices and precedence
