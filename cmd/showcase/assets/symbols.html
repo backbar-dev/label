@@ -1,0 +1,83 @@
+{{define "symbols"}}<!doctype html>
+<html lang="en" {{if ne .Theme "light"}}data-brand-dark{{end}}>
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Symbols and tiles: Label</title>
+<link id="pack-style" rel="stylesheet" href="/pack.css?pack={{.Current.Name}}&amp;theme={{.Theme}}">
+<link rel="stylesheet" href="/label/ui/common.css">
+<link rel="stylesheet" href="/label/ui/instruments.css">
+<link rel="stylesheet" href="/label/ui/controls.css">
+<link rel="stylesheet" href="/label/ui/finder.css">
+<link rel="stylesheet" href="/label/ui/symbols.css">
+<link rel="stylesheet" href="/assets/controls.css">
+</head>
+<body class="bb-ui" data-pack="{{.Current.Name}}" data-theme="{{.Theme}}">
+{{sprite}}
+<a class="ctl-skip bb-button" href="#work">Skip to the specimen</a>
+<header class="ctl-toolbar">
+ <span><a href="/specimen?pack={{.Current.Name}}&amp;theme={{.Theme}}">Shared elements</a> · <a href="/controls?pack={{.Current.Name}}&amp;theme={{.Theme}}">Controls and finder</a></span>
+ <form method="get" action="/symbols">
+  <label for="pack">Pack</label><select id="pack" name="pack">{{range .Packs}}<option value="{{.Name}}" {{if eq $.Current.Name .Name}}selected{{end}}>{{.Title}}</option>{{end}}</select>
+  <label for="theme">Mode</label><select id="theme" name="theme"><option value="light" {{if eq .Theme "light"}}selected{{end}}>Light</option><option value="dark" {{if eq .Theme "dark"}}selected{{end}}>Dark</option><option value="system" {{if eq .Theme "system"}}selected{{end}}>System</option></select>
+  <button type="submit" class="bb-button">Apply</button>
+ </form>
+</header>
+<main id="work" class="ctl-main" tabindex="-1">
+<h1>Symbols and tiles</h1>
+<p class="ctl-lead">The symbol sheet in <code>symbols.svg</code> and the lettered tile in <code>symbols.css</code>. All names and addresses are fictional.</p>
+
+<section class="ctl-section" aria-labelledby="h-symbols">
+ <h2 id="h-symbols">Symbols</h2>
+ <p class="ctl-note">Each symbol names a kind of thing, drawn from <code>symbols.svg</code> at 16, 20 and 24 pixels. A page inlines the sheet once and refers to a symbol by its id.</p>
+ {{range .Groups}}
+ <h3>{{.Title}}</h3>
+ <ul class="sym-grid">
+  {{range .IDs}}<li><span class="sym-sizes"><svg class="bb-sym bb-sym--16" aria-hidden="true"><use href="#bb-sym-{{.}}"/></svg><svg class="bb-sym bb-sym--20" aria-hidden="true"><use href="#bb-sym-{{.}}"/></svg><svg class="bb-sym bb-sym--24" aria-hidden="true"><use href="#bb-sym-{{.}}"/></svg></span><code>bb-sym-{{.}}</code></li>{{end}}
+ </ul>
+ {{end}}
+</section>
+
+<section class="ctl-section" aria-labelledby="h-tiles">
+ <h2 id="h-tiles">Tiles</h2>
+ <p class="ctl-note">A tile marks an app by two letters. Its six colours keep at least 45 degrees of hue from the danger, warning and success colours.</p>
+ <ul class="sym-tiles">
+  {{range .Tiles}}<li><span class="bb-tile bb-tile--sm" data-tile="{{.N}}" aria-hidden="true">{{.Letters}}</span><span class="bb-tile" data-tile="{{.N}}" aria-hidden="true">{{.Letters}}</span><span class="bb-tile bb-tile--lg" data-tile="{{.N}}" aria-hidden="true">{{.Letters}}</span><span>{{.Name}}<code>data-tile="{{.N}}"</code></span></li>{{end}}
+ </ul>
+</section>
+
+<section class="ctl-section" aria-labelledby="h-beside">
+ <h2 id="h-beside">Symbols beside words</h2>
+ <p class="ctl-note">A symbol beside a word is hidden from assistive technology. The word names it.</p>
+ <p class="sym-line"><svg class="bb-sym bb-sym--20" aria-hidden="true"><use href="#bb-sym-lock"/></svg> Members need a passkey to reach the boat bookings.</p>
+ <p class="sym-line"><svg class="bb-sym bb-sym--16" aria-hidden="true"><use href="#bb-sym-clock"/></svg> The invitation closes in 19 hours.</p>
+ <p class="sym-line"><svg class="bb-sym bb-sym--16" aria-hidden="true"><use href="/label/ui/symbols.svg#bb-sym-external"/></svg> This symbol is drawn from the file at its own address, which needs an <code>img-src</code> that allows the site.</p>
+ <ul class="bb-tokens">
+  <li><span class="bb-token"><span class="bb-token-name"><svg class="bb-sym bb-sym--16" aria-hidden="true"><use href="#bb-sym-team"/></svg> Race committee</span><span class="bb-token-count">6</span></span></li>
+  <li><span class="bb-token bb-token--weaker"><span class="bb-token-name"><svg class="bb-sym bb-sym--16" aria-hidden="true"><use href="#bb-sym-network"/></svg> Clubhouse network</span></span></li>
+  <li><span class="bb-token bb-token--danger"><span class="bb-token-name"><svg class="bb-sym bb-sym--16" aria-hidden="true"><use href="#bb-sym-card"/></svg> Break-glass card</span></span></li>
+  <li><span class="bb-token bb-token--off"><span class="bb-token-name"><svg class="bb-sym bb-sym--16" aria-hidden="true"><use href="#bb-sym-guests"/></svg> Guests</span></span></li>
+ </ul>
+ <ul class="bb-button-row">
+  <li><button class="bb-button bb-button--primary" type="button"><svg class="bb-sym bb-sym--16" aria-hidden="true"><use href="#bb-sym-person-add"/></svg>Give access</button></li>
+  <li><button class="bb-button" type="button"><svg class="bb-sym bb-sym--16" aria-hidden="true"><use href="#bb-sym-download"/></svg>Download the audit</button></li>
+  <li><button class="bb-button bb-button--danger" type="button"><svg class="bb-sym bb-sym--16" aria-hidden="true"><use href="#bb-sym-remove"/></svg>Remove access</button></li>
+  <li><button class="bb-button" type="button" aria-label="Close"><svg class="bb-sym bb-sym--20" aria-hidden="true"><use href="#bb-sym-close"/></svg></button></li>
+ </ul>
+ <p class="ctl-note">The last button holds a symbol alone, so its name comes from <code>aria-label</code>. In the table below, each cell holds its symbol and word in one <code>span</code>, so that the stacked row keeps them together.</p>
+ <div class="bb-finder">
+  <div class="bb-list-wrap">
+   <table class="bb-list">
+    <caption id="sym-caption">People and how they sign in</caption>
+    <thead><tr><th scope="col">Person</th><th scope="col">Holds</th><th scope="col">Signs in with</th><th scope="col">Last seen</th></tr></thead>
+    <tbody>
+     <tr><th scope="row"><a href="#h-beside"><svg class="bb-sym bb-sym--16" aria-hidden="true"><use href="#bb-sym-person"/></svg> Amira Haddad</a></th><td data-label="Holds" class="bb-list-fact"><span><svg class="bb-sym bb-sym--16" aria-hidden="true"><use href="#bb-sym-team"/></svg> Race committee</span></td><td data-label="Signs in with" class="bb-list-fact"><span><svg class="bb-sym bb-sym--16" aria-hidden="true"><use href="#bb-sym-passkey"/></svg> Passkey</span></td><td data-label="Last seen" class="bb-list-fact"><span><svg class="bb-sym bb-sym--16" aria-hidden="true"><use href="#bb-sym-clock"/></svg> 2 hours ago</span></td></tr>
+     <tr><th scope="row"><a href="#h-beside"><svg class="bb-sym bb-sym--16" aria-hidden="true"><use href="#bb-sym-person"/></svg> Chloe Nguyen</a></th><td data-label="Holds" class="bb-list-fact"><span><svg class="bb-sym bb-sym--16" aria-hidden="true"><use href="#bb-sym-organisation"/></svg> example.com</span></td><td data-label="Signs in with" class="bb-list-fact"><span><svg class="bb-sym bb-sym--16" aria-hidden="true"><use href="#bb-sym-email"/></svg> Email code</span></td><td data-label="Last seen" class="bb-list-fact"><span><svg class="bb-sym bb-sym--16" aria-hidden="true"><use href="#bb-sym-clock"/></svg> Yesterday</span></td></tr>
+     <tr><th scope="row"><a href="#h-beside"><svg class="bb-sym bb-sym--16" aria-hidden="true"><use href="#bb-sym-guests"/></svg> Visiting crew from another club</a></th><td data-label="Holds" class="bb-list-fact"><span><svg class="bb-sym bb-sym--16" aria-hidden="true"><use href="#bb-sym-network"/></svg> Clubhouse network</span></td><td data-label="Signs in with" class="bb-list-fact"><span><svg class="bb-sym bb-sym--16" aria-hidden="true"><use href="#bb-sym-none"/></svg> No proof needed</span></td><td data-label="Last seen" class="bb-list-fact"><span><svg class="bb-sym bb-sym--16" aria-hidden="true"><use href="#bb-sym-none"/></svg> Not recorded</span></td></tr>
+    </tbody>
+   </table>
+  </div>
+ </div>
+</section>
+</main>
+</body>
+</html>{{end}}

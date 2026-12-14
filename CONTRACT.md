@@ -286,6 +286,16 @@ navy. Zero and omission both use `neutral_chroma`. Positive values up to 0.05
 override it. The warm-hue cap on dark chroma still
 applies.
 
+### Tile colours
+
+Every version 2 pack's `brand.css` ends each block with `--brand-tile-1` to
+`--brand-tile-6` and `--brand-tile-1-ink` to `--brand-tile-6-ink`. The generator
+writes them, and they are the same in every pack, so that no seed can bring a
+tile close to a status colour. Each tile keeps at least 45° of OKLCH hue from
+the danger, warning and success hues in light and in dark, and its ink reaches
+4.5:1 on it. An app draws the lettered tile with `bb-tile` from
+[`ui/symbols.css`](ui/SYMBOLS.md). A pack author sets nothing for them.
+
 ### Version 2.1: optional additions
 
 Everything below is optional, and a version 2 pack that uses none of it
@@ -371,3 +381,5 @@ and the ratio.
    face, and every face named is served by the kit or shipped by the pack.
 9. With `signals: true`, every signal keeps 3:1 on the ground and both
    surfaces in both modes, and no dark signal has chroma above 0.18.
+10. The tile colours reach 4.5:1 for their ink and keep 45° of hue from the
+   danger, warning and success hues, in both modes.

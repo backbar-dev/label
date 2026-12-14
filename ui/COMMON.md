@@ -82,6 +82,8 @@ The source does not certify every pack, browser or assistive-technology pairing.
 
 [`controls.css`](CONTROLS.md) adds actions, fields, notices and tokens.
 [`finder.css`](FINDER.md) adds one pattern for long lists.
+[`symbols.css`](SYMBOLS.md) sizes the shared symbol sheet and draws the lettered
+app tile.
 
 [`instruments.css`](INSTRUMENTS.md) adds five small shapes that show state
 beside a word: reach, proof, path, share and time. Load it after `common.css`.

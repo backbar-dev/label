@@ -4,6 +4,11 @@
 one question, has a form of its own, and always sits beside a word. The owner
 approved the set, and its limit of five, on 14 December 2026.
 
+A symbol names a kind of thing, and an instrument shows an amount or a stage.
+The [symbol sheet](SYMBOLS.md) draws a person, a network or a lock, and an
+instrument beside a word shows how much, how strong or how far. The sheet adds
+no instrument, and the limit of five applies to instruments alone.
+
 | Instrument | Question | Shape | Class |
 |---|---|---|---|
 | Reach | How many people can get in? | Six rising bars | `bb-reach` |

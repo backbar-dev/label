@@ -13,7 +13,10 @@ current examples are original SVG drawings embedded in the showcase; this guide
 does not establish a new asset loader, generator or pack schema.
 
 Use a drawing to identify an activity, explain an object or support a choice.
-Use ordinary icons for familiar controls and charts for measured values. A pack
+Use ordinary icons for familiar controls and charts for measured values. Label's
+[symbol sheet](../ui/SYMBOLS.md) holds the interface symbols an app can take,
+drawn on one grid with one line weight. An app takes a symbol from the sheet
+before it draws a loose one, and a new symbol joins the sheet. A pack
 does not need a large illustration on every page. The [design-voice guidance](design-voice.md)
 on shape grammar and purposeful imagery applies here too. There is no fixed
 quota on illustrations; review their contribution to the actual screen.
@@ -95,6 +98,15 @@ them, make IDs unique per rendered instance and update references consistently;
 render two copies on one page to catch collisions. Asset names should describe
 the subject and role, with stable provenance in the design record rather than
 unexplained numbered exports.
+
+## Interface symbols
+
+The symbol sheet, `ui/symbols.svg`, is the one place for interface symbols. Its
+drawing rules are in [the symbols guide](../ui/SYMBOLS.md): a 24 by 24 grid,
+one outline weight, round ends, clear space at the edges, no colour in the file
+and original paths. A symbol names a kind of thing, an instrument shows an
+amount or a stage, and an illustration explains a subject, so the three do not
+stand in for one another.
 
 ## Where the assets belong
 
