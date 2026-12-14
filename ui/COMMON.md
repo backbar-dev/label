@@ -113,3 +113,15 @@ The header reserves four rem. Set `--bb-bar-size` once for a taller design.
 The navigation scrolls with the page, even on a short laptop screen.
 Below 44 rem the links wrap above the content. Keep this list short.
 Load the pack's colours and put `bb-ui` on the body as above.
+
+The app bar uses version 2 pack colours. Keep the same font weight on
+selected and unselected links. A change in weight can move adjacent links
+when the navigation wraps into a row. Use the underline and surface colour
+to mark the current page.
+
+To run the browser check locally, set `CHROME` to the Chrome executable
+and run `make check`. The Linux x64 job uses the installed browser.
+The check moves the selection in both the app navigation and the showcase
+view picker. It compares each link's position, size and padding at eight
+widths in both colour modes. A separate check compares the header with
+and without the account details.

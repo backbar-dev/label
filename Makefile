@@ -1,5 +1,6 @@
 .PHONY: check ci generate
 
+# Chrome runs on the Linux x64 runner. Elsewhere set CHROME to the browser path.
 ## check: the brand pack contract and the colour method's tests.
 check:
 	go vet ./...

@@ -12,6 +12,7 @@ function luminance(rgb) {
   return channels[0]*.2126 + channels[1]*.7152 + channels[2]*.0722;
 }
 async function check(pack, width, dark) {
+  output.textContent = [pack,width,dark ? 'dark' : 'light'].join(' ');
   const frame = document.createElement('iframe');
   frame.width = width;
   frame.height = 290;
@@ -39,6 +40,21 @@ async function check(pack, width, dark) {
   function contrast(element, surface = element) {
     const a = luminance(style(element).color), b = luminance(style(surface).backgroundColor);
     assert((Math.max(a,b)+.05)/(Math.min(a,b)+.05) >= 4.5, element.textContent + ' contrast');
+  }
+  function checkSelection(menu) {
+    const links = [...menu.children];
+    const boxes = () => links.map(link => {
+      const {x,y,width,height} = rect(link);
+      return [x,y,width,height,style(link).padding].join('/');
+    }).join('|');
+    const first = boxes();
+    for (const current of links) {
+      menu.querySelector('[aria-current]').removeAttribute('aria-current');
+      current.setAttribute('aria-current','page');
+      assert(first === boxes(), current.textContent + ' selection moved links');
+      assert(rect(current).width >= 24 && rect(current).height >= 44, current.textContent + ' target');
+      if (menu === nav) contrast(current);
+    }
   }
   const bar = one('header'), nav = one('nav');
   const rect = e => e.getBoundingClientRect();
@@ -72,15 +88,30 @@ async function check(pack, width, dark) {
     assert(rect(nav).top === top - 180 && geometry() === first, 'scroll changed layout');
     win.scrollTo(0, 0);
   }
+  checkSelection(nav);
   for (const item of d.querySelectorAll('section > div')) {
     const s = style(item);
     assert(s.backgroundColor === 'rgba(0, 0, 0, 0)' && s.boxShadow === 'none' &&
       ['Top','Left','Bottom','Right'].some(side => s['border'+side+'Width'] === '0px'), 'second frame on ' + item.className);
   }
+  // Load the viewer styles only after the standalone app checks.
+  const sheet = d.createElement('link');
+  sheet.rel = 'stylesheet';
+  sheet.href = '../cmd/showcase/assets/showcase.css';
+  const ready = new Promise((resolve, reject) => {
+    sheet.onload = resolve;
+    sheet.onerror = () => reject(Error('missing showcase.css'));
+  });
+  d.head.append(sheet);
+  d.body.innerHTML = '<nav class="screen-list"><a href="#" aria-current="page">Overview</a><a href="#">Detail</a></nav>';
+  await ready;
+  await d.fonts.ready;
+  assert(style(one('.screen-list')).display === 'flex', 'missing showcase navigation');
+  checkSelection(one('.screen-list'));
   frame.remove();
 }
 (async () => {
-  for (const pack of ['chartroom','drydock'])
+  for (const pack of ['atlas','backbar','chartroom','drydock','harbour-glass','helm','sailcloth'])
     for (const dark of [false,true])
       for (const width of [320,390,640,703,704,705,1024,1280]) await check(pack,width,dark);
   output.textContent = 'PASS light and dark';
