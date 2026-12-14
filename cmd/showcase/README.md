@@ -80,12 +80,15 @@ widths give 96 layouts.
 | View tabs have different spacing | Computed padding across the visible tabs |
 | The page scrolls sideways | Document width against the viewport |
 | A target is too small | Links, selects and buttons in the example against 24 pixels, and view tabs against 44 pixels of height |
-| A navigation link is hard to read | Text colour against the combined background fills of the link and its ancestors, at least 4.5 to 1 |
+| Visible HTML text in the example is hard to read | Text colour against the combined background fills of the link and its ancestors, at least 4.5 to 1 |
+| Type is too small | Visible HTML text in the example against a 12 CSS pixel minimum |
+| The rigging drawing gains a frame | Check the Drydock figure and SVG for a background colour, border, radius or shadow |
+| A sentence sits inside two boxes | Count filled surfaces and four-sided borders around paragraph, list and definition text outside controls |
 | Changing colour mode moves content | Navigation and example bounds between light and dark |
 
 Chartroom places its navigation below the work on phones. Its links are
 measured from the top of the navigation row so that a longer page can
 move the whole row down. The colour check covers solid and translucent
-fills. Inspect images, gradients and overlapping layers by eye. The
+fills. Inspect SVG text, images, gradients and overlapping layers by eye. The
 paragraph exercise tests layout only. Apps still need to check real form
 submissions and updates with their own server.
