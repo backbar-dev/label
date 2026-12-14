@@ -74,3 +74,24 @@ follows a [design-language brief](../design-docs/design-languages.md). These
 compositions remain design candidates, not a supported replacement for an app's
 semantic markup or a released runtime style-selection API. They share
 `common.css` but do not require `engineering.css`.
+
+## Helm operator panels
+
+For a compact dashboard, load the optional `helm.css` after the shared styles.
+Use `bb-helm-heading` on a heading with a familiar outline icon from the app
+and a visible name. Use `aria-hidden="true"` on the icon. A shield names a
+topic and cannot certify a result. Use the existing Share instrument for counts
+of items meeting a condition and state that condition in words.
+
+Use `bb-helm-fact` for a name, value and optional source or timestamp. Use a
+native progress bar only for a measured fraction with a known denominator.
+Always print the quantity and unit. Omit the bar when the denominator is
+unknown. A high fraction conveys quantity alone.
+
+```html
+<div class="bb-helm-fact">
+  <span>Memory available</span><strong>768 MiB</strong>
+  <small>Of 1,536 MiB total</small>
+</div>
+<progress class="bb-helm-capacity" aria-hidden="true" value="768" max="1536"></progress>
+```
