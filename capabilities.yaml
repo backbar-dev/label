@@ -51,6 +51,15 @@ capabilities:
     tests: [tokens/tiles_test.go, brands_test.go]
     docs: [ui/SYMBOLS.md, CONTRACT.md, design-docs/what-a-pack-holds.md]
 
+  - id: label.illustrations
+    name: Backbar illustration set
+    kind: capability
+    summary: Eleven flat drawings of the hospital building that explain an object or a choice, generated in Go, coloured by six illustration properties that each version 2 pack sets for light and for dark, and read by a Go accessor as inline SVG.
+    aka: [illustrations, drawings, artwork, empty-state pictures, dark mode illustrations]
+    code: [illus/illus.go, illus/drawings.go, cmd/illusgen/main.go, brands/backbar/illustrations, brands.go, tokens/illus.go, contract/v2.go, ui/illustrations.css, cmd/showcase/assets/illustrations.html]
+    tests: [brands_test.go]
+    docs: [ui/ILLUSTRATIONS.md, design-docs/illustration-creation.md, design-docs/what-a-pack-holds.md, design-docs/label-structure.md]
+
   - id: label.finder
     name: Finder for long lists
     kind: capability

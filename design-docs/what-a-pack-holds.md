@@ -2,7 +2,7 @@
 title: What a pack holds
 summary: The five files in every pack, the colours they set, the shared status colours and fonts, and the checks every pack must pass.
 weight: 1
-lastmod: 2026-12-07
+lastmod: 2026-12-14
 ---
 
 ## The files
@@ -38,6 +38,17 @@ A version 2 pack also holds six tile colours, `--brand-tile-1` to
 that marks one app from another. Each keeps its hue at least 45 degrees away from
 the danger, warning and success hues, so that a tile never reads as a status. See
 [the symbols guide](../ui/SYMBOLS.md).
+
+A version 2 pack also holds six illustration colours, `--brand-illus-ink`,
+`--brand-illus-fill`, `--brand-illus-fill-2`, `--brand-illus-accent`,
+`--brand-illus-on-accent` and `--brand-illus-caution`, after the tile colours. A
+drawing takes its colours from them. In dark mode the line is softer than the
+text colour and the fills are one and two steps lighter than the surface, so that a
+large drawing does not glare. The generator holds the line to 3 to 1 on every
+surface in both modes. The Backbar pack also holds a set of drawings in
+`illustrations/`, which a Go app reads with `brands.Illustration`. See
+[the illustrations guide](../ui/ILLUSTRATIONS.md) and
+[the drawing language](illustration-creation.md#backbar-drawing-language).
 
 The section colours in `brand.yaml` are used for bars and borders that mark
 each section of a site. They are never used as the colour of text.
@@ -105,5 +116,9 @@ full.
   colour.
 - A font the pack ships is a WOFF2 file in its own `fonts/` folder, with
   its licence beside it, at most 300 KB, and named by an `@font-face` rule.
+- Every drawing in `illustrations/` is a plain drawing that takes its colours
+  only from the illustration colours.
+- The illustration line keeps 3 to 1 on every surface a drawing sits on, in
+  light and in dark.
 - The logos and the icon are plain drawings, with no script and no link to
   another file or site.

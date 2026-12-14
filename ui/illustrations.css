@@ -1,0 +1,10 @@
+/* Label illustrations. Size and forced-colours rules for the drawings in brands/backbar/illustrations.
+   Load after common.css from the same Label pin. Markup and rules: ILLUSTRATIONS.md.
+   A drawing is inline SVG that takes its colours from the pack's --brand-illus-* tokens, with fallbacks in the file.
+   It keeps its own size and shrinks with its container, and bb-illus--centre centres it.
+   No inline styles and no scripts. */
+:is(.bb-ui, .bb-engineering) .bb-illus { display: block; max-width: 100%; height: auto; overflow: visible; }
+:is(.bb-ui, .bb-engineering) .bb-illus--centre { margin-inline: auto; }
+@media (forced-colors: active) {
+  :is(.bb-ui, .bb-engineering) .bb-illus { --brand-illus-ink: CanvasText; --brand-illus-fill: Canvas; --brand-illus-fill-2: Canvas; --brand-illus-accent: Canvas; --brand-illus-on-accent: CanvasText; --brand-illus-caution: Canvas; }
+}

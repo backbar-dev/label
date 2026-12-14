@@ -13,7 +13,7 @@
 <body class="bb-ui" data-pack="{{.Current.Name}}" data-theme="{{.Theme}}">
 <a class="ctl-skip bb-button" href="#work">Skip to the specimen</a>
 <header class="ctl-toolbar">
- <span><a href="/specimen?pack={{.Current.Name}}&amp;theme={{.Theme}}">Shared elements</a> · <a href="/symbols?pack={{.Current.Name}}&amp;theme={{.Theme}}">Symbols and tiles</a></span>
+ <span><a href="/specimen?pack={{.Current.Name}}&amp;theme={{.Theme}}">Shared elements</a> · <a href="/symbols?pack={{.Current.Name}}&amp;theme={{.Theme}}">Symbols and tiles</a> · <a href="/illustrations?pack={{.Current.Name}}&amp;theme={{.Theme}}">Illustrations</a></span>
  <form method="get" action="/controls">
   <label for="pack">Pack</label><select id="pack" name="pack">{{range .Packs}}<option value="{{.Name}}" {{if eq $.Current.Name .Name}}selected{{end}}>{{.Title}}</option>{{end}}</select>
   <label for="theme">Mode</label><select id="theme" name="theme"><option value="light" {{if eq .Theme "light"}}selected{{end}}>Light</option><option value="dark" {{if eq .Theme "dark"}}selected{{end}}>Dark</option><option value="system" {{if eq .Theme "system"}}selected{{end}}>System</option></select>

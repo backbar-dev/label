@@ -1,0 +1,102 @@
+{{define "il-use"}}
+<div class="il-panel il-{{.}}">
+ <p class="il-theme">{{if eq . "light"}}Light{{else}}Dark{{end}}</p>
+
+ <section class="il-set" aria-label="Giving access">
+  <h3>Choose who will have access to Boat bookings</h3>
+  <ul class="il-choices">
+   <li>{{illus "holder-person" ""}}<h4>A person</h4><p>The role is given to one email address.</p></li>
+   <li>{{illus "holder-list" ""}}<h4>A list</h4><p>The role is given to everyone on the list, including anyone added later.</p></li>
+   <li>{{illus "holder-organisation" ""}}<h4>An organisation</h4><p>The role is given to everyone with an address at the organisation's domains.</p></li>
+  </ul>
+ </section>
+
+ <section class="il-set" aria-label="The five stations">
+  <h3>Check what one person can open</h3>
+  {{illus "stations" "The five stations of admission: Badge, Standing, Door, Team and Role"}}
+  <ol class="il-stations"><li>Badge</li><li>Standing</li><li>Door</li><li>Team</li><li>Role</li></ol>
+ </section>
+
+ <section class="il-set" aria-label="A break-glass card">
+  <h3>New card</h3>
+  <div class="il-row">{{illus "break-glass" "A break-glass card: the key behind glass on the wall opens one door"}}<p>The preview shows the printed card as you fill in the form. A card only opens the Race results page.</p></div>
+ </section>
+
+ <section class="il-set" aria-label="Suspending access">
+  <h3>Suspend access</h3>
+  <div class="il-row">{{illus "suspended" "A suspended person waits at the entrance, and the pass stays in the drawer"}}<p>A suspension signs casey@example.com out on every device. It keeps the roles, passkeys and open invitations that the address holds.</p></div>
+ </section>
+
+ <section class="il-set" aria-label="Adding a passkey">
+  <h3>Your passkeys</h3>
+  <div class="il-row">{{illus "passkey-setup" "A setup code from an administrator lets a device add a passkey"}}<p>You have no passkeys yet. If an administrator has given you a setup code, enter it before you add a passkey.</p></div>
+ </section>
+
+ <section class="il-set" aria-label="No invitations">
+  <h3>Invitations</h3>
+  <div class="il-row">{{illus "invitation" "An invitation: a letter that becomes a named pass"}}<p>No invitations have been sent. An invitation gives one person one role in one app.</p></div>
+ </section>
+
+ <section class="il-set" aria-label="Other kinds of holder">
+  <h3>Other kinds of holder</h3>
+  <ul class="il-choices">
+   <li>{{illus "holder-guests" ""}}<h4>Guests</h4><p>Members of the public admitted to the club's open day.</p></li>
+   <li>{{illus "holder-network" ""}}<h4>Network</h4><p>Anyone on the clubhouse network.</p></li>
+   <li>{{illus "holder-card" ""}}<h4>Break-glass card</h4><p>A printed code for emergency access to one page.</p></li>
+  </ul>
+ </section>
+</div>
+{{end}}
+
+{{define "illustrations"}}<!doctype html>
+<html lang="en" {{if ne .Theme "light"}}data-brand-dark{{end}}>
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Illustrations: Label</title>
+<link id="pack-style" rel="stylesheet" href="/pack.css?pack={{.Current.Name}}&amp;theme={{.Theme}}">
+<link rel="stylesheet" href="/pack-panels.css?pack={{.Current.Name}}">
+<link rel="stylesheet" href="/label/ui/common.css">
+<link rel="stylesheet" href="/label/ui/instruments.css">
+<link rel="stylesheet" href="/label/ui/controls.css">
+<link rel="stylesheet" href="/label/ui/finder.css">
+<link rel="stylesheet" href="/label/ui/symbols.css">
+<link rel="stylesheet" href="/label/ui/illustrations.css">
+<link rel="stylesheet" href="/assets/controls.css">
+</head>
+<body class="bb-ui" data-pack="{{.Current.Name}}" data-theme="{{.Theme}}">
+<a class="ctl-skip bb-button" href="#work">Skip to the drawings</a>
+<header class="ctl-toolbar">
+ <span><a href="/specimen?pack={{.Current.Name}}&amp;theme={{.Theme}}">Shared elements</a> · <a href="/symbols?pack={{.Current.Name}}&amp;theme={{.Theme}}">Symbols and tiles</a> · <a href="/controls?pack={{.Current.Name}}&amp;theme={{.Theme}}">Controls and finder</a></span>
+ <form method="get" action="/illustrations">
+  <label for="pack">Pack</label><select id="pack" name="pack">{{range .Packs}}<option value="{{.Name}}" {{if eq $.Current.Name .Name}}selected{{end}}>{{.Title}}</option>{{end}}</select>
+  <label for="theme">Mode</label><select id="theme" name="theme"><option value="light" {{if eq .Theme "light"}}selected{{end}}>Light</option><option value="dark" {{if eq .Theme "dark"}}selected{{end}}>Dark</option><option value="system" {{if eq .Theme "system"}}selected{{end}}>System</option></select>
+  <button type="submit" class="bb-button">Apply</button>
+ </form>
+</header>
+<main id="work" class="ctl-main" tabindex="-1">
+<h1>Illustrations</h1>
+<p class="ctl-lead">The Backbar pack's drawings, from <code>brands/backbar/illustrations</code>. A symbol names a kind of thing, an instrument shows an amount, and an illustration explains an object or a choice. All names and addresses are fictional.</p>
+
+<section class="ctl-section" aria-labelledby="h-set">
+ <h2 id="h-set">The set</h2>
+ <p class="ctl-note">Each drawing is shown at its own size, in light and in dark, whatever mode the device is set to. A drawing shrinks to fit a narrow screen.</p>
+ <div class="il-pair">
+  {{range .Panels}}
+  <div class="il-panel il-{{.}}">
+   <p class="il-theme">{{if eq . "light"}}Light{{else}}Dark{{end}}</p>
+   {{range $.Drawings}}<figure class="il-fig">{{illus .Name ""}}<figcaption><code>{{.Name}}</code></figcaption></figure>{{end}}
+  </div>
+  {{end}}
+ </div>
+</section>
+
+<section class="ctl-section" aria-labelledby="h-use">
+ <h2 id="h-use">In use</h2>
+ <p class="ctl-note">Each drawing sits where a reader would otherwise meet an unfamiliar object or choice. The words on each page stay complete without it.</p>
+ <div class="il-pair">
+  {{range .Panels}}{{template "il-use" .}}{{end}}
+ </div>
+</section>
+</main>
+</body>
+</html>{{end}}

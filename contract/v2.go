@@ -307,6 +307,14 @@ func checkV2(v brands.V2, name string, ownFonts []FontFace) []Problem {
 	for _, msg := range tokens.TileRules(tiles) {
 		add("the tile colours: %s.", msg)
 	}
+	for _, r := range tokens.IllustrationResults(th) {
+		if !r.OK() {
+			add("the illustration colours: %s.", r)
+		}
+	}
+	for _, msg := range tokens.IllustrationRules(th) {
+		add("the illustration colours: %s.", msg)
+	}
 	if v.Texture == "edge" {
 		for _, r := range tokens.Texture(th) {
 			if !r.OK() {
@@ -348,12 +356,13 @@ func SiteCSS(v brands.V2) []byte {
 		}
 	}
 	b.WriteString("*/\n")
+	illus := tokens.Illustration(th)
 	b.WriteString(FontImport + "\n\n:root {\n")
-	for _, t := range siteTokens(v, th.Light, false) {
+	for _, t := range siteTokens(v, th.Light, illus.Light, false) {
 		fmt.Fprintf(&b, "  --%s: %s;\n", t.Name, t.Value)
 	}
 	b.WriteString("}\n\n" + DarkQuery + " {\n  " + DarkSelector + " {\n")
-	for _, t := range siteTokens(v, th.Dark, true) {
+	for _, t := range siteTokens(v, th.Dark, illus.Dark, true) {
 		fmt.Fprintf(&b, "    --%s: %s;\n", t.Name, t.Value)
 	}
 	b.WriteString("  }\n}\n")
@@ -370,7 +379,7 @@ func FontStack(face, fallback string) string {
 
 const sansFallback = `system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`
 
-func siteTokens(v brands.V2, s tokens.Set, dark bool) []Token {
+func siteTokens(v brands.V2, s, ill tokens.Set, dark bool) []Token {
 	g := s.Get
 	var out []Token
 	if !dark {
@@ -406,6 +415,10 @@ func siteTokens(v brands.V2, s tokens.Set, dark bool) []Token {
 	}
 	for _, n := range tiles.Names {
 		out = append(out, Token{"brand-" + n, tiles.Get(n)})
+	}
+	// The illustration roles follow the tile colours, for the same reason.
+	for _, n := range tokens.IllusNames {
+		out = append(out, Token{"brand-" + n, ill.Get(n)})
 	}
 	return out
 }

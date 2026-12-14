@@ -20,6 +20,7 @@ import (
 
 	brands "github.com/backbar-dev/label"
 	"github.com/backbar-dev/label/contract"
+	"github.com/backbar-dev/label/illus"
 	"github.com/backbar-dev/label/tokens"
 )
 
@@ -735,6 +736,262 @@ func TestSymbolFaultsAreFound(t *testing.T) {
 	for name, sheet := range faults {
 		if _, f := symbolSheetFaults([]byte(sheet)); len(f) == 0 {
 			t.Errorf("the symbol check misses %s", name)
+		}
+	}
+}
+
+// illustrationFaults reports each way a drawing breaks the rules in
+// design-docs/illustration-creation.md: it parses; its root is an svg with a
+// viewBox; it holds only svg, g, rect, circle and path (so no script, style,
+// text, raster or reference to another file); it has no id, link, style or
+// event handler; and every colour is an illustration role, currentColor or
+// none, with a literal only as the fallback inside var().
+func illustrationFaults(name string, b []byte) []string {
+	var faults []string
+	add := func(f string, a ...any) { faults = append(faults, name+": "+fmt.Sprintf(f, a...)) }
+	dec := xml.NewDecoder(bytes.NewReader(b))
+	depth, roots := 0, 0
+	allowed := map[string]bool{"svg": true, "g": true, "rect": true, "circle": true, "path": true}
+	for {
+		tok, err := dec.Token()
+		if err == io.EOF {
+			break
+		}
+		if err != nil {
+			add("is not XML: %v", err)
+			return faults
+		}
+		switch t := tok.(type) {
+		case xml.StartElement:
+			if depth == 0 {
+				roots++
+				if t.Name.Local != "svg" {
+					add("the root is %s, not svg", t.Name.Local)
+				}
+				has := false
+				for _, a := range t.Attr {
+					has = has || a.Name.Local == "viewBox"
+				}
+				if !has {
+					add("has no viewBox")
+				}
+			}
+			depth++
+			if !allowed[t.Name.Local] {
+				add("holds <%s>, which a drawing may not (only svg, g, rect, circle and path)", t.Name.Local)
+			}
+			for _, a := range t.Attr {
+				k, v := a.Name.Local, a.Value
+				switch {
+				case k == "xmlns" || (a.Name.Space == "xmlns"):
+				case k == "id":
+					add("has an id (%s)", v)
+				case k == "style" || strings.HasPrefix(k, "on") || k == "href" || k == "src":
+					add("has the attribute %s, which a drawing may not", k)
+				case k == "fill" || k == "stroke":
+					if v != "none" && v != "currentColor" && !strings.HasPrefix(v, "var(--brand-illus-") {
+						add("%s=%q is not an illustration role, currentColor or none", k, v)
+					}
+				case strings.Contains(v, "#") || strings.Contains(v, "url(") || strings.Contains(v, "data:") || strings.Contains(v, "rgb"):
+					add("%s=%q holds a colour or a reference outside fill and stroke", k, v)
+				}
+			}
+		case xml.EndElement:
+			depth--
+		case xml.CharData:
+			if strings.TrimSpace(string(t)) != "" {
+				add("holds text %q", strings.TrimSpace(string(t)))
+			}
+		}
+	}
+	if roots != 1 {
+		add("holds %d root elements", roots)
+	}
+	return faults
+}
+
+var illustrationRowRe = regexp.MustCompile("(?m)^\\| `([a-z][a-z0-9-]*)` \\|")
+
+// Every drawing keeps the drawing rules, is current against the generator
+// (cmd/illusgen), is listed in ui/ILLUSTRATIONS.md, and every drawing that
+// page lists exists.
+func TestIllustrations(t *testing.T) {
+	drawn := map[string]bool{}
+	for _, d := range illus.All() {
+		drawn[d.Name] = true
+		got, err := fs.ReadFile(brands.Files(), "brands/backbar/illustrations/"+d.Name+".svg")
+		if err != nil {
+			t.Errorf("%s: %v. Run go run ./cmd/illusgen", d.Name, err)
+			continue
+		}
+		if !bytes.Equal(got, d.SVG) {
+			t.Errorf("%s.svg is not what the generator draws. Run go run ./cmd/illusgen and commit the result", d.Name)
+		}
+		for _, f := range illustrationFaults(d.Name, got) {
+			t.Error(f)
+		}
+		if d.Label == "" {
+			t.Errorf("%s has no accessible name", d.Name)
+		}
+	}
+	files, _ := fs.Glob(brands.Files(), "brands/backbar/illustrations/*")
+	for _, f := range files {
+		if name := strings.TrimSuffix(filepath.Base(f), ".svg"); !drawn[name] || !strings.HasSuffix(f, ".svg") {
+			t.Errorf("%s is not drawn by the generator", f)
+		}
+	}
+	if got := brands.IllustrationNames(); len(got) != len(drawn) {
+		t.Errorf("IllustrationNames lists %d drawings, the generator draws %d", len(got), len(drawn))
+	}
+	doc, err := os.ReadFile("ui/ILLUSTRATIONS.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+	listed := map[string]bool{}
+	for _, m := range illustrationRowRe.FindAllStringSubmatch(string(doc), -1) {
+		listed[m[1]] = true
+		if !drawn[m[1]] {
+			t.Errorf("ui/ILLUSTRATIONS.md lists %s, which does not exist", m[1])
+		}
+	}
+	for name := range drawn {
+		if !listed[name] {
+			t.Errorf("ui/ILLUSTRATIONS.md does not list %s", name)
+		}
+	}
+	for _, name := range []string{"a symbol names a kind of thing", "an instrument shows an amount", "an illustration explains"} {
+		if !strings.Contains(strings.ToLower(string(doc)), name) {
+			t.Errorf("ui/ILLUSTRATIONS.md does not say %q", name)
+		}
+	}
+	checkSharedStylesheet(t, "ui/illustrations.css")
+	if fs.ValidPath("ui/illustrations.css") {
+		css, _ := fs.ReadFile(brands.Files(), "ui/illustrations.css")
+		for _, m := range regexp.MustCompile(`\.(bb-[a-z0-9-]+)`).FindAllStringSubmatch(stripComments(css), -1) {
+			if m[1] != "bb-ui" && m[1] != "bb-engineering" && !strings.Contains(string(doc), "`"+m[1]+"`") {
+				t.Errorf("ui/ILLUSTRATIONS.md does not describe %s", m[1])
+			}
+		}
+	}
+}
+
+// The accessor returns inline markup that is decoration by default and an
+// image with a name when given one, and refuses a name that is not a drawing.
+func TestIllustrationAccessor(t *testing.T) {
+	for _, name := range brands.IllustrationNames() {
+		deco, ok := brands.Illustration(name, "")
+		if !ok || !bytes.Contains(deco, []byte(`aria-hidden="true"`)) || !bytes.Contains(deco, []byte(`class="bb-illus"`)) {
+			t.Errorf("%s: the decorative form is wrong", name)
+		}
+		named, _ := brands.Illustration(name, `A "key" & <door>`)
+		if !bytes.Contains(named, []byte(`role="img" aria-label="A &quot;key&quot; &amp; &lt;door&gt;"`)) || bytes.Contains(named, []byte("aria-hidden")) {
+			t.Errorf("%s: the informative form is wrong: %.200s", name, named)
+		}
+		if f := illustrationFaults(name, named); len(f) != 0 {
+			t.Errorf("the informative form breaks the rules: %v", f)
+		}
+	}
+	for _, bad := range []string{"", "../brand", "nope", "Stations", "stations.svg"} {
+		if b, ok := brands.Illustration(bad, ""); ok || b != nil {
+			t.Errorf("Illustration accepted %q", bad)
+		}
+	}
+}
+
+var illusToken = regexp.MustCompile(`--brand-([a-z0-9-]+):\s*(#[0-9a-f]{6})\b`)
+
+// Every version 2 pack sets the illustration roles in light and in dark, and
+// the line keeps 3:1 on every surface a drawing sits on in both themes. In
+// dark the line is measurably dimmer than the text colour, the fills climb
+// from the surface and none is bright, and the accent and caution are dimmed.
+func TestPacksProvideIllustrationColours(t *testing.T) {
+	for _, name := range brands.Names() {
+		b, err := fs.ReadFile(brands.Files(), "brands/"+name+"/brand.css")
+		if err != nil {
+			t.Fatal(err)
+		}
+		css := string(b)
+		if !strings.Contains(css, "a version 2 pack") {
+			if strings.Contains(css, "--brand-illus-") {
+				t.Errorf("%s is not a version 2 pack and sets the illustration roles", name)
+			}
+			continue
+		}
+		cut := strings.Index(css, "@media (prefers-color-scheme: dark)")
+		if cut < 0 {
+			t.Fatalf("%s has no dark block", name)
+		}
+		for mode, block := range map[string]string{"light": css[:cut], "dark": css[cut:]} {
+			v := map[string]string{}
+			for _, m := range illusToken.FindAllStringSubmatch(block, -1) {
+				v[m[1]] = m[2]
+			}
+			for _, n := range tokens.IllusNames {
+				if v[n] == "" {
+					t.Errorf("%s %s sets no --brand-%s", name, mode, n)
+				}
+			}
+			for _, bg := range []string{"ground", "surface", "surface-2", "illus-fill", "illus-fill-2"} {
+				if c := contract.Contrast(v["illus-ink"], v[bg]); c < tokens.MinIllusInk {
+					t.Errorf("%s %s: --brand-illus-ink on --brand-%s is %.2f:1, under %.1f", name, mode, bg, c, tokens.MinIllusInk)
+				}
+			}
+			if c := contract.Contrast(v["illus-on-accent"], v["illus-accent"]); c < contract.MinText {
+				t.Errorf("%s %s: --brand-illus-on-accent on --brand-illus-accent is %.2f:1", name, mode, c)
+			}
+			if mode != "dark" {
+				continue
+			}
+			text, line := contract.Contrast(v["ink"], v["surface"]), contract.Contrast(v["illus-ink"], v["surface"])
+			if text-line < tokens.MinIllusInkDimming {
+				t.Errorf("%s dark: the drawing line is %.2f:1 and the text %.2f:1, so the line is not measurably dimmer", name, line, text)
+			}
+			lum := func(h string) float64 { return tokens.Luminance(h) }
+			if !(lum(v["surface"]) < lum(v["illus-fill"]) && lum(v["illus-fill"]) < lum(v["illus-fill-2"])) {
+				t.Errorf("%s dark: the fills do not climb from the surface", name)
+			}
+			for _, n := range []string{"illus-fill", "illus-fill-2"} {
+				if l, _, _ := tokens.LCH(v[n]); l > 0.5 {
+					t.Errorf("%s dark: --brand-%s is bright (lightness %.2f)", name, n, l)
+				}
+			}
+			for _, n := range []string{"illus-accent", "illus-caution"} {
+				if l, _, _ := tokens.LCH(v[n]); l > tokens.MaxIllusAccentL+0.005 {
+					t.Errorf("%s dark: --brand-%s is lighter than %.2f", name, n, tokens.MaxIllusAccentL)
+				}
+			}
+			if white := contract.Contrast("#ffffff", v["illus-fill-2"]); white < 8 {
+				t.Errorf("%s dark: a white line would not stand out from --brand-illus-fill-2, so the fill is too bright", name)
+			}
+		}
+	}
+}
+
+// Each drawing rule is held to a planted fault.
+func TestIllustrationFaultsAreFound(t *testing.T) {
+	good := string(illus.All()[0].SVG)
+	if f := illustrationFaults("good", []byte(good)); len(f) != 0 {
+		t.Fatalf("the check refuses a good drawing: %v", f)
+	}
+	faults := map[string]string{
+		"a colour literal": strings.Replace(good, `<rect `, `<rect fill="#ff0000" `, 1),
+		"a named colour":   strings.Replace(good, `<rect `, `<rect fill="red" `, 1),
+		"a text colour":    strings.Replace(good, `var(--brand-illus-ink, currentColor)`, `var(--brand-ink, #000000)`, 1),
+		"an id":            strings.Replace(good, `<g `, `<g id="a" `, 1),
+		"a style":          strings.Replace(good, `<rect `, `<rect style="fill:red" `, 1),
+		"a style element":  strings.Replace(good, `<g `, `<style>a{}</style><g `, 1),
+		"a script":         strings.Replace(good, `<g `, `<script>x()</script><g `, 1),
+		"text":             strings.Replace(good, `<g `, `<text>a</text><g `, 1),
+		"a title":          strings.Replace(good, `<g `, `<title>a</title><g `, 1),
+		"a raster":         strings.Replace(good, `<g `, `<image href="data:image/png;base64,AA"/><g `, 1),
+		"an external file": strings.Replace(good, `<g `, `<use href="other.svg#x"/><g `, 1),
+		"an event handler": strings.Replace(good, `<rect `, `<rect onclick="x()" `, 1),
+		"no viewBox":       strings.Replace(good, `viewBox=`, `view=`, 1),
+		"not XML":          strings.Replace(good, `</g>`, ``, 1),
+	}
+	for name, d := range faults {
+		if len(illustrationFaults("bad", []byte(d))) == 0 {
+			t.Errorf("the illustration check misses %s", name)
 		}
 	}
 }

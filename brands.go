@@ -11,12 +11,14 @@
 package brands
 
 import (
+	"bytes"
 	"embed"
 	"fmt"
 	"io/fs"
 	"path"
 	"regexp"
 	"sort"
+	"strings"
 
 	"gopkg.in/yaml.v3"
 )
@@ -113,9 +115,49 @@ func Symbols() []byte {
 	return b
 }
 
+// IllustrationNames lists the Backbar pack's illustrations, in order. Each is
+// a file in brands/backbar/illustrations (ui/ILLUSTRATIONS.md).
+func IllustrationNames() []string {
+	entries, _ := fs.ReadDir(files, illustrationDir)
+	var out []string
+	for _, e := range entries {
+		if name, ok := strings.CutSuffix(e.Name(), ".svg"); ok {
+			out = append(out, name)
+		}
+	}
+	sort.Strings(out)
+	return out
+}
+
+const illustrationDir = "brands/backbar/illustrations"
+
+// Illustration returns one drawing as inline SVG markup, ready to write into
+// a page, and reports whether the drawing exists. A drawing takes its colours
+// from custom properties, which only apply to inline SVG, so a page writes
+// the markup into its own HTML and never serves the file as an image.
+//
+// With an empty label the drawing is decoration, hidden from assistive
+// technology, and the page's words must stand without it. With a label the
+// drawing is informative, and the label is its accessible name.
+func Illustration(name, label string) ([]byte, bool) {
+	if !nameRe.MatchString(name) {
+		return nil, false
+	}
+	b, err := fs.ReadFile(files, path.Join(illustrationDir, name+".svg"))
+	if err != nil {
+		return nil, false
+	}
+	if label != "" {
+		esc := strings.NewReplacer("&", "&amp;", `"`, "&quot;", "<", "&lt;", ">", "&gt;").Replace(label)
+		b = bytes.Replace(b, []byte(` aria-hidden="true"`), []byte(` role="img" aria-label="`+esc+`"`), 1)
+	}
+	return b, true
+}
+
 // Files holds brands/<name>/…, brands/fonts/…, status/status.css, the
-// symbol sheet ui/symbols.svg and the opt-in ui/common.css,
-// ui/engineering.css, ui/instruments.css, ui/controls.css, ui/finder.css
-// and ui/symbols.css stylesheets. Serve
+// symbol sheet ui/symbols.svg, the Backbar pack's illustrations
+// brands/backbar/illustrations/*.svg and the opt-in ui/common.css,
+// ui/engineering.css, ui/instruments.css, ui/controls.css, ui/finder.css,
+// ui/symbols.css and ui/illustrations.css stylesheets. Serve
 // it under one path, so that each brand.css finds ../fonts/fonts.css.
 func Files() fs.FS { return files }

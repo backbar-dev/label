@@ -288,13 +288,27 @@ applies.
 
 ### Tile colours
 
-Every version 2 pack's `brand.css` ends each block with `--brand-tile-1` to
+Every version 2 pack's `brand.css` holds, after the other tokens, `--brand-tile-1` to
 `--brand-tile-6` and `--brand-tile-1-ink` to `--brand-tile-6-ink`. The generator
 writes them, and they are the same in every pack, so that no seed can bring a
 tile close to a status colour. Each tile keeps at least 45° of OKLCH hue from
 the danger, warning and success hues in light and in dark, and its ink reaches
 4.5:1 on it. An app draws the lettered tile with `bb-tile` from
 [`ui/symbols.css`](ui/SYMBOLS.md). A pack author sets nothing for them.
+
+### Illustration colours
+
+Every version 2 pack's `brand.css` ends each block with `--brand-illus-ink`,
+`--brand-illus-fill`, `--brand-illus-fill-2`, `--brand-illus-accent`,
+`--brand-illus-on-accent` and `--brand-illus-caution`. The generator derives
+them from the pack's own tokens, so that a pack author sets nothing for them.
+In light they are the text colour, the two surfaces, the highlight, the ink on
+the highlight and the warning. In dark the line is a softer tone of the text
+colour, the fills are one and two steps lighter than the surface, and the accent
+and the caution colour are dimmed. The line keeps 3:1 on the ground, both
+surfaces and both fills in both modes, and in dark it is at least 2 below the
+text colour's ratio on the surface. The ink on the accent reaches 4.5:1. An app
+draws the Backbar pack's drawings with [`ui/illustrations.css`](ui/ILLUSTRATIONS.md).
 
 ### Version 2.1: optional additions
 
@@ -383,3 +397,5 @@ and the ratio.
    surfaces in both modes, and no dark signal has chroma above 0.18.
 10. The tile colours reach 4.5:1 for their ink and keep 45° of hue from the
    danger, warning and success hues, in both modes.
+11. The illustration line keeps 3:1 on every surface a drawing sits on, and in
+    dark it is measurably dimmer than the text colour, in both modes.

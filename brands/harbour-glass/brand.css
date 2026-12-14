@@ -126,6 +126,12 @@
   --brand-tile-5-ink: #ffffff;
   --brand-tile-6: #955681;
   --brand-tile-6-ink: #ffffff;
+  --brand-illus-ink: #0b222c;
+  --brand-illus-fill: #ddeef6;
+  --brand-illus-fill-2: #ffffff;
+  --brand-illus-accent: #7cc7c9;
+  --brand-illus-on-accent: #0b222c;
+  --brand-illus-caution: #a86a00;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -190,5 +196,11 @@
     --brand-tile-5-ink: #1c1023;
     --brand-tile-6: #c886b2;
     --brand-tile-6-ink: #220e1c;
+    --brand-illus-ink: #a0a9ad;
+    --brand-illus-fill: #1e2b31;
+    --brand-illus-fill-2: #2a383e;
+    --brand-illus-accent: #70b2b4;
+    --brand-illus-on-accent: #011a1b;
+    --brand-illus-caution: #d29750;
   }
 }

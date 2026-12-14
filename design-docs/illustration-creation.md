@@ -2,15 +2,17 @@
 title: Creating illustrations
 summary: Pack-specific drawing rules, reusable SVG assets and a practical review cycle.
 weight: 10
-lastmod: 2026-12-10
+lastmod: 2026-12-14
 ---
 
 # Creating illustrations
 
 An illustration is part of a design language. Start with the job it does for a
 reader, then use that language's geometry, colour and level of detail. The
-current examples are original SVG drawings embedded in the showcase; this guide
-does not establish a new asset loader, generator or pack schema.
+current examples are original SVG drawings embedded in the showcase. The
+Backbar pack's drawing set has its own generator and accessor, described under
+[the Backbar drawing language](#backbar-drawing-language). This guide does not
+establish an asset loader, generator or schema for any other pack.
 
 Use a drawing to identify an activity, explain an object or support a choice.
 Use ordinary icons for familiar controls and charts for measured values. Label's
@@ -99,6 +101,42 @@ render two copies on one page to catch collisions. Asset names should describe
 the subject and role, with stable provenance in the design record rather than
 unexplained numbered exports.
 
+## Backbar drawing language
+
+The Backbar pack holds eleven drawings, listed in [the illustrations guide](../ui/ILLUSTRATIONS.md). The owner approved their direction on 14 December 2026. The drawings are flat, calm and square, and the hospital building is their only picture.
+
+**Purpose and subjects.** A drawing explains an object or a choice to a capable reader who has not met it. The subjects are the objects of the hospital picture: the building, the front desk, a door, a roster, a filing cabinet, a badge and the key in its glass box. A drawing answers one question that the reader has about the page.
+
+**Shapes and line.** A rectangle has a corner of 2 units, and a wall has none. A round shape is a head, a ring or a pin. The line is 2 pixels at every size, with round joins and ends, and it does not scale with the drawing. Every object stands on one floor line.
+
+**Perspective.** Every drawing is a flat front view. It has no isometric view, no depth, no shadow and no gradient.
+
+**Colour roles.** A drawing takes its colours from six custom properties, `--brand-illus-ink`, `--brand-illus-fill`, `--brand-illus-fill-2`, `--brand-illus-accent`, `--brand-illus-on-accent` and `--brand-illus-caution`. Each has a fallback in the file, so that a pack without them still draws. The generator derives them for every version 2 pack from the pack's own tokens, in light and in dark, and `brand.css` carries them after the tile colours. The accent marks the one thing the reader must see, and the caution colour replaces it where people are not identified. Those people are also drawn with a dashed outline, so that the meaning does not rest on colour.
+
+**Dark theme.** The text colour is too bright for a large drawing on a dark surface, so the roles differ in dark. These are the choices, and the published guidance behind each.
+
+- The line takes a softer tone of the text colour. In the backbar pack the line is 6.7 to 1 on the surface, and the text is 14.0 to 1. Google's Material guidance says that small white letters contrast too heavily against a dark background. Apple's guidance sets 4.5 to 1 as the least for text and asks for 7 to 1 where text is small, and a drawing's line is not text, so it takes the floor for graphical objects in WCAG 2.2 criterion 1.4.11 instead. Every pack keeps the line at 3 to 1 or better on each surface a drawing sits on, and the generator holds it at 5 to 1 on the lightest fill.
+- A fill is one step lighter than the surface, and the part set into a fill is one step lighter again. Material's guidance shows depth in dark mode by lighter surfaces, and Apple's guidance describes the same, with elevated surfaces brighter and background surfaces dimmer. No fill in dark is white, and the generator refuses a fill above 0.5 in OKLCH lightness.
+- The accent and the caution colour are dimmed and lose a tenth of their chroma, so that a large area does not glare. Apple's guidance says to soften a white background so that it does not glow, and Material's calendar guidance describes desaturating hues so that they stay vivid without glaring. The generator holds both below 0.72 in OKLCH lightness, and the accent stays one small area in a drawing.
+- A detail drawn on the accent uses a dark ink, `--brand-illus-on-accent`, because the soft line does not read on the dimmed yellow. The key keeps its outline in the same ink.
+- Apple's guidance also shows an illustration whose dark parts vanish against a dark surface, and corrects it by adjusting its colour values. The drawings take the same correction: no fill is darker than the surface.
+
+Sources, read on 14 December 2026:
+
+- Apple, [Human Interface Guidelines: Dark Mode](https://developer.apple.com/design/human-interface-guidelines/dark-mode): contrast of 4.5 to 1 at the least and 7 to 1 for small content, soften white backgrounds, elevated and base backgrounds, and an illustration corrected for a dark surface.
+- Google, [Material Design in dark theme](https://design.google/library/material-design-dark-theme): dark grey rather than black, lighter surfaces for elevation, desaturated colour, and light grey rather than white text.
+- Material Design 2, [Dark theme](https://m2.material.io/design/color/dark-theme): surfaces, elevation and desaturated colour, as summarised by the search result and not read in full.
+- UX Planet, [8 Tips for Dark Theme Design](https://uxplanet.org/8-tips-for-dark-theme-design-8dfc2f8f7ab6): saturated colour vibrates against a dark surface, so it is desaturated.
+- W3C, [Web Content Accessibility Guidelines 2.2, criterion 1.4.11 Non-text Contrast](https://www.w3.org/TR/WCAG22/#non-text-contrast): 3 to 1 for the parts of a graphic that a reader needs.
+
+None of these sources gives a figure for illustration brightness. The values above are Label's own, chosen by looking at the drawings in dark and measured by `TestPacksProvideIllustrationColours`.
+
+**Smallest size.** A drawing must read at 96 pixels wide, so it holds at most a handful of shapes and no text. The five station names are text beside the drawing.
+
+**People.** A person is a circle for the head and a rounded block for the shoulders, with no face, no hands and no skin or hair colour. A person who is not identified is drawn with a dashed outline.
+
+**When to omit.** A page leaves a drawing out where the page is a task with a field to fill, where the words already answer the reader's question, where the page is an email, and wherever the drawing would repeat one already on the page. The person-facing page that says access is suspended has complete words and has no drawing.
+
 ## Interface symbols
 
 The symbol sheet, `ui/symbols.svg`, is the one place for interface symbols. Its
@@ -110,12 +148,12 @@ stand in for one another.
 
 ## Where the assets belong
 
-Shared Label owns the creation and review rules. A pack owns its drawing brief
+Shared Label owns the creation and review rules, and the drawings of the Backbar pack. A pack owns its drawing brief
 and reusable identity artwork. An app owns task-specific diagrams, factual data
 and interactions. A useful shared pattern should be demonstrated outside the
 first app before it becomes a supported component.
 
-Keep experimental artwork with its example until reuse establishes a need for
+The Backbar pack's drawings are generated by `go run ./cmd/illusgen` from the package `illus`, and a Go consumer reads them with `brands.Illustration`. Keep other experimental artwork with its example until reuse establishes a need for
 shared delivery. Organisation repositories may keep editable artwork beside
 their design records, but the current consumer must explicitly support serving
 it: adding an `illustrations/` folder does not make Gas or Block copy it. Any

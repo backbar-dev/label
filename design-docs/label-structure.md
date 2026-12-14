@@ -2,7 +2,7 @@
 title: Shared design and brand packs
 summary: Where Label keeps design principles, shared elements, interface patterns and brand choices.
 weight: 4
-lastmod: 2026-12-10
+lastmod: 2026-12-14
 ---
 
 # Shared design and brand packs
@@ -52,7 +52,12 @@ once Interlock's pages were found to draw about fifty symbols of their own, with
 the same card drawn six times and line weights from 1.8 to 3: see
 [the symbols guide](../ui/SYMBOLS.md). The sheet is `ui/symbols.svg`, and
 `ui/symbols.css` sizes it and draws the tile from six tile colours that every
-version 2 pack generates. Interactive ARIA tab widgets have not been extracted. Their app implementations remain in
+version 2 pack generates. The Backbar pack's illustration set, with its six illustration colours and
+`ui/illustrations.css`, was added on 14 December 2026, once Interlock needed
+drawings that explain an object or a choice: see
+[the illustrations guide](../ui/ILLUSTRATIONS.md). A symbol names a kind of thing,
+an instrument shows an amount, and an illustration explains an object or a choice.
+Interactive ARIA tab widgets have not been extracted. Their app implementations remain in
 place until a real consumer and examples establish the shared contract.
 
 ## Existing pack choices and precedence

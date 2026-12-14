@@ -15,6 +15,7 @@ import (
 	"time"
 
 	brands "github.com/backbar-dev/label"
+	"github.com/backbar-dev/label/illus"
 )
 
 //go:embed assets/*
@@ -107,7 +108,15 @@ func handler() (http.Handler, error) {
 	t, err := template.New("index.html").Funcs(template.FuncMap{
 		// The symbol sheet, inlined once in the page frame (ui/SYMBOLS.md).
 		"sprite": func() template.HTML { return template.HTML(brands.Symbols()) },
-	}).ParseFS(assets, "assets/index.html", "assets/scenes.html", "assets/specimen.html", "assets/controls.html", "assets/symbols.html")
+		// One drawing as inline SVG, decorative when the label is empty.
+		"illus": func(name, label string) (template.HTML, error) {
+			b, ok := brands.Illustration(name, label)
+			if !ok {
+				return "", fmt.Errorf("no illustration named %q", name)
+			}
+			return template.HTML(b), nil
+		},
+	}).ParseFS(assets, "assets/index.html", "assets/scenes.html", "assets/specimen.html", "assets/controls.html", "assets/symbols.html", "assets/illustrations.html")
 	if err != nil {
 		return nil, err
 	}
@@ -208,6 +217,55 @@ func handler() (http.Handler, error) {
 			Groups  []symbolGroup
 			Tiles   []tileSample
 		}{cpacks, p, theme, symbolGroups(), tileSamples}); err != nil {
+			log.Print(err)
+		}
+	})
+	// The pack's light and dark tokens, each scoped to a class, so that one page
+	// can show both themes side by side whatever the device is set to.
+	mux.HandleFunc("/pack-panels.css", func(w http.ResponseWriter, r *http.Request) {
+		p, _, ok := chooseFrom(r, cpacks, "backbar")
+		if !ok {
+			http.Error(w, "Unknown appearance", http.StatusBadRequest)
+			return
+		}
+		b, err := fs.ReadFile(brands.Files(), "brands/"+p.Name+"/brand.css")
+		if err != nil {
+			http.Error(w, "Pack unavailable", 500)
+			return
+		}
+		css := string(b)
+		cut := strings.Index(css, "@media (prefers-color-scheme: dark)")
+		if cut < 0 {
+			http.Error(w, "Pack has no dark block", 500)
+			return
+		}
+		decls := regexp.MustCompile(`(?m)^\s*(--brand-[a-z0-9-]+: [^;]+;)`)
+		panel := func(class, block string) string {
+			var out strings.Builder
+			out.WriteString("." + class + " {")
+			for _, m := range decls.FindAllStringSubmatch(block, -1) {
+				out.WriteString(" " + m[1])
+			}
+			out.WriteString(" }\n")
+			return out.String()
+		}
+		w.Header().Set("Content-Type", "text/css; charset=utf-8")
+		_, _ = w.Write([]byte(panel("il-light", css[:cut]) + panel("il-dark", css[cut:])))
+	})
+	mux.HandleFunc("/illustrations", func(w http.ResponseWriter, r *http.Request) {
+		p, theme, ok := chooseFrom(r, cpacks, "backbar")
+		if !ok {
+			http.Error(w, "Unknown appearance", http.StatusBadRequest)
+			return
+		}
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		if err := t.ExecuteTemplate(w, "illustrations", struct {
+			Packs    []pack
+			Current  pack
+			Theme    string
+			Drawings []illus.Drawing
+			Panels   []string
+		}{cpacks, p, theme, illus.All(), []string{"light", "dark"}}); err != nil {
 			log.Print(err)
 		}
 	})
