@@ -26,7 +26,7 @@ import (
 //     I distinct from each other, for any text a person reads character by
 //     character; and
 //  4. an open licence (SIL OFL or similar) that allows serving it from a
-//     website, and a place to serve it from: vps-site-brands, or the pack's
+//     website, and a place to serve it from: Label, or the pack's
 //     own fonts folder.
 //
 // A figures face (type.figures) must be monospaced, which makes its figures

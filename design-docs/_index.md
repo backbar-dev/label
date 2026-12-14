@@ -14,7 +14,7 @@ app on Backbar takes its look from a pack rather than keeping its own
 copy, so a change to a pack reaches each site and app at its next update,
 and an organisation's handbook and its apps share the same header band.
 
-The kit's repository, `vps-site-brands`, holds starter and demonstration packs, the self-hosted
+The kit's repository, `backbar-dev/label`, holds starter and demonstration packs, the self-hosted
 fonts and the status colours. An organisation keeps its own pack in a
 repository of its own, which may be private, and names that repository
 beside the pack. The kit's repositories need no change for a new pack.

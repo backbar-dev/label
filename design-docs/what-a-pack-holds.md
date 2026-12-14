@@ -73,7 +73,7 @@ device's own fonts and needs no font files.
 
 ## The rules
 
-The `contract` package in vps-site-brands checks a pack against these
+The `contract` package in Label checks a pack against these
 rules. The kit's tests run it on the kit's packs, and an organisation's pack
 repository runs it from a test of its own. `CONTRACT.md` lists the rules in
 full.
