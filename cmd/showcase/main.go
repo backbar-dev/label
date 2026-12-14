@@ -52,6 +52,39 @@ var tileSamples = []tileSample{
 	{4, "Rv", "Regatta volunteers"}, {5, "Mr", "Member register"}, {6, "Sl", "Shed log"},
 }
 
+// sceneSample is the words that go with one scene on the scenes page, from the
+// club's own fiction. A scene with no entry here is still shown, with no panel text.
+type sceneSample struct {
+	Name, Label, Heading, Body, Action string
+}
+
+var sceneSamples = map[string]sceneSample{
+	"suspended": {
+		Label:   "A person waits at a rope across a doorway, and their pass sits on an open drawer",
+		Heading: "Pause a membership",
+		Body:    "Pausing the membership of Amira Haddad keeps her details and her pass. The pass opens the clubhouse gate again once the membership resumes.",
+		Action:  "Pause membership",
+	},
+}
+
+// sceneView is one scene on the scenes page.
+type sceneView struct {
+	sceneSample
+}
+
+func sceneViews() []sceneView {
+	var out []sceneView
+	for _, n := range brands.SceneNames("backbar") {
+		s := sceneSamples[n]
+		s.Name = n
+		if s.Heading == "" {
+			s.Heading = n
+		}
+		out = append(out, sceneView{s})
+	}
+	return out
+}
+
 // symbolGroups lists the sheet's symbols by what they stand for. A symbol that
 // no group names is shown last, so that a new one cannot be missed.
 func symbolGroups() []symbolGroup {
@@ -107,7 +140,15 @@ func handler() (http.Handler, error) {
 	t, err := template.New("index.html").Funcs(template.FuncMap{
 		// The symbol sheet, inlined once in the page frame (ui/SYMBOLS.md).
 		"sprite": func() template.HTML { return template.HTML(brands.Symbols()) },
-	}).ParseFS(assets, "assets/index.html", "assets/scenes.html", "assets/specimen.html", "assets/controls.html", "assets/symbols.html")
+		// One of the Backbar pack's scenes as inline SVG, decorative when the label is empty.
+		"scene": func(name, label string) (template.HTML, error) {
+			b, ok := brands.Scene("backbar", name, label)
+			if !ok {
+				return "", fmt.Errorf("no scene named %q", name)
+			}
+			return template.HTML(b), nil
+		},
+	}).ParseFS(assets, "assets/index.html", "assets/scenes.html", "assets/specimen.html", "assets/controls.html", "assets/symbols.html", "assets/illustrations.html")
 	if err != nil {
 		return nil, err
 	}
@@ -208,6 +249,90 @@ func handler() (http.Handler, error) {
 			Groups  []symbolGroup
 			Tiles   []tileSample
 		}{cpacks, p, theme, symbolGroups(), tileSamples}); err != nil {
+			log.Print(err)
+		}
+	})
+	// The Backbar pack's scene palette. Forced dark changes the one dark media
+	// condition, as pack.css does, so that the night colours follow the page.
+	mux.HandleFunc("/scene-palette.css", func(w http.ResponseWriter, r *http.Request) {
+		_, theme, ok := chooseFrom(r, cpacks, "backbar")
+		if !ok {
+			http.Error(w, "Unknown appearance", http.StatusBadRequest)
+			return
+		}
+		css, err := fs.ReadFile(brands.Files(), "brands/backbar/illustrations/palette.css")
+		if err != nil {
+			http.Error(w, "Palette unavailable", 500)
+			return
+		}
+		out := string(css)
+		if theme == "dark" {
+			out = strings.Replace(out, "@media (prefers-color-scheme: dark)", "@media all", 1)
+		}
+		w.Header().Set("Content-Type", "text/css; charset=utf-8")
+		_, _ = w.Write([]byte(out))
+	})
+	// The pack's light and dark tokens, and the scene palette's day and night
+	// values, each scoped to a class, so that one page can show both whatever
+	// the device is set to. The scene rules repeat :root to outrank the
+	// palette's own night rule.
+	mux.HandleFunc("/scene-panels.css", func(w http.ResponseWriter, r *http.Request) {
+		p, _, ok := chooseFrom(r, cpacks, "backbar")
+		if !ok {
+			http.Error(w, "Unknown appearance", http.StatusBadRequest)
+			return
+		}
+		b, err := fs.ReadFile(brands.Files(), "brands/"+p.Name+"/brand.css")
+		if err != nil {
+			http.Error(w, "Pack unavailable", 500)
+			return
+		}
+		css := string(b)
+		cut := strings.Index(css, "@media (prefers-color-scheme: dark)")
+		if cut < 0 {
+			http.Error(w, "Pack has no dark block", 500)
+			return
+		}
+		pal, err := brands.ScenePaletteOf("backbar")
+		if err != nil {
+			http.Error(w, "Palette unavailable", 500)
+			return
+		}
+		decls := regexp.MustCompile(`(?m)^\s*(--brand-[a-z0-9-]+: [^;]+;)`)
+		var out strings.Builder
+		for _, c := range []struct{ class, block string }{{"sc-day", css[:cut]}, {"sc-night", css[cut:]}} {
+			out.WriteString("." + c.class + " {")
+			for _, m := range decls.FindAllStringSubmatch(c.block, -1) {
+				out.WriteString(" " + m[1])
+			}
+			out.WriteString(" }\n")
+			out.WriteString(":root:root:root .bb-ui ." + c.class + " .bb-scene {")
+			for _, r := range pal.Roles {
+				v := r.Day
+				if c.class == "sc-night" {
+					v = r.Night
+				}
+				out.WriteString(" --bb-scene-" + r.Name + ": " + v + ";")
+			}
+			out.WriteString(" }\n")
+		}
+		w.Header().Set("Content-Type", "text/css; charset=utf-8")
+		_, _ = w.Write([]byte(out.String()))
+	})
+	mux.HandleFunc("/illustrations", func(w http.ResponseWriter, r *http.Request) {
+		p, theme, ok := chooseFrom(r, cpacks, "backbar")
+		if !ok {
+			http.Error(w, "Unknown appearance", http.StatusBadRequest)
+			return
+		}
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		if err := t.ExecuteTemplate(w, "illustrations", struct {
+			Packs   []pack
+			Current pack
+			Theme   string
+			Scenes  []sceneView
+			Panels  []string
+		}{cpacks, p, theme, sceneViews(), []string{"day", "night"}}); err != nil {
 			log.Print(err)
 		}
 	})

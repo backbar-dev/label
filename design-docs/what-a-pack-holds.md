@@ -19,6 +19,11 @@ own. The contract's checks fail if any of them is missing.
 | `logo-on-band.svg` | The logo for the coloured header band |
 | `icon.svg` | A square icon, which an app can also serve as its browser tab icon |
 
+A pack may also hold a folder, `illustrations/`, with scenes drawn in flat
+shapes, a `palette.yaml` that gives each colour role a day and a night value,
+and the `palette.css` that `go run ./cmd/packgen .` writes from it. The
+contract does not require the folder. See [the scenes guide](../ui/ILLUSTRATIONS.md).
+
 ## The colours
 
 A pack's `brand.css` sets the same list of named colours in every pack, so

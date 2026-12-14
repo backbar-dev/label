@@ -114,8 +114,9 @@ func Symbols() []byte {
 }
 
 // Files holds brands/<name>/…, brands/fonts/…, status/status.css, the
-// symbol sheet ui/symbols.svg and the opt-in ui/common.css,
-// ui/engineering.css, ui/instruments.css, ui/controls.css, ui/finder.css
-// and ui/symbols.css stylesheets. Serve
+// symbol sheet ui/symbols.svg, a pack's scenes brands/<name>/illustrations/…
+// and the opt-in ui/common.css, ui/engineering.css, ui/instruments.css,
+// ui/controls.css, ui/finder.css, ui/symbols.css and ui/illustrations.css
+// stylesheets. Serve
 // it under one path, so that each brand.css finds ../fonts/fonts.css.
 func Files() fs.FS { return files }

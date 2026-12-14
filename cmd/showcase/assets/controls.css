@@ -27,3 +27,12 @@ body.bb-ui { margin: 0; background: var(--brand-ground); color: var(--brand-ink)
 .sym-tiles code { font-size: .72rem; color: var(--brand-muted); }
 .sym-line { margin: 0 0 .5rem; font-size: .9rem; }
 .sym-sizes .bb-sym { margin: 0; }
+.sc-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 1rem; align-items: start; }
+.sc-panel { min-width: 0; padding: 1rem; border: 1px solid var(--brand-rule); background: var(--brand-ground); color: var(--brand-ink); border-radius: var(--brand-radius-l, 10px); }
+.sc-theme { margin: 0 0 .75rem; font-size: .75rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--brand-muted); }
+.sc-panel h3 { margin: 1rem 0 .5rem; }
+.sc-full { max-width: 600px; }
+.sc-small { max-width: 300px; }
+.sc-card { max-width: 24rem; padding: 1rem; border: 1px solid var(--brand-rule); background: var(--brand-surface); border-radius: var(--brand-radius-l, 10px); }
+.sc-card h4 { margin: 0 0 .75rem; font-family: var(--brand-font-heading); font-size: 1.05rem; color: var(--brand-ink); }
+.sc-card p { margin: .75rem 0; font-size: .9rem; }

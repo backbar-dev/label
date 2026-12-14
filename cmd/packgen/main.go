@@ -5,7 +5,8 @@
 //	go run github.com/backbar-dev/label/cmd/packgen .
 //
 // A version 1 pack (no contract: 2 in brand.yaml) is left exactly as it
-// is. A pack's own @font-face rules, which sit before the opening comment
+// is. A pack that holds illustrations/palette.yaml also gets
+// illustrations/palette.css, the colours of its scenes by day and by night. A pack's own @font-face rules, which sit before the opening comment
 // of brand.css, are kept.
 package main
 
@@ -26,8 +27,9 @@ func main() {
 		dir = os.Args[1]
 	}
 	names := contract.V2Packs(os.DirFS(dir))
-	if len(names) == 0 {
-		fmt.Println("No version 2 pack here; nothing was written.")
+	scenes := scenePacks(dir)
+	if len(names) == 0 && len(scenes) == 0 {
+		fmt.Println("No version 2 pack and no scene palette here; nothing was written.")
 		return
 	}
 	for _, n := range names {
@@ -54,6 +56,21 @@ func main() {
 			fmt.Printf("Drift from the targets in brands/%s/brand.yaml (OKLab distance x100; over %.0f is reported; nothing here fails):\n%s", n, tokens.DriftThreshold, r)
 		}
 	}
+	for _, n := range scenes {
+		dst := filepath.Join(dir, "brands", n, "illustrations")
+		b, err := os.ReadFile(filepath.Join(dst, "palette.yaml"))
+		if err != nil {
+			fail(err)
+		}
+		pal, err := brands.ParseScenePalette(b)
+		if err != nil {
+			fail(fmt.Errorf("brands/%s/illustrations/palette.yaml: %w", n, err))
+		}
+		if err := os.WriteFile(filepath.Join(dst, "palette.css"), pal.CSS(), 0o644); err != nil {
+			fail(err)
+		}
+		fmt.Printf("brands/%s/illustrations/palette.css written.\n", n)
+	}
 	problems := contract.Module(os.DirFS(dir))
 	if isKit(dir) {
 		problems = nil // the kit's own packs are checked by its tests
@@ -64,6 +81,19 @@ func main() {
 	if len(problems) > 0 {
 		os.Exit(1)
 	}
+}
+
+// scenePacks lists the packs that hold a scene palette, a version 1 pack or a
+// version 2 pack alike.
+func scenePacks(dir string) []string {
+	entries, _ := os.ReadDir(filepath.Join(dir, "brands"))
+	var out []string
+	for _, e := range entries {
+		if _, err := os.Stat(filepath.Join(dir, "brands", e.Name(), "illustrations", "palette.yaml")); err == nil {
+			out = append(out, e.Name())
+		}
+	}
+	return out
 }
 
 func isKit(dir string) bool {
