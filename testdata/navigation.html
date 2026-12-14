@@ -1,0 +1,119 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Label navigation check</title>
+<output>Waiting</output>
+<script>
+const output = document.querySelector('output');
+function luminance(rgb) {
+  const channels = rgb.match(/[\d.]+/g).map(value => {
+    const s = value / 255;
+    return s <= .04045 ? s / 12.92 : ((s + .055) / 1.055) ** 2.4;
+  });
+  return channels[0]*.2126 + channels[1]*.7152 + channels[2]*.0722;
+}
+async function check(pack, width, dark) {
+  output.textContent = [pack,width,dark ? 'dark' : 'light'].join(' ');
+  const frame = document.createElement('iframe');
+  frame.width = width;
+  frame.height = 290;
+  const loaded = new Promise(resolve => frame.onload = resolve);
+  frame.srcdoc = `<!doctype html><html ${dark ? 'data-brand-dark' : ''}>
+    <link rel="stylesheet" href="../brands/${pack}/brand.css">
+    <link rel="stylesheet" href="../ui/common.css">
+    <link rel="stylesheet" href="../ui/controls.css">
+    <body class="bb-ui" style="margin:0">
+    <header class="bb-app-bar"><a href="#"><img src="../brands/${pack}/logo.svg" alt=""><span>Equipment Log</span></a></header>
+    <div class="bb-workspace"><nav>
+      <a href="#" aria-current="page">Equipment</a><a href="#">Loans</a><a href="#">History</a>
+    </nav><main style="min-height:1200px"><h1>Equipment</h1>
+      <section style="border:1px solid"><div class="bb-confirm">Saved</div>
+      <div class="bb-empty">No records</div><div class="bb-choices">Options</div></section>
+    </main></div>`;
+  document.body.append(frame);
+  await loaded;
+  const d = frame.contentDocument, win = frame.contentWindow;
+  const one = s => d.querySelector(s);
+  const style = e => win.getComputedStyle(e);
+  function assert(ok, message) {
+    if (!ok) throw Error(pack + ' ' + width + ' ' + message);
+  }
+  function contrast(element, surface = element) {
+    const a = luminance(style(element).color), b = luminance(style(surface).backgroundColor);
+    assert((Math.max(a,b)+.05)/(Math.min(a,b)+.05) >= 4.5, element.textContent + ' contrast');
+  }
+  function checkSelection(menu) {
+    const links = [...menu.children];
+    const boxes = () => links.map(link => {
+      const {x,y,width,height} = rect(link);
+      return [x,y,width,height,style(link).padding].join('/');
+    }).join('|');
+    const first = boxes();
+    for (const current of links) {
+      menu.querySelector('[aria-current]').removeAttribute('aria-current');
+      current.setAttribute('aria-current','page');
+      assert(first === boxes(), current.textContent + ' selection moved links');
+      assert(rect(current).width >= 24 && rect(current).height >= 44, current.textContent + ' target');
+      if (menu === nav) contrast(current);
+    }
+  }
+  const bar = one('header'), nav = one('nav');
+  const rect = e => e.getBoundingClientRect();
+  function geometry() {
+    const logo = rect(one('img')), box = rect(bar);
+    return [box.height,style(bar).padding,style(bar).gap,logo.width,logo.height,
+            logo.x-box.x,logo.y-box.y].join('/');
+  }
+  assert(style(bar).display === 'flex' && rect(bar).height === 64, 'missing header sizing');
+  const ink = luminance(style(bar).color);
+  assert(dark ? ink > .5 : ink < .5, 'wrong colour mode');
+  assert(one('img').naturalWidth > 0, 'missing logo');
+  const first = geometry();
+  for (const role of ['Member','Administrator']) {
+    one('.bb-account')?.remove();
+    bar.insertAdjacentHTML('beforeend', `<div class="bb-account"><span>long-address-for-a-narrow-screen@example.com</span><small>${role}</small></div>`);
+    one('h1').textContent = role === 'Member' ? 'Loans' : 'Maintenance records';
+    assert(first === geometry(), role + ' header changed');
+    assert(d.documentElement.scrollWidth <= win.innerWidth, role + ' sideways scroll');
+    assert(nav.scrollHeight <= nav.clientHeight && nav.scrollWidth <= nav.clientWidth, 'nested scroll');
+    contrast(one('small'), bar);
+    contrast(one('header a'), bar);
+    for (const link of nav.children) contrast(link);
+    const link = nav.children[1];
+    link.focus({preventScroll:true});
+    assert(style(link).backgroundColor === style(nav.firstElementChild).backgroundColor, 'focus surface');
+    contrast(link);
+    link.blur();
+    const top = rect(nav).top;
+    win.scrollTo(0, 180);
+    assert(rect(nav).top === top - 180 && geometry() === first, 'scroll changed layout');
+    win.scrollTo(0, 0);
+  }
+  checkSelection(nav);
+  for (const item of d.querySelectorAll('section > div')) {
+    const s = style(item);
+    assert(s.backgroundColor === 'rgba(0, 0, 0, 0)' && s.boxShadow === 'none' &&
+      ['Top','Left','Bottom','Right'].some(side => s['border'+side+'Width'] === '0px'), 'second frame on ' + item.className);
+  }
+  // Load the viewer styles only after the standalone app checks.
+  const sheet = d.createElement('link');
+  sheet.rel = 'stylesheet';
+  sheet.href = '../cmd/showcase/assets/showcase.css';
+  const ready = new Promise((resolve, reject) => {
+    sheet.onload = resolve;
+    sheet.onerror = () => reject(Error('missing showcase.css'));
+  });
+  d.head.append(sheet);
+  d.body.innerHTML = '<nav class="screen-list"><a href="#" aria-current="page">Overview</a><a href="#">Detail</a></nav>';
+  await ready;
+  await d.fonts.ready;
+  assert(style(one('.screen-list')).display === 'flex', 'missing showcase navigation');
+  checkSelection(one('.screen-list'));
+  frame.remove();
+}
+(async () => {
+  for (const pack of ['atlas','backbar','chartroom','drydock','harbour-glass','helm','sailcloth'])
+    for (const dark of [false,true])
+      for (const width of [320,390,640,703,704,705,1024,1280]) await check(pack,width,dark);
+  output.textContent = 'PASS light and dark';
+})().catch(e => output.textContent = String(e));
+</script>
