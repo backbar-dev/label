@@ -20,6 +20,18 @@ A pack that has scenes holds a folder, `brands/<pack>/illustrations`, with these
 
 The palette is a file of its own, beside the scenes, and not a block in `brand.yaml`. The scenes and their colours then change together, a version 1 pack can hold scenes, and the version 2 generator and every pack's `brand.css` stay as they are.
 
+## Three sizes of drawing
+
+A drawing is sized to the place that holds it. The name of a file ends with its size.
+
+| Size | Name ends | Width on the page | Use |
+|---|---|---|---|
+| Spot | `-spot` | 96 to 160 pixels | One object on a small backdrop shape. An empty list, or a heading that introduces an unfamiliar object. A spot is quiet and sits beside the words. |
+| Vignette | `-vignette` | 240 to 360 pixels, or the width of the text for a strip | A few figures and objects on an angled backdrop shape, with no rectangle. A confirmation or an explanation inside a page. |
+| Scene | no ending | The width of a panel or a screen | A whole place with a wall and a floor, in a rectangle. A first screen, a sign-in page or a page with little else on it. |
+
+A spot and a vignette have no rectangle. Each stands on a backdrop shape in the `backdrop` roles, and the figures overlap the edge of that shape, so the drawing sits on the page and not in a box. The page gives a spot or a vignette no frame, tint or card of its own. An empty list takes a spot, and never a scene.
+
 ## The scenes
 
 The size is the scene's `viewBox`. A scene fills the width of its container, so the container sets its size.
@@ -31,6 +43,11 @@ The size is the scene's `viewBox`. A scene fills the width of its container, so 
 | `passkey-setup` | 600 by 400 | What does a setup code do? | A slip with a six-part code under a desk lamp, and a laptop that holds a key |
 | `break-glass` | 600 by 400 | What is a break-glass card, and what does it open? | A key in a glass-fronted box with a hammer on a chain, and a dashed line along the floor to one door |
 | `stations` | 900 by 300 | In what order is a person checked? | Five stops along one corridor: a pass shown at a reader, a gate, a door, a team room and a row of lockers |
+| `suspended-vignette` | 600 by 370 | Does a suspension take anything away? | The same subject as `suspended`, standing on an angled backdrop with no rectangle |
+| `stations-vignette` | 900 by 260 | In what order is a person checked? | The same five stops as `stations`, standing on an angled backdrop with no rectangle |
+| `invitation-spot` | 200 by 150 | What is an invitation? | An envelope with a small named pass |
+| `break-glass-spot` | 200 by 150 | What is a break-glass card? | A key in a glass-fronted box, with its hammer |
+| `passkey-setup-spot` | 200 by 150 | What does a setup code do? | A slip with a six-part code, and a laptop that holds a key |
 
 ## Markup
 
@@ -83,6 +100,8 @@ Every role is set for day and for night in `palette.yaml`. A colour role holds a
 | `floor` | The floor |
 | `skirt` | The skirting along the foot of the wall |
 | `sheen` | Light patches on the floor |
+| `backdrop` | The shape behind a spot or a vignette, a step lighter than the page at night |
+| `backdrop-2` | The floor part of a vignette's backdrop |
 | `frame` | Door frames, posts and dark furniture |
 | `deep` | The darkest shapes, such as shoes and shadow |
 | `open` | The opening of a doorway, which is dark by day and lit at night |

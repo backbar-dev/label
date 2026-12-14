@@ -10,6 +10,8 @@ roles:
   floor: { day: "#b9c8bd", night: "#0f1a2b" }
   skirt: { day: "#a9bbb0", night: "#0b1422" }
   sheen: { day: "#c6d3c8", night: "#1b2c47" }
+  backdrop: { day: "#dfe4d6", night: "#22324f" }
+  backdrop-2: { day: "#b9c8bd", night: "#1a2740" }
   frame: { day: "#16283a", night: "#060b14" }
   deep: { day: "#0b1220", night: "#04070d" }
   open: { day: "#0b1220", night: "#f2d14b" }

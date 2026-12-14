@@ -116,6 +116,14 @@ Harbour Glass drawings, and the owner chose it on 14 December 2026 over an
 outline set. The files, the palette and the accessor are described in
 [the scenes guide](../ui/ILLUSTRATIONS.md). A drawer follows these rules.
 
+- **Size the drawing to its place.** A spot is one object on a small backdrop
+  shape, for an empty list or beside a heading. A vignette is a few figures on
+  an angled backdrop shape with no rectangle, for a confirmation or an
+  explanation inside a page. A scene is a whole place in a rectangle, for a
+  first screen or a page with little else on it. GitLab, SAP Fiori and Sprout
+  Social size their drawings in the same tiers. An empty list takes a spot.
+- **Set a spot or a vignette on the page, not in a box.** The figures overlap
+  the edge of the backdrop shape, and the page adds no frame, tint or card.
 - **Flat filled shapes in layered planes.** Draw the wall, the floor, the
   furniture and the people as separate planes, from the back to the front.
 - **No outlines.** A shape is a fill. A stroke is rare, and a scene holds at
