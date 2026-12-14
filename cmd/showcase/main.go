@@ -77,6 +77,15 @@ var sceneSamples = map[string]sceneSample{
 	"stations": {
 		Label: "Five stops along one corridor: a pass shown at a reader, a gate, a door, a team room and a row of lockers",
 	},
+	"suspended-vignette": {
+		Label: "A person waits at a rope across a doorway, and their pass sits on an open drawer",
+	},
+	"stations-vignette": {
+		Label: "Five stops along one corridor: a pass shown at a reader, a gate, a door, a team room and a row of lockers",
+	},
+	"invitation-spot":    {Label: "An envelope with a small named pass"},
+	"break-glass-spot":   {Label: "A key in a glass-fronted box, with its hammer"},
+	"passkey-setup-spot": {Label: "A slip with a six-part code, and a laptop that holds a key"},
 }
 
 // sceneView is one scene on the scenes page.
