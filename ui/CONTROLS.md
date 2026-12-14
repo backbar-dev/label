@@ -16,6 +16,11 @@ waited for a real consumer.
 - **Things you act on, things you read and status marks keep different forms.**
   Buttons and fields are squared, notices are ruled panels with a drawn mark, and
   tokens are flags: a square block of tint with a bar on the left edge.
+- **One frame deep.** Between the page and the words there is at most one
+  bordered or tinted box. Inside a panel, a group is set apart by a heading,
+  by space, by a thin divider or by a rule on its left edge, and never by a
+  second box. `bb-confirm`, `bb-empty` and `bb-choices` are the forms for the
+  three places where a second box is most often drawn.
 - **No shape has fully rounded ends.** A token is a flag, and a role or kind word
   is a plain `bb-kind` label with no container. `TestNoPills` holds the rule.
 - **No state depends on colour alone.** A disabled control has a dashed edge, an
@@ -125,3 +130,31 @@ A reach instrument inside `bb-ins--weaker` has amber bars, because the bars take
 
 In forced colours, edges, marks and strike-through stay, and the notice marks use
 the system's text colour.
+
+## Inside a panel, without a second box
+
+```html
+<section class="bb-confirm">
+  <div>
+    <p>Pausing the membership of Amira Haddad keeps her details and her pass.</p>
+    <button class="bb-button bb-button--danger">Pause membership</button>
+  </div>
+  <svg class="bb-scene" aria-hidden="true" focusable="false">…</svg>
+</section>
+
+<div class="bb-empty">
+  <svg class="bb-scene" aria-hidden="true" focusable="false">…</svg>
+  <p>No bookings have been made.</p>
+</div>
+
+<ul class="bb-choices">
+  <li><label class="bb-choice"><input type="radio" name="kind"> A list kept by hand</label></li>
+  <li><label class="bb-choice"><input type="radio" name="kind"> Everyone at an organisation</label></li>
+</ul>
+```
+
+A `bb-confirm` is the text and the button that confirm a serious act. A `bb-confirm` has a danger rule on its left edge and no fill, border box or radius, and `bb-confirm--caution` makes the rule amber. A `bb-confirm` sits on the page surface, outside any header or tinted panel. An optional vignette is the second child. The vignette sits immediately to the right of the text, level with the button, and moves above the text on a narrow screen. The text column is at most 56 characters wide, so the vignette stays beside the words on a wide screen.
+
+A `bb-empty` is the line a list shows when it holds nothing: a spot drawing about 120 pixels wide, and one sentence beside it. A `bb-empty` has no frame, and an empty list draws no container of its own.
+
+A `bb-choices` list holds the choices of a form inside a panel. Thin dividers separate the choices, and the chosen one carries a rule on its left edge. A `bb-choices` list replaces a frame around each choice.
