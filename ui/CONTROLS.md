@@ -158,3 +158,24 @@ A `bb-confirm` is the text and the button that confirm a serious act. A `bb-conf
 A `bb-empty` is the line a list shows when it holds nothing: a spot drawing about 120 pixels wide, and one sentence beside it. A `bb-empty` has no frame, and an empty list draws no container of its own.
 
 A `bb-choices` list holds the choices of a form inside a panel. Thin dividers separate the choices, and the chosen one carries a rule on its left edge. A `bb-choices` list replaces a frame around each choice.
+
+A `bb-choices` container is a `ul` of `li` elements, or any element whose children are `bb-choice` labels. A choice that carries more than its name is a `bb-choice--row`:
+
+```html
+<div class="bb-choices">
+  <label class="bb-choice bb-choice--row">
+    <input type="radio" name="boat">
+    <span class="bb-choice-lead"><img src="…" alt="" width="48" height="36"></span>
+    <span class="bb-choice-main">Wren <span class="bb-choice-note">A two-person dinghy</span></span>
+    <span class="bb-choice-end">…</span>
+  </label>
+</div>
+```
+
+| Part | Holds |
+|---|---|
+| `bb-choice-lead` | An optional thumbnail, 48 pixels wide, after the input |
+| `bb-choice-main` | The name of the choice, a token if the choice has one, and a `bb-choice-note`. This part takes the spare width. |
+| `bb-choice-end` | An optional trailing cell, such as an instrument or a count, at the right-hand edge. On a narrow screen the trailing cell moves under the name. |
+
+The whole row is the label, so a click anywhere on the row chooses it, and the row shows the focus outline. The rule on the left edge and the input's own mark both show the chosen row, so the choice never depends on colour.
