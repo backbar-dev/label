@@ -71,7 +71,8 @@ Run `CHROME=/path/to/chrome go test -count=1 ./cmd/showcase` from the
 repository root. The Linux x64 job runs this test with its installed
 Chrome. The test fetches the viewer's HTML and loads its stylesheets and
 fonts in a browser. Six designs, two views, two colour modes and four
-widths give 96 layouts.
+widths give 96 layouts. The controls and finder page adds 56 checks for
+contrast and sideways scrolling across the same six designs plus Backbar.
 
 | Fault | What the browser compares |
 | --- | --- |
@@ -80,7 +81,8 @@ widths give 96 layouts.
 | View tabs have different spacing | Computed padding across the visible tabs |
 | The page scrolls sideways | Document width against the viewport |
 | A target is too small | Links, selects and buttons in the example against 24 pixels, and view tabs against 44 pixels of height |
-| Visible HTML text in the example is hard to read | Text colour against the combined background fills of the link and its ancestors, at least 4.5 to 1 |
+| Text or a field value is hard to read | Compare visible HTML text and form value colours with the combined background fills of the element and its ancestors. The minimum is 4.5 to 1. |
+| Muted text blends into its background | Match the computed text colour to the pack’s muted colour. Require at least 5 to 1 in light mode and 6 to 1 in dark mode. A higher pack setting takes precedence. Drydock requires 7 to 1 in both modes. |
 | Type is too small | Visible HTML text in the example against a 12 CSS pixel minimum |
 | The rigging drawing gains a frame | Check the Drydock figure and SVG for a background colour, border, radius or shadow |
 | A sentence sits inside two boxes | Count filled surfaces and four-sided borders around paragraph, list and definition text outside controls |

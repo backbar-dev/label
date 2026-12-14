@@ -2,6 +2,8 @@ package main
 
 import (
 	"context"
+	"html/template"
+	"io/fs"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -10,6 +12,9 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	brands "github.com/backbar-dev/label"
+	"github.com/backbar-dev/label/tokens"
 )
 
 // Exercise the viewer's real templates and embedded assets. Only the test
@@ -26,7 +31,23 @@ func TestShowcaseLayout(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	runner, err := os.ReadFile("testdata/layout.html")
+	// The controls page also offers Backbar, which has no overview or detail.
+	limits := make(map[string]map[string]float64)
+	for _, p := range append([]pack{{Name: "backbar"}}, candidates...) {
+		b, err := fs.ReadFile(brands.Files(), "brands/"+p.Name+"/brand.yaml")
+		if err != nil {
+			t.Fatal(err)
+		}
+		v, err := brands.ParseV2(b)
+		if err != nil {
+			t.Fatal(err)
+		}
+		limits[p.Name] = map[string]float64{
+			"light": max(tokens.MinMutedLight, v.Colour.MutedContrast),
+			"dark":  max(tokens.MinMutedDark, v.Colour.MutedContrast),
+		}
+	}
+	runner, err := template.ParseFiles("testdata/layout.html")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -34,7 +55,9 @@ func TestShowcaseLayout(t *testing.T) {
 	mux.Handle("/", viewer)
 	mux.HandleFunc("/layout", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		_, _ = w.Write(runner)
+		if err := runner.Execute(w, limits); err != nil {
+			t.Error(err)
+		}
 	})
 	server := httptest.NewServer(mux)
 	defer server.Close()
