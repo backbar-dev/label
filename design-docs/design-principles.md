@@ -136,6 +136,33 @@ paragraph spacing to 2 times, letter spacing to .12em and word spacing to .16em,
 together. These are resilience-test settings, not required authored defaults.
 See [W3C's explanation](https://www.w3.org/WAI/WCAG22/Understanding/text-spacing.html).
 
+## One frame deep, and drawings on the page
+
+These rules came from the first admin pages built on the Backbar pack. The
+owner found them boxed in: a tinted box sat inside a dark header inside the
+page, every drawing had its own rectangle, and an empty list held a full scene.
+
+- **One frame deep.** Between the page and the words there is at most one
+  bordered or tinted box. Count the boxes around any sentence. Where a second
+  box would go, use a heading, space, a thin divider or a rule on the left
+  edge. The shared forms are in [the controls guide](../ui/CONTROLS.md).
+- **A confirmation is a section, not a box.** A serious act is confirmed in a
+  section on the page surface with a danger rule on its left edge. A header or
+  a tinted panel never holds the confirmation.
+- **A drawing sits on the page.** A page gives a drawing no frame, tint,
+  shadow or radius. The drawing is placed beside the words it explains and is
+  aligned with them as one group, so that a wide screen cannot push the
+  drawing to the far edge.
+- **Size the drawing to the place.** An empty list takes a spot. A
+  confirmation or an explanation inside a page takes a vignette. A scene with
+  its own rectangle is for a first screen. [The illustration
+  guide](../ui/ILLUSTRATIONS.md) gives the sizes.
+- **Night is lit, not dimmed.** A drawing on a dark page takes night colours
+  and a lit doorway or lamp. A day drawing with a softened line looks muddy.
+- **Look at other design systems before inventing.** GitLab, SAP Fiori,
+  Sprout Social and Atlassian size and place drawings in tiers, and those
+  tiers settled this question faster than three attempts of our own.
+
 ## How a lesson becomes shared
 
 First fix the concrete problem and preserve an example that exposes it. Prefer a

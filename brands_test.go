@@ -756,3 +756,30 @@ func TestNoPills(t *testing.T) {
 		t.Fatal("the pill check does not tell a pill from a small corner")
 	}
 }
+
+// TestOneFrameDeep holds the forms that replace a second box: a confirmation,
+// an empty line and a list of choices carry no fill, border box or radius.
+func TestOneFrameDeep(t *testing.T) {
+	data, err := os.ReadFile("ui/controls.css")
+	if err != nil {
+		t.Fatal(err)
+	}
+	boxed := regexp.MustCompile(`(^|[;{ ])(background|border|border-radius|box-shadow|outline)\s*:`)
+	seen := 0
+	for _, line := range strings.Split(string(data), "\n") {
+		for _, class := range []string{".bb-confirm ", ".bb-confirm--caution ", ".bb-empty ", ".bb-choices "} {
+			if strings.Contains(line, ") "+class+"{") {
+				seen++
+				if m := boxed.FindString(line); m != "" {
+					t.Errorf("%sdraws a box: %s", class, strings.TrimSpace(m))
+				}
+			}
+		}
+	}
+	if seen < 3 {
+		t.Fatalf("found %d of the forms in ui/controls.css", seen)
+	}
+	if !boxed.MatchString("{ background: red; }") || boxed.MatchString("{ border-left: 4px solid; border-left-color: red; }") {
+		t.Fatal("the box check does not tell a box from a rule on one edge")
+	}
+}
