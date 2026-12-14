@@ -33,6 +33,52 @@ const frame = document.createElement('iframe');
 frame.height = 750;
 document.body.append(frame);
 
+function checkForm(d, visible, box, style, fail) {
+  const rem = parseFloat(style(d.documentElement).fontSize);
+  const measure = d.createElement('div');
+  measure.style.position = 'absolute';
+  d.body.append(measure);
+  const space = n => {
+    measure.style.width = 'var(--bb-space-' + n + ')';
+    return box(measure).width;
+  };
+  const fieldGap = space(1), rowGap = space(2), columnGap = space(3);
+  measure.remove();
+  const fields = visible('.ctl-card .bb-field');
+  const actions = visible('.ctl-grid .bb-button-row');
+  if (!fields.length || !actions.length) throw Error('Missing shared form examples');
+  for (const field of fields) {
+    // A fieldset places its legend outside the flex layout. Measure the real gap.
+    const children = [...field.children].map(box);
+    for (let i=1; i<children.length; i++) {
+      const gap = children[i].top - children[i-1].bottom;
+      if (Math.abs(gap - fieldGap) > 0.1) fail(field.firstElementChild.textContent + ' field gap ' + gap);
+    }
+  }
+  const note = box(d.getElementById('f-note'));
+  if (note.height < 6*rem) fail('multiline field height ' + note.height);
+  const name = box(d.getElementById('f-name'));
+  for (const id of ['f-email','f-group','f-off']) {
+    const r = box(d.getElementById(id));
+    if (r.x !== name.x || r.width !== name.width || r.height !== name.height) fail(id + ' uneven field size');
+  }
+  for (const row of actions) {
+    const buttons = [...row.querySelectorAll('.bb-button')];
+    const first = buttons[0];
+    let previous;
+    for (const button of buttons) {
+      const r = box(button);
+      if (style(button).padding !== style(first).padding || r.height !== box(first).height) fail('uneven action sizing');
+      if (previous) {
+        const wrapped = r.top > previous.top;
+        const gap = wrapped ? r.top - previous.bottom : r.left - previous.right;
+        if (Math.abs(gap - (wrapped ? rowGap : columnGap)) > 0.1) fail('action gap ' + gap);
+      }
+      previous = r;
+    }
+  }
+}
+
 async function render(pack, mode, view) {
   const key = [pack,mode,view].join(' ');
   output.textContent = 'Loading ' + key;
@@ -106,7 +152,10 @@ async function render(pack, mode, view) {
         checkContrast(field, field.id || field.name || field.localName, fail);
       }
     }
-    if (controlsPage) continue;
+    if (controlsPage) {
+      checkForm(d, visible, box, style, fail);
+      continue;
+    }
     const controls = visible('#example :is(button,select,a),.screen-list a');
     for (const e of controls) {
       const r = box(e);

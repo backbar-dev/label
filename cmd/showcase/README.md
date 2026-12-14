@@ -72,7 +72,7 @@ repository root. The Linux x64 job runs this test with its installed
 Chrome. The test fetches the viewer's HTML and loads its stylesheets and
 fonts in a browser. Six designs, two views, two colour modes and four
 widths give 96 layouts. The controls and finder page adds 56 checks for
-contrast and sideways scrolling across the same six designs plus Backbar.
+spacing, sizing, contrast and sideways scrolling across the same six designs plus Backbar.
 
 | Fault | What the browser compares |
 | --- | --- |
@@ -80,6 +80,8 @@ contrast and sideways scrolling across the same six designs plus Backbar.
 | A longer result moves another control | Navigation before and after inserting a paragraph in the work area |
 | View tabs have different spacing | Computed padding across the visible tabs |
 | The page scrolls sideways | Document width against the viewport |
+| A form feels uneven | Compare field and button gaps with the shared spacing scale, including legends and wrapped actions. Compare single-line field sizes and button padding and heights within each row. |
+| A multiline field shrinks | Measure its rendered height against the 6rem minimum |
 | A target is too small | Links, selects and buttons in the example against 24 pixels, and view tabs against 44 pixels of height |
 | Text or a field value is hard to read | Compare visible HTML text and form value colours with the combined background fills of the element and its ancestors. The minimum is 4.5 to 1. |
 | Muted text blends into its background | Match the computed text colour to the pack’s muted colour. Require at least 5 to 1 in light mode and 6 to 1 in dark mode. A higher pack setting takes precedence. Drydock requires 7 to 1 in both modes. |
