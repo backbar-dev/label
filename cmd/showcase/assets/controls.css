@@ -1,0 +1,18 @@
+/* Page layout for the controls and finder specimen. The controls themselves come from ui/controls.css and ui/finder.css. */
+body.bb-ui { margin: 0; background: var(--brand-ground); color: var(--brand-ink); font-family: var(--brand-font-body); font-size: 1rem; line-height: 1.5; }
+.ctl-skip { position: absolute; left: .5rem; top: -4rem; z-index: 3; }
+.ctl-skip:focus { top: .5rem; }
+.ctl-toolbar { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; justify-content: space-between; padding: .5rem 1rem; border-bottom: 1px solid var(--brand-rule); background: var(--brand-surface); font-size: .85rem; }
+.ctl-toolbar form { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.ctl-toolbar select { min-height: 36px; padding: .2rem .4rem; border: 1px solid var(--brand-edge); border-radius: var(--brand-radius-m, 6px); background: var(--brand-surface); color: var(--brand-ink); font: inherit; }
+.ctl-toolbar a { color: var(--brand-ink); }
+.ctl-main { max-width: 76rem; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+.ctl-main h1 { font-family: var(--brand-font-heading); font-size: 1.6rem; margin: 0 0 .25rem; }
+.ctl-main h2 { font-family: var(--brand-font-heading); font-size: 1.15rem; margin: 0 0 .75rem; padding-bottom: .4rem; border-bottom: 1px solid var(--brand-rule); }
+.ctl-main h3 { font-family: var(--brand-font-heading); font-size: .85rem; margin: 0 0 .25rem; color: var(--brand-muted); }
+.ctl-lead, .ctl-note { margin: 0 0 1rem; color: var(--brand-muted); font-size: .875rem; }
+.ctl-section { margin: 0 0 2.5rem; min-width: 0; }
+.ctl-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 1rem 1.5rem; align-items: start; }
+.ctl-card { padding: 1rem; border: 1px solid var(--brand-rule); background: var(--brand-surface); border-radius: var(--brand-radius-l, 10px); min-width: 0; }
+.ctl-main a:not(.bb-button, .bb-token) { color: var(--brand-link, var(--brand-ink)); }
+.bb-ui .bb-button-row li { margin: 0; }

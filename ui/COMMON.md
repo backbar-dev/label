@@ -36,8 +36,8 @@ animation, transitions and smooth scrolling inside that root.
 
 The app owns the action and destination. Use a real button for an action and an
 anchor for navigation. A decorative SVG is hidden from assistive technology.
-Primary, destructive, busy and disabled styles are not part of this extraction;
-do not apply this neutral treatment to them without a separate state contract.
+Primary, destructive and disabled buttons, form fields, notices and tokens are in
+[`controls.css`](CONTROLS.md). Busy styles are not part of the shared layer.
 Labels wrap within the available width, including with enlarged text. The default minimum height is 40px and becomes 44px at widths up to 800px.
 
 ## Navigation tabs
@@ -66,7 +66,10 @@ real consumer for cascade conflicts, enlarged text and reduced preferences. Keep
 existing app state tests and verify that the served assets exactly match Label.
 The source does not certify every pack, browser or assistive-technology pairing.
 
-## Instruments
+## Controls, instruments and the finder
+
+[`controls.css`](CONTROLS.md) adds actions, fields, notices and tokens.
+[`finder.css`](FINDER.md) adds one pattern for long lists.
 
 [`instruments.css`](INSTRUMENTS.md) adds five small shapes that show state
 beside a word: reach, proof, path, share and time. Load it after `common.css`.

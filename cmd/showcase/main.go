@@ -57,7 +57,7 @@ func handler() (http.Handler, error) {
 	if err != nil {
 		return nil, err
 	}
-	t, err := template.ParseFS(assets, "assets/index.html", "assets/scenes.html", "assets/specimen.html")
+	t, err := template.ParseFS(assets, "assets/index.html", "assets/scenes.html", "assets/specimen.html", "assets/controls.html")
 	if err != nil {
 		return nil, err
 	}
@@ -65,10 +65,18 @@ func handler() (http.Handler, error) {
 	sub, _ := fs.Sub(assets, "assets")
 	mux.Handle("/assets/", http.StripPrefix("/assets/", http.FileServer(http.FS(sub))))
 	mux.Handle("/label/", http.StripPrefix("/label/", http.FileServer(http.FS(brands.Files()))))
+	// The controls page also offers Backbar, the pack its controls were drawn for,
+	// and opens on it. The other pages keep the six candidates.
+	backbar := pack{Name: "backbar", Title: "Backbar", Intent: "Operators administer who can reach what."}
+	cpacks := append([]pack{backbar}, packs...)
+	var chooseFrom func(r *http.Request, list []pack, def string) (pack, string, bool)
 	choose := func(r *http.Request) (pack, string, bool) {
+		return chooseFrom(r, packs, "sailcloth")
+	}
+	chooseFrom = func(r *http.Request, list []pack, def string) (pack, string, bool) {
 		name := r.URL.Query().Get("pack")
 		if name == "" {
-			name = "sailcloth"
+			name = def
 		}
 		theme := r.URL.Query().Get("theme")
 		if theme == "" {
@@ -77,7 +85,7 @@ func handler() (http.Handler, error) {
 		if theme != "system" && theme != "light" && theme != "dark" {
 			return pack{}, "", false
 		}
-		for _, p := range packs {
+		for _, p := range list {
 			if p.Name == name {
 				return p, theme, true
 			}
@@ -85,7 +93,7 @@ func handler() (http.Handler, error) {
 		return pack{}, "", false
 	}
 	mux.HandleFunc("/pack.css", func(w http.ResponseWriter, r *http.Request) {
-		p, theme, ok := choose(r)
+		p, theme, ok := chooseFrom(r, cpacks, "sailcloth")
 		if !ok {
 			http.Error(w, "Unknown appearance", http.StatusBadRequest)
 			return
@@ -118,6 +126,21 @@ func handler() (http.Handler, error) {
 			Current pack
 			Theme   string
 		}{packs, p, theme}); err != nil {
+			log.Print(err)
+		}
+	})
+	mux.HandleFunc("/controls", func(w http.ResponseWriter, r *http.Request) {
+		p, theme, ok := chooseFrom(r, cpacks, "backbar")
+		if !ok {
+			http.Error(w, "Unknown appearance", http.StatusBadRequest)
+			return
+		}
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		if err := t.ExecuteTemplate(w, "controls", struct {
+			Packs   []pack
+			Current pack
+			Theme   string
+		}{cpacks, p, theme}); err != nil {
 			log.Print(err)
 		}
 	})

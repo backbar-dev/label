@@ -24,6 +24,24 @@ capabilities:
     tests: [brands_test.go]
     docs: [ui/INSTRUMENTS.md]
 
+  - id: label.controls
+    name: Controls and notices
+    kind: capability
+    summary: An opt-in stylesheet adds primary and destructive buttons, form fields with linked errors, notices and tokens, each state shown by shape as well as colour.
+    aka: [forms, buttons, banners, chips, pills, alerts]
+    code: [ui/controls.css, cmd/showcase/assets/controls.html, cmd/showcase/assets/controls.css]
+    tests: [brands_test.go]
+    docs: [ui/CONTROLS.md]
+
+  - id: label.finder
+    name: Finder for long lists
+    kind: capability
+    summary: An opt-in stylesheet draws one list pattern with a search box, counted filters, a count line, a fixed table grid and page links, with no script.
+    aka: [list, table, search and filter, facets, pager]
+    code: [ui/finder.css, cmd/showcase/assets/controls.html]
+    tests: [brands_test.go]
+    docs: [ui/FINDER.md]
+
   - id: label.collection-trial
     name: Local six-language design comparison
     kind: capability
