@@ -67,8 +67,8 @@
 .bb-ui.bb-specimen .spec-status[data-state="unknown"] { border-left-style: dashed; }
 .bb-ui.bb-specimen .spec-notice { margin-top: 1.5rem; padding: 1rem 1.25rem; border-left: 4px solid var(--brand-warning); background: var(--brand-warning-tint); color: var(--brand-warning-ink); }
 .bb-ui.bb-specimen .spec-notice p { margin-bottom: 0; }
-.bb-ui.bb-specimen .spec-table-scroll { max-width: 100%; overflow-x: auto; padding: .25rem; }
-.bb-ui.bb-specimen table { border-collapse: collapse; table-layout: fixed; width: 100%; min-width: 42rem; }
+.bb-ui.bb-specimen .bb-table-wrap { max-width: 100%; padding: .25rem; }
+.bb-ui.bb-specimen table { border-collapse: collapse; table-layout: fixed; width: 100%; }
 .bb-ui.bb-specimen caption { text-align: left; color: var(--brand-muted); font-size: .875rem; padding: 0 0 1rem; }
 .bb-ui.bb-specimen th, .bb-ui.bb-specimen td { padding: 1rem; text-align: left; vertical-align: middle; border-bottom: 1px solid var(--brand-rule); overflow-wrap: anywhere; }
 .bb-ui.bb-specimen thead th { font-weight: 600; font-size: .875rem; border-bottom-width: 2px; }

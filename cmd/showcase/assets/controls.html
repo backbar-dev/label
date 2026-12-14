@@ -13,7 +13,7 @@
 <body class="bb-ui" data-pack="{{.Current.Name}}" data-theme="{{.Theme}}">
 <a class="ctl-skip bb-button" href="#work">Skip to the specimen</a>
 <header class="ctl-toolbar">
- <a href="/specimen?pack={{.Current.Name}}&amp;theme={{.Theme}}">Shared elements</a>
+ <span><a href="/specimen?pack={{.Current.Name}}&amp;theme={{.Theme}}">Shared elements</a> · <a href="/symbols?pack={{.Current.Name}}&amp;theme={{.Theme}}">Symbols and tiles</a></span>
  <form method="get" action="/controls">
   <label for="pack">Pack</label><select id="pack" name="pack">{{range .Packs}}<option value="{{.Name}}" {{if eq $.Current.Name .Name}}selected{{end}}>{{.Title}}</option>{{end}}</select>
   <label for="theme">Mode</label><select id="theme" name="theme"><option value="light" {{if eq .Theme "light"}}selected{{end}}>Light</option><option value="dark" {{if eq .Theme "dark"}}selected{{end}}>Dark</option><option value="system" {{if eq .Theme "system"}}selected{{end}}>System</option></select>
@@ -69,6 +69,8 @@
   <div class="bb-notice bb-notice--information" role="status"><span class="bb-notice-icon" aria-hidden="true"></span><div><strong class="bb-notice-title">Information</strong><p>Invitations are sent within a minute of being created.</p></div></div>
   <div class="bb-notice bb-notice--success" role="status"><span class="bb-notice-icon" aria-hidden="true"></span><div><strong class="bb-notice-title">Saved</strong><p>Chloe Nguyen now belongs to three groups.</p></div></div>
   <div class="bb-notice bb-notice--warning" role="status"><span class="bb-notice-icon" aria-hidden="true"></span><div><strong class="bb-notice-title">Warning</strong><p>The Clubhouse network admits people who are not identified. Anyone on that network can reach this app.</p></div></div>
+  <div class="bb-notice bb-notice--information" role="status"><span class="bb-notice-icon" aria-hidden="true"></span><div><p>Invitations are sent within a minute of being created.</p></div></div>
+  <div class="bb-notice bb-notice--warning" role="status"><span class="bb-notice-icon" aria-hidden="true"></span><div><p>The Clubhouse network admits people who are not identified. Anyone on that network can reach this app, and the message wraps beside the shape without a title.</p></div></div>
   <div class="bb-notice bb-notice--danger" role="alert"><span class="bb-notice-icon" aria-hidden="true"></span><div><strong class="bb-notice-title">Not saved</strong><p>The group could not be changed, because Farid Rahimi owns it. Give the group another owner first, then try again.</p></div></div>
  </div>
 </section>
@@ -81,10 +83,22 @@
   <li><a class="bb-token" href="#h-tokens"><span class="bb-token-name">Boat shed (a link)</span><span class="bb-token-count">3</span></a></li>
   <li><span class="bb-token bb-token--weaker"><span class="bb-token-name">Clubhouse network</span></span></li>
   <li><span class="bb-token bb-token--weaker"><span class="bb-token-name">Clubhouse network</span><span class="bb-token-count">212</span></span></li>
+  <li><span class="bb-token bb-token--danger"><span class="bb-token-name">Break-glass card</span></span></li>
+  <li><span class="bb-token bb-token--danger"><span class="bb-token-name">Break-glass card</span><span class="bb-token-count">2</span></span></li>
   <li><span class="bb-token bb-token--off"><span class="bb-token-name">Former members</span></span></li>
   <li><span class="bb-token bb-token--off"><span class="bb-token-name">Former members</span><span class="bb-token-count">0</span></span></li>
  </ul>
- <p class="ctl-note">From left to right: default, default with a count, a link, weaker, weaker with a count, off and off with a count.</p>
+ <p class="ctl-note">From left to right: default, default with a count, a link, weaker, weaker with a count, danger, danger with a count, off and off with a count. A danger token marks a holder that is an emergency route.</p>
+</section>
+
+<section class="ctl-section" aria-labelledby="h-reach">
+ <h2 id="h-reach">Reach in amber</h2>
+ <p class="ctl-note">A <code>bb-ins--weaker</code> wrapper colours the reach bars amber. Network and Guests admit people who are not identified.</p>
+ <ul class="bb-tokens">
+  <li><span class="bb-ins bb-ins--weaker"><span class="bb-reach" data-level="5" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="bb-ins-word">Network</span></span></li>
+  <li><span class="bb-ins bb-ins--weaker"><span class="bb-reach" data-level="4" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="bb-ins-word">Guests</span></span></li>
+  <li><span class="bb-ins"><span class="bb-reach" data-level="3" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="bb-ins-word">Domain</span></span></li>
+ </ul>
 </section>
 
 <section class="ctl-section" aria-labelledby="h-finder">
@@ -112,35 +126,39 @@
    </fieldset>
    <button class="bb-button" type="submit">Apply filters</button>
   </form>
-  <p class="bb-list-count" role="status">Showing <strong>6</strong> of <strong>247</strong> people</p>
-  <div class="bb-list-wrap" role="region" aria-labelledby="people-caption" tabindex="0">
+  <p class="bb-list-count" role="status">Showing <strong>7</strong> of <strong>247</strong> people</p>
+  <div class="bb-list-wrap">
    <table class="bb-list">
     <caption id="people-caption">People, with those needing attention first</caption>
     <thead><tr><th scope="col">Person</th><th scope="col">Credentialed as</th><th scope="col">Proof they have</th><th scope="col">Path</th><th scope="col">Time</th></tr></thead>
     <tbody>
       <tr data-attention>
        <th scope="row"><a href="/people/amira.haddad">Amira Haddad</a><span class="bb-list-sub">amira.haddad@example.com</span><span class="bb-list-flag">Access has ended</span></th>
-       <td>Staff</td><td class="bb-list-fact"><span class="bb-ins"><span class="bb-proof" data-level="1" aria-hidden="true"><i></i><i></i><i></i></span><span class="bb-ins-word">Email code</span></span></td><td class="bb-list-fact"><span class="bb-ins bb-ins--weaker"><span class="bb-path" data-passed="2" data-stop="3" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="bb-ins-word">Stopped at the door</span></span></td><td class="bb-list-fact"><span class="bb-ins"><span class="bb-time" data-twelfths="0" aria-hidden="true"></span><span class="bb-ins-word">Access ended 2 days ago</span></span></td>
+       <td data-label="Credentialed as">Staff</td><td data-label="Proof they have" class="bb-list-fact"><span class="bb-ins"><span class="bb-proof" data-level="1" aria-hidden="true"><i></i><i></i><i></i></span><span class="bb-ins-word">Email code</span></span></td><td data-label="Path" class="bb-list-fact"><span class="bb-ins bb-ins--weaker"><span class="bb-path" data-passed="2" data-stop="3" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="bb-ins-word">Stopped at the door</span></span></td><td data-label="Time" class="bb-list-fact"><span class="bb-ins"><span class="bb-time" data-twelfths="0" aria-hidden="true"></span><span class="bb-ins-word">Access ended 2 days ago</span></span></td>
       </tr>
       <tr data-attention>
        <th scope="row"><a href="/people/ben.okafor">Ben Okafor</a><span class="bb-list-sub">ben.okafor@example.com</span><span class="bb-list-flag">Signed in from an unlisted network</span></th>
-       <td>Guest</td><td class="bb-list-fact"><span class="bb-ins"><span class="bb-proof" data-level="1" aria-hidden="true"><i></i><i></i><i></i></span><span class="bb-ins-word">Email code</span></span></td><td class="bb-list-fact"><span class="bb-ins bb-ins--weaker"><span class="bb-path" data-passed="3" data-stop="4" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="bb-ins-word">In no team</span></span></td><td class="bb-list-fact"><span class="bb-ins"><span class="bb-time" data-twelfths="3" aria-hidden="true"></span><span class="bb-ins-word">Access ends in 3 days</span></span></td>
+       <td data-label="Credentialed as">Guest</td><td data-label="Proof they have" class="bb-list-fact"><span class="bb-ins"><span class="bb-proof" data-level="1" aria-hidden="true"><i></i><i></i><i></i></span><span class="bb-ins-word">Email code</span></span></td><td data-label="Path" class="bb-list-fact"><span class="bb-ins bb-ins--weaker"><span class="bb-path" data-passed="3" data-stop="4" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="bb-ins-word">In no team</span></span></td><td data-label="Time" class="bb-list-fact"><span class="bb-ins"><span class="bb-time" data-twelfths="3" aria-hidden="true"></span><span class="bb-ins-word">Access ends in 3 days</span></span></td>
       </tr>
       <tr>
        <th scope="row"><a href="/people/chloe.nguyen">Chloe Nguyen</a><span class="bb-list-sub">chloe.nguyen@example.com</span></th>
-       <td>Staff</td><td class="bb-list-fact"><span class="bb-ins"><span class="bb-proof" data-level="3" aria-hidden="true"><i></i><i></i><i></i></span><span class="bb-ins-word">Approved passkey</span></span></td><td class="bb-list-fact"><span class="bb-ins"><span class="bb-path" data-passed="5" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="bb-ins-word">Gets in</span></span></td><td class="bb-list-fact"><span class="bb-ins"><span class="bb-time" data-twelfths="12" aria-hidden="true"></span><span class="bb-ins-word">Access ends in 30 days</span></span></td>
+       <td data-label="Credentialed as">Staff</td><td data-label="Proof they have" class="bb-list-fact"><span class="bb-ins"><span class="bb-proof" data-level="3" aria-hidden="true"><i></i><i></i><i></i></span><span class="bb-ins-word">Approved passkey</span></span></td><td data-label="Path" class="bb-list-fact"><span class="bb-ins"><span class="bb-path" data-passed="5" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="bb-ins-word">Gets in</span></span></td><td data-label="Time" class="bb-list-fact"><span class="bb-ins"><span class="bb-time" data-twelfths="12" aria-hidden="true"></span><span class="bb-ins-word">Access ends in 30 days</span></span></td>
       </tr>
       <tr>
        <th scope="row"><a href="/people/daniel.fischer">Daniel Fischer</a><span class="bb-list-sub">daniel.fischer@example.com</span></th>
-       <td>Visiting</td><td class="bb-list-fact"><span class="bb-ins"><span class="bb-proof" data-level="2" aria-hidden="true"><i></i><i></i><i></i></span><span class="bb-ins-word">Passkey</span></span></td><td class="bb-list-fact"><span class="bb-ins"><span class="bb-path" data-passed="5" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="bb-ins-word">Gets in</span></span></td><td class="bb-list-fact"><span class="bb-ins"><span class="bb-time" data-twelfths="9" aria-hidden="true"></span><span class="bb-ins-word">Access ends in 19 days</span></span></td>
+       <td data-label="Credentialed as">Visiting</td><td data-label="Proof they have" class="bb-list-fact"><span class="bb-ins"><span class="bb-proof" data-level="2" aria-hidden="true"><i></i><i></i><i></i></span><span class="bb-ins-word">Passkey</span></span></td><td data-label="Path" class="bb-list-fact"><span class="bb-ins"><span class="bb-path" data-passed="5" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="bb-ins-word">Gets in</span></span></td><td data-label="Time" class="bb-list-fact"><span class="bb-ins"><span class="bb-time" data-twelfths="9" aria-hidden="true"></span><span class="bb-ins-word">Access ends in 19 days</span></span></td>
       </tr>
       <tr>
        <th scope="row"><a href="/people/eleni.papadakis">Eleni Papadakis</a><span class="bb-list-sub">eleni.papadakis@example.com</span></th>
-       <td>Staff</td><td class="bb-list-fact"><span class="bb-ins"><span class="bb-proof" data-level="2" aria-hidden="true"><i></i><i></i><i></i></span><span class="bb-ins-word">Passkey</span></span></td><td class="bb-list-fact"><span class="bb-ins"><span class="bb-path" data-passed="5" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="bb-ins-word">Gets in</span></span></td><td class="bb-list-fact"><span class="bb-missing">No end date</span></td>
+       <td data-label="Credentialed as">Staff</td><td data-label="Proof they have" class="bb-list-fact"><span class="bb-ins"><span class="bb-proof" data-level="2" aria-hidden="true"><i></i><i></i><i></i></span><span class="bb-ins-word">Passkey</span></span></td><td data-label="Path" class="bb-list-fact"><span class="bb-ins"><span class="bb-path" data-passed="5" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="bb-ins-word">Gets in</span></span></td><td data-label="Time" class="bb-list-fact"><span class="bb-missing">No end date</span></td>
       </tr>
       <tr>
        <th scope="row"><a href="/people/farid.rahimi">Farid Rahimi</a><span class="bb-list-sub">farid.rahimi@example.com</span></th>
-       <td>Guest</td><td class="bb-list-fact"><span class="bb-missing">No proof yet</span></td><td class="bb-list-fact"><span class="bb-ins bb-ins--weaker"><span class="bb-path" data-passed="1" data-stop="2" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="bb-ins-word">Access suspended</span></span></td><td class="bb-list-fact"><span class="bb-missing">No end date</span></td>
+       <td data-label="Credentialed as">Guest</td><td data-label="Proof they have" class="bb-list-fact"><span class="bb-missing">No proof yet</span></td><td data-label="Path" class="bb-list-fact"><span class="bb-ins bb-ins--weaker"><span class="bb-path" data-passed="1" data-stop="2" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="bb-ins-word">Access suspended</span></span></td><td data-label="Time" class="bb-list-fact"><span class="bb-missing">No end date</span></td>
+      </tr>
+      <tr>
+       <th scope="row"><a href="/people/bartholomew.featherstonehaugh-wetherby">Bartholomew Featherstonehaugh-Wetherby</a><span class="bb-list-sub">bartholomew.featherstonehaugh-wetherby@harbourside-sailing-club.example.com</span></th>
+       <td data-label="Credentialed as">Visiting</td><td data-label="Proof they have" class="bb-list-fact"><span class="bb-ins"><span class="bb-proof" data-level="2" aria-hidden="true"><i></i><i></i><i></i></span><span class="bb-ins-word">Passkey</span></span></td><td data-label="Path" class="bb-list-fact"><span class="bb-ins"><span class="bb-path" data-passed="5" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="bb-ins-word">Gets in</span></span></td><td data-label="Time" class="bb-list-fact"><span class="bb-ins"><span class="bb-time" data-twelfths="6" aria-hidden="true"></span><span class="bb-ins-word">Access ends in 15 days</span></span></td>
       </tr>
     </tbody>
    </table>
@@ -156,15 +174,16 @@
 <section class="ctl-section" aria-labelledby="h-apps">
  <h2 id="h-apps">Finder for apps</h2>
  <div class="bb-finder">
-  <p class="bb-list-count" role="status">Showing <strong>3</strong> of <strong>3</strong> apps</p>
-  <div class="bb-list-wrap" role="region" aria-labelledby="apps-caption" tabindex="0">
+  <p class="bb-list-count" role="status">Showing <strong>4</strong> of <strong>4</strong> apps</p>
+  <div class="bb-list-wrap">
    <table class="bb-list">
     <caption id="apps-caption">Apps</caption>
     <thead><tr><th scope="col">App</th><th scope="col">Reach</th><th scope="col">Proof needed</th><th scope="col">Ready</th></tr></thead>
     <tbody>
-      <tr><th scope="row"><a href="/apps/race-results">Race results</a></th><td class="bb-list-fact"><span class="bb-ins"><span class="bb-reach" data-level="3" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="bb-ins-word">Domain</span></span></td><td class="bb-list-fact"><span class="bb-ins"><span class="bb-proof" data-level="1" aria-hidden="true"><i></i><i></i><i></i></span><span class="bb-ins-word">Email code</span></span></td><td class="bb-list-fact"><span class="bb-ins"><span class="bb-share" data-have="3" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="bb-ins-word">3 of 7 ready</span></span></td></tr>
-      <tr><th scope="row"><a href="/apps/boat-bookings">Boat bookings</a></th><td class="bb-list-fact"><span class="bb-ins bb-ins--weaker"><span class="bb-reach" data-level="4" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="bb-ins-word">Guests</span></span></td><td class="bb-list-fact"><span class="bb-ins"><span class="bb-proof" data-level="2" aria-hidden="true"><i></i><i></i><i></i></span><span class="bb-ins-word">Passkey</span></span></td><td class="bb-list-fact"><span class="bb-ins"><span class="bb-share" data-have="7" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="bb-ins-word">7 of 7 ready</span></span></td></tr>
-      <tr><th scope="row"><a href="/apps/club-noticeboard">Club noticeboard</a></th><td class="bb-list-fact"><span class="bb-ins bb-ins--weaker"><span class="bb-reach" data-level="6" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="bb-ins-word">Public</span></span></td><td class="bb-list-fact"><span class="bb-missing">No proof needed</span></td><td class="bb-list-fact"><span class="bb-missing">Not applicable</span></td></tr>
+      <tr><th scope="row"><a href="/apps/race-results">Race results</a></th><td data-label="Reach" class="bb-list-fact"><span class="bb-ins"><span class="bb-reach" data-level="3" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="bb-ins-word">Domain</span></span></td><td data-label="Proof needed" class="bb-list-fact"><span class="bb-ins"><span class="bb-proof" data-level="1" aria-hidden="true"><i></i><i></i><i></i></span><span class="bb-ins-word">Email code</span></span></td><td data-label="Ready" class="bb-list-fact"><span class="bb-ins"><span class="bb-share" data-have="3" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="bb-ins-word">3 of 7 ready</span></span></td></tr>
+      <tr><th scope="row"><a href="/apps/boat-bookings">Boat bookings</a></th><td data-label="Reach" class="bb-list-fact"><span class="bb-ins bb-ins--weaker"><span class="bb-reach" data-level="4" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="bb-ins-word">Guests</span></span></td><td data-label="Proof needed" class="bb-list-fact"><span class="bb-ins"><span class="bb-proof" data-level="2" aria-hidden="true"><i></i><i></i><i></i></span><span class="bb-ins-word">Passkey</span></span></td><td data-label="Ready" class="bb-list-fact"><span class="bb-ins"><span class="bb-share" data-have="7" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="bb-ins-word">7 of 7 ready</span></span></td></tr>
+      <tr><th scope="row"><a href="/apps/club-noticeboard">Club noticeboard</a></th><td data-label="Reach" class="bb-list-fact"><span class="bb-ins bb-ins--weaker"><span class="bb-reach" data-level="6" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="bb-ins-word">Public</span></span></td><td data-label="Proof needed" class="bb-list-fact"><span class="bb-missing">No proof needed</span></td><td data-label="Ready" class="bb-list-fact"><span class="bb-missing">Not applicable</span></td></tr>
+      <tr><th scope="row"><a href="/apps/regatta-volunteer-roster">Annual regatta volunteer roster and rescue boat crew bookings</a></th><td data-label="Reach" class="bb-list-fact"><span class="bb-ins"><span class="bb-reach" data-level="2" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="bb-ins-word">Instructors</span></span></td><td data-label="Proof needed" class="bb-list-fact"><span class="bb-ins"><span class="bb-proof" data-level="3" aria-hidden="true"><i></i><i></i><i></i></span><span class="bb-ins-word">Approved passkey</span></span></td><td data-label="Ready" class="bb-list-fact"><span class="bb-ins"><span class="bb-share" data-have="5" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="bb-ins-word">5 of 8 ready</span></span></td></tr>
     </tbody>
    </table>
   </div>

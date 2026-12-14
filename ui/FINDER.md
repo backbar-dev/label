@@ -24,6 +24,8 @@ an instrument, inside a `bb-ui` or `bb-engineering` root.
   name says why, in words.
 - **A count line says how many are shown and how many exist.**
 - **Paging is two plain links,** previous and next, with no script.
+- **Nothing scrolls sideways.** On a narrow screen each row becomes a block, so
+  the list needs no horizontal scrolling at any width.
 - **The list works with no script.** Nothing here needs one.
 
 ## Markup
@@ -44,16 +46,16 @@ an instrument, inside a `bb-ui` or `bb-engineering` root.
     </ul>
   </nav>
   <p class="bb-list-count" role="status">Showing <strong>50</strong> of <strong>247</strong> people</p>
-  <div class="bb-list-wrap" role="region" aria-labelledby="cap" tabindex="0">
+  <div class="bb-list-wrap">
     <table class="bb-list">
-      <caption id="cap">People, with those needing attention first</caption>
+      <caption>People, with those needing attention first</caption>
       <thead><tr><th scope="col">Person</th><th scope="col">Reach</th></tr></thead>
       <tbody>
         <tr data-attention>
           <th scope="row"><a href="/people/amira">Amira Haddad</a>
             <span class="bb-list-sub">amira.haddad@example.com</span>
             <span class="bb-list-flag">Invitation expired</span></th>
-          <td class="bb-list-fact"><span class="bb-ins">...</span></td>
+          <td class="bb-list-fact" data-label="Reach"><span class="bb-ins">...</span></td>
         </tr>
       </tbody>
     </table>
@@ -69,7 +71,7 @@ an instrument, inside a `bb-ui` or `bb-engineering` root.
 Checkbox filters belong in a GET form with a button that applies them. A facet
 may hold an instrument from [`instruments.css`](INSTRUMENTS.md) before its label.
 Give a cell that holds a figure the class `num`, and a cell that holds an
-instrument the class `bb-list-fact`, which keeps it on one line. A `bb-list-sub`
+instrument the class `bb-list-fact`. A `bb-list-sub`
 line beneath the main cell's name holds the second detail, such as an address.
 
 ## Classes
@@ -81,7 +83,7 @@ line beneath the main cell's name holds the second detail, such as an address.
 | `bb-facets`, `bb-facet` | The list of filters, and one filter. |
 | `bb-facet-label`, `bb-facet-count` | A filter's label and its true count. |
 | `bb-list-count` | The count line. |
-| `bb-list-wrap`, `bb-list` | The scrolling region and the table. |
+| `bb-list-wrap`, `bb-list` | The bordered container, which also decides when rows stack, and the table. |
 | `bb-list-fact`, `bb-list-sub`, `bb-list-flag`, `bb-missing` | A one-line cell, a second detail, the reason a row needs attention, and a fact that is missing. |
 | `bb-pager` | The previous and next page links. |
 
@@ -90,11 +92,23 @@ line beneath the main cell's name holds the second detail, such as an address.
 `bb-table` and `bb-table-wrap` live in `engineering.css`, which styles only
 `bb-engineering`. The finder must also work under `bb-ui`, so `bb-list` and
 `bb-list-wrap` carry their own table rules, with the same markup conventions: a
-real table, `th scope`, and a `num` class for aligned figures.
+real table, `th scope`, and a `num` class for aligned figures. The stacked form
+is written once, in `common.css`, and serves both.
 
 ## Small screens
 
-The table scrolls inside `bb-list-wrap`, which is a keyboard-focusable region,
-and the rest of the page reflows. At about 400px the facets take a full row each
-and nothing is clipped. Targets are at least 44px at widths up to 800px.
+When `bb-list-wrap` is narrower than 800px, each row stacks. The first cell is the
+row's heading. Every other cell becomes a line with its column name on the left
+and its value on the right. A row that needs attention keeps its bar, its tint
+and its reason. The header row is hidden from the eye and stays available to
+assistive technology. The breakpoint follows the width of the wrapper, not the
+screen, so a list in a narrow column stacks on a wide screen. A browser without
+container queries stacks the rows when the screen is 800px wide or less.
+
+The column name comes from `data-label`, which every cell after the first must
+carry and which repeats the text of that column's `th`. A cell without
+`data-label` shows its value with no name. The first cell is normally the row
+`th`, and carries no `data-label`. Long names and addresses wrap at any point
+and are never truncated, and the page does not scroll sideways at 320px.
+At about 400px the facets take a full row each and nothing is clipped. Targets are at least 44px at widths up to 800px.
 Forced colours keep the chosen filter's thick edge and the attention bar.

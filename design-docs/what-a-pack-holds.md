@@ -17,7 +17,7 @@ own. The contract's checks fail if any of them is missing.
 | `brand.css` | The pack's colours and fonts as named style settings, for light and for dark |
 | `logo.svg` | The logo for a light background |
 | `logo-on-band.svg` | The logo for the coloured header band |
-| `icon.svg` | A square icon |
+| `icon.svg` | A square icon, which an app can also serve as its browser tab icon |
 
 ## The colours
 
@@ -33,8 +33,20 @@ Each pack also sets darker versions of these colours for a device in dark
 mode. A site or app turns them on only if it has chosen to follow the
 device into dark mode.
 
+A version 2 pack also holds six tile colours, `--brand-tile-1` to
+`--brand-tile-6`, with the ink for each. An app uses them for the lettered tile
+that marks one app from another. Each keeps its hue at least 45 degrees away from
+the danger, warning and success hues, so that a tile never reads as a status. See
+[the symbols guide](../ui/SYMBOLS.md).
+
 The section colours in `brand.yaml` are used for bars and borders that mark
 each section of a site. They are never used as the colour of text.
+
+An app serves `icon.svg` from its own origin as `image/svg+xml` and links it
+with `<link rel="icon" href="/icon.svg" type="image/svg+xml" sizes="any">`. A Go
+app reads the file with `brands.Asset(pack, "icon.svg")`. The icon sits on its own
+square, so it reads on a light or a dark tab strip. The backbar pack's icon was
+rendered at 16, 32 and 180 pixels to check this.
 
 ## Version 2 packs
 
