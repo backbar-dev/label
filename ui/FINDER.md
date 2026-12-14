@@ -16,6 +16,9 @@ an instrument, inside a `bb-ui` or `bb-engineering` root.
   edge, a filled marker, a bar along its lower edge and a bold label.
 - **Every row has the same cells in the same places.** A fact that is missing
   appears as missing, in a `bb-missing` mark that says so in words.
+- **A row has at most five cells, the same on every row.** A list page picks its
+  five and keeps them in the same places for every row. Facts that do not fit
+  belong on the item's own page.
 - **Rows that need attention come first.** The app sorts them first and gives the
   row `data-attention`, which adds a bar and a tint. A `bb-list-flag` under the
   name says why, in words.
@@ -37,7 +40,7 @@ an instrument, inside a `bb-ui` or `bb-engineering` root.
       <li><a class="bb-facet" href="/people?show=attention" aria-current="true">
         <span class="bb-facet-label">Needs attention</span><span class="bb-facet-count">2</span></a></li>
       <li><label class="bb-facet"><input type="checkbox" name="g" value="guest">
-        <span class="bb-facet-label">Guest Wi-Fi</span><span class="bb-facet-count">212</span></label></li>
+        <span class="bb-facet-label">Clubhouse network</span><span class="bb-facet-count">212</span></label></li>
     </ul>
   </nav>
   <p class="bb-list-count" role="status">Showing <strong>50</strong> of <strong>247</strong> people</p>
@@ -47,7 +50,7 @@ an instrument, inside a `bb-ui` or `bb-engineering` root.
       <thead><tr><th scope="col">Person</th><th scope="col">Reach</th></tr></thead>
       <tbody>
         <tr data-attention>
-          <th scope="row"><a href="/people/amira">Dr Amira Haddad</a>
+          <th scope="row"><a href="/people/amira">Amira Haddad</a>
             <span class="bb-list-sub">amira.haddad@example.com</span>
             <span class="bb-list-flag">Invitation expired</span></th>
           <td class="bb-list-fact"><span class="bb-ins">...</span></td>

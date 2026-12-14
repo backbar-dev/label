@@ -31,7 +31,7 @@
 /* The list. A real table, scrolling inside its own region. */
 :is(.bb-ui, .bb-engineering) .bb-list-wrap { max-width: 100%; overflow-x: auto; border: 1px solid var(--brand-rule); border-radius: var(--bb-radius); background: var(--brand-surface); }
 :is(.bb-ui, .bb-engineering) .bb-list-wrap:focus-visible { outline-offset: 0; }
-:is(.bb-ui, .bb-engineering) .bb-list { width: 100%; min-width: 62rem; border-collapse: collapse; font-size: .82rem; line-height: 1.35; background: transparent; }
+:is(.bb-ui, .bb-engineering) .bb-list { width: 100%; min-width: 40rem; border-collapse: collapse; font-size: .82rem; line-height: 1.35; background: transparent; }
 :is(.bb-ui, .bb-engineering) .bb-list caption { padding: var(--bb-space-2) var(--bb-space-3); text-align: left; font-weight: 600; color: var(--brand-muted); }
 :is(.bb-ui, .bb-engineering) .bb-list :is(th, td) { padding: var(--bb-space-2) var(--bb-space-3); border: 0; border-bottom: 1px solid var(--brand-rule); text-align: left; vertical-align: middle; }
 :is(.bb-ui, .bb-engineering) .bb-list thead th { background: var(--brand-surface-2, var(--brand-ground)); color: var(--brand-muted); font-size: .75rem; font-weight: 600; white-space: nowrap; }
@@ -42,7 +42,6 @@
 :is(.bb-ui, .bb-engineering) .bb-list :is(.num, .bb-list-fact) { white-space: nowrap; }
 :is(.bb-ui, .bb-engineering) .bb-list .num { text-align: right; font-variant-numeric: tabular-nums; }
 :is(.bb-ui, .bb-engineering) .bb-list tbody th { min-width: 13rem; }
-:is(.bb-ui, .bb-engineering) .bb-list td:nth-child(2) { min-width: 12rem; }
 :is(.bb-ui, .bb-engineering) .bb-list-sub { display: block; margin-top: 2px; font-weight: 400; color: var(--brand-muted); overflow-wrap: break-word; }
 :is(.bb-ui, .bb-engineering) .bb-list tbody tr[data-attention] > :first-child { box-shadow: inset 5px 0 0 var(--brand-warning); }
 :is(.bb-ui, .bb-engineering) .bb-list tbody tr[data-attention] { background: var(--brand-warning-tint); }

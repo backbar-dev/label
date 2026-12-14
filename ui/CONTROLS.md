@@ -76,7 +76,7 @@ checkbox or radio sits in a `bb-choice` label, with an optional `bb-choice-note`
 ```html
 <div class="bb-notice bb-notice--warning" role="status">
   <span class="bb-notice-icon" aria-hidden="true"></span>
-  <div><strong class="bb-notice-title">Warning</strong><p>Guest Wi-Fi admits people who are not identified.</p></div>
+  <div><strong class="bb-notice-title">Warning</strong><p>Clubhouse network admits people who are not identified.</p></div>
 </div>
 ```
 
@@ -90,8 +90,8 @@ that appears in response to an action and needs attention at once, and
 
 ```html
 <ul class="bb-tokens">
-  <li><span class="bb-token"><span class="bb-token-name">Registrars</span><span class="bb-token-count">14</span></span></li>
-  <li><span class="bb-token bb-token--weaker"><span class="bb-token-name">Guest Wi-Fi</span></span></li>
+  <li><span class="bb-token"><span class="bb-token-name">Instructors</span><span class="bb-token-count">14</span></span></li>
+  <li><span class="bb-token bb-token--weaker"><span class="bb-token-name">Clubhouse network</span></span></li>
   <li><span class="bb-token bb-token--off"><span class="bb-token-name">Former staff</span></span></li>
 </ul>
 ```
