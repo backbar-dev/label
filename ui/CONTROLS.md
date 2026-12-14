@@ -82,7 +82,18 @@ checkbox or radio sits in a `bb-choice` label, with an optional `bb-choice-note`
 
 A `bb-notice` holds a `bb-notice-icon`, which is hidden from assistive technology and drawn by the stylesheet, and a `bb-notice-title`. The variants are `bb-notice--information` (a circle), `bb-notice--success` (a
 square with a tick), `bb-notice--warning` (a triangle) and `bb-notice--danger` (an
-octagon). The title names the kind in words. Use `role="alert"` only for a notice
+octagon). The title names the kind in words.
+
+A notice may leave out the title when the message says enough. The markup then holds the icon and one `div` with the message, and the message lines up with the shape.
+
+```html
+<div class="bb-notice bb-notice--information" role="status">
+  <span class="bb-notice-icon" aria-hidden="true"></span>
+  <div><p>Invitations are sent within a minute of being created.</p></div>
+</div>
+```
+
+The shape names the kind, so the message must say it in words as well. Use `role="alert"` only for a notice
 that appears in response to an action and needs attention at once, and
 `role="status"` otherwise.
 
@@ -98,9 +109,12 @@ that appears in response to an action and needs attention at once, and
 
 A `bb-tokens` list holds the tokens. A `bb-token` names a holder in a `bb-token-name`, such as a group or a network. `bb-token--weaker` is
 amber and marks a holder that admits people who are not identified.
-`bb-token--off` is struck through on a hatched ground and marks a holder that
+`bb-token--danger` is red, with a heavier edge, squared corners and an octagon mark before the name, and marks a holder that is an emergency route, such as a break-glass card. `bb-token--off` is struck through on a hatched ground and marks a holder that
 does not count. The optional `bb-token-count` is a figure in its own segment. The
-app says in words, nearby, what weaker and off mean. A token may be an anchor.
+app says in words, nearby, what weaker, danger and off mean. A token may be an anchor.
+A token name wraps within the width available and is never truncated.
+
+A reach instrument inside `bb-ins--weaker` has amber bars, because the bars take the wrapper's ink. The page shows Network and Guests that way.
 
 In forced colours, edges, marks and strike-through stay, and the notice marks use
 the system's text colour.

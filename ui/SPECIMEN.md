@@ -25,7 +25,7 @@ visual references for each language, rather than templates an app must copy.
 The first form and its retained error are visible at 1280 × 800. Error and result
 regions reserve space; the action accommodates its longer busy label. Content
 can still grow when text settings or a narrower viewport require it. The wide
-table scrolls within a labelled keyboard-focusable region.
+table stacks its rows on a narrow screen, each cell showing its column name.
 
 ## Sources and responsibilities
 

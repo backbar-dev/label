@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io/fs"
 	"os"
+	"path/filepath"
 	"reflect"
 	"regexp"
 	"strings"
@@ -232,6 +233,83 @@ func TestControlsAndFinder(t *testing.T) {
 			case !strings.Contains(string(doc), "`"+name+"`"):
 				t.Errorf("%s does not describe %s", c.doc, name)
 			}
+		}
+	}
+}
+
+// No Backbar page or region scrolls sideways at any width. A list or table
+// stacks its rows on a narrow screen instead. This holds every stylesheet to
+// that rule: no sideways overflow that scrolls, and no table cell that refuses
+// to wrap.
+func TestNoSidewaysScroll(t *testing.T) {
+	var files []string
+	for _, dir := range []string{"ui", "cmd/showcase/assets"} {
+		m, err := filepath.Glob(dir + "/*.css")
+		if err != nil {
+			t.Fatal(err)
+		}
+		files = append(files, m...)
+	}
+	if len(files) < 8 {
+		t.Fatalf("found only %d stylesheets", len(files))
+	}
+	for _, name := range files {
+		b, err := os.ReadFile(name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, msg := range sidewaysFaults(name, string(b)) {
+			t.Error(msg)
+		}
+	}
+}
+
+// sidewaysFaults reports each rule in a stylesheet that scrolls sideways, and
+// each rule that sets nowrap on a table cell in a shared stylesheet.
+func sidewaysFaults(name, css string) []string {
+	var faults []string
+	scrolls := regexp.MustCompile(`(?i)\boverflow(?:-x|-inline)?\s*:\s*([^;}]*)`)
+	nowrap := regexp.MustCompile(`(?i)white-space\s*:\s*(?:nowrap|pre)\b`)
+	cell := regexp.MustCompile(`(?i)(?:^|[^\w-])(?:th|td)\b|\.num\b|bb-list-fact`)
+	shared := !strings.HasSuffix(name, "languages.css")
+	for _, rule := range regexp.MustCompile(`([^{}]+)\{([^{}]*)\}`).FindAllStringSubmatch(stripComments([]byte(css)), -1) {
+		sel, decls := strings.TrimSpace(rule[1]), rule[2]
+		for _, m := range scrolls.FindAllStringSubmatch(decls, -1) {
+			prop := strings.ToLower(m[0][:strings.Index(m[0], ":")])
+			first := strings.ToLower(strings.Fields(m[1] + " x")[0])
+			if first == "auto" || first == "scroll" {
+				faults = append(faults, name+": "+sel+" scrolls sideways ("+strings.TrimSpace(m[0])+"); stack the content instead. "+prop+" may only be visible, hidden or clip, and overflow-y may scroll")
+			}
+		}
+		if shared && nowrap.MatchString(decls) && cell.MatchString(sel) {
+			faults = append(faults, name+": "+sel+" stops a table cell wrapping")
+		}
+	}
+	return faults
+}
+
+// The check itself is held to a planted fault for each of the three rules.
+func TestSidewaysFaultsAreFound(t *testing.T) {
+	for _, bad := range []string{
+		".bb-list-wrap { overflow-x: auto; }",
+		".bb-list-wrap { overflow: scroll; }",
+		".bb-list-wrap { overflow:auto hidden; }",
+		".bb-list td { white-space: nowrap; }",
+		".bb-list .num { white-space: nowrap; }",
+	} {
+		if len(sidewaysFaults("ui/x.css", bad)) == 0 {
+			t.Errorf("the check misses: %s", bad)
+		}
+	}
+	for _, good := range []string{
+		".rail { overflow-y: auto; }",
+		".rail { overflow: hidden auto; }",
+		".thead { overflow: hidden; }",
+		".badge { white-space: nowrap; }",
+		"/* overflow-x: auto */ .a { color: red; }",
+	} {
+		if f := sidewaysFaults("ui/x.css", good); len(f) != 0 {
+			t.Errorf("the check refuses %q: %v", good, f)
 		}
 	}
 }
