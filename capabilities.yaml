@@ -28,7 +28,7 @@ capabilities:
     name: Controls and notices
     kind: capability
     summary: An opt-in stylesheet adds primary and destructive buttons, form fields with linked errors, notices with or without a title, and tokens including a danger token, each state shown by shape as well as colour.
-    aka: [forms, buttons, banners, chips, pills, alerts]
+    aka: [forms, buttons, banners, chips, flags, tags, alerts]
     code: [ui/controls.css, cmd/showcase/assets/controls.html, cmd/showcase/assets/controls.css]
     tests: [brands_test.go]
     docs: [ui/CONTROLS.md]
