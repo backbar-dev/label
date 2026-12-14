@@ -65,6 +65,18 @@ var sceneSamples = map[string]sceneSample{
 		Body:    "Pausing the membership of Amira Haddad keeps her details and her pass. The pass opens the clubhouse gate again once the membership resumes.",
 		Action:  "Pause membership",
 	},
+	"invitation": {
+		Label: "A letter leans out of a pigeonhole, and a named pass hangs on a hook beside the pigeonholes",
+	},
+	"passkey-setup": {
+		Label: "A slip with a six-part code lies under a desk lamp, and a laptop holds a key",
+	},
+	"break-glass": {
+		Label: "A key hangs in a glass-fronted box with a hammer on a chain, and a dashed line runs along the floor to one door",
+	},
+	"stations": {
+		Label: "Five stops along one corridor: a pass shown at a reader, a gate, a door, a team room and a row of lockers",
+	},
 }
 
 // sceneView is one scene on the scenes page.

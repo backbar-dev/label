@@ -8,6 +8,7 @@ import (
 	"io/fs"
 	"os"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -350,7 +351,7 @@ func TestSceneAccessor(t *testing.T) {
 			t.Errorf("brands.Scene(%q, %q) returned a scene", c[0], c[1])
 		}
 	}
-	if got := brands.SceneNames("backbar"); len(got) == 0 || got[0] != "suspended" {
+	if got := brands.SceneNames("backbar"); !slices.Contains(got, "suspended") || !slices.IsSorted(got) {
 		t.Errorf("brands.SceneNames(backbar) = %v", got)
 	}
 	if brands.SceneNames("neutral") != nil {

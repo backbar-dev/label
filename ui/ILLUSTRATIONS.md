@@ -27,6 +27,10 @@ The size is the scene's `viewBox`. A scene fills the width of its container, so 
 | Name | Size | Answers | Shows |
 |---|---|---|---|
 | `suspended` | 600 by 400 | Does a suspension take anything away? | A person waiting at a rope across a doorway, and their pass on an open drawer |
+| `invitation` | 600 by 400 | What happens to an invitation? | A letter leaning out of a pigeonhole, and a named pass on a hook beside the pigeonholes |
+| `passkey-setup` | 600 by 400 | What does a setup code do? | A slip with a six-part code under a desk lamp, and a laptop that holds a key |
+| `break-glass` | 600 by 400 | What is a break-glass card, and what does it open? | A key in a glass-fronted box with a hammer on a chain, and a dashed line along the floor to one door |
+| `stations` | 900 by 300 | In what order is a person checked? | Five stops along one corridor: a pass shown at a reader, a gate, a door, a team room and a row of lockers |
 
 ## Markup
 
