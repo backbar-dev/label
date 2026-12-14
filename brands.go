@@ -106,6 +106,6 @@ func Load(name string) (Info, error) {
 }
 
 // Files holds brands/<name>/…, brands/fonts/…, status/status.css and the
-// opt-in ui/common.css and ui/engineering.css stylesheets. Serve
+// opt-in ui/common.css, ui/engineering.css and ui/instruments.css stylesheets. Serve
 // it under one path, so that each brand.css finds ../fonts/fonts.css.
 func Files() fs.FS { return files }

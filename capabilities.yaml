@@ -15,6 +15,15 @@ capabilities:
     tests: []
     docs: [ui/README.md, ui/COMMON.md, design-docs/design-principles.md, design-docs/label-structure.md, design-docs/design-evidence.md]
 
+  - id: label.instruments
+    name: Five state instruments
+    kind: capability
+    summary: An opt-in stylesheet draws reach, proof, path, share and time, five small shapes that show state beside a word, with no script or inline style.
+    aka: [status glyphs, reach bars, meters, indicators, wifi bars]
+    code: [ui/instruments.css]
+    tests: [brands_test.go]
+    docs: [ui/INSTRUMENTS.md]
+
   - id: label.collection-trial
     name: Local six-language design comparison
     kind: capability
