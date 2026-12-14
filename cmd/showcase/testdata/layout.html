@@ -1,0 +1,116 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Showcase layout</title>
+<output>Waiting for the showcase</output>
+<script>
+const output = document.querySelector('output');
+const issues = new Set();
+// Composite solid and translucent fills in the browser's own colour space.
+const pixel = document.createElement('canvas').getContext('2d', {willReadFrequently:true});
+function luminance() {
+  const channels = Array.from(pixel.getImageData(0,0,1,1).data, n => {
+    const x = n/255;
+    return x <= .04045 ? x/12.92 : ((x+.055)/1.055)**2.4;
+  });
+  return .2126*channels[0] + .7152*channels[1] + .0722*channels[2];
+}
+function contrast(link, style) {
+  const layers = [];
+  for (let e=link; e; e=e.parentElement) layers.unshift(style(e).backgroundColor);
+  pixel.clearRect(0,0,1,1);
+  for (const color of layers) {
+    pixel.fillStyle = color;
+    pixel.fillRect(0,0,1,1);
+  }
+  const background = luminance();
+  pixel.fillStyle = style(link).color;
+  pixel.fillRect(0,0,1,1);
+  const text = luminance();
+  return (Math.max(background,text)+.05)/(Math.min(background,text)+.05);
+}
+const frame = document.createElement('iframe');
+frame.height = 750;
+document.body.append(frame);
+
+async function render(pack, mode, view) {
+  const key = [pack,mode,view].join(' ');
+  output.textContent = 'Loading ' + key;
+  const page = await fetch('/?pack=' + pack + '&theme=' + mode + '&view=' + view);
+  if (!page.ok) throw Error(key + ' HTTP ' + page.status);
+  const html = await page.text();
+  const loaded = new Promise(resolve => frame.onload = resolve);
+  frame.srcdoc = html;
+  await loaded;
+  const d = frame.contentDocument, win = frame.contentWindow;
+  if (d.body.dataset.pack !== pack || d.body.dataset.view !== view ||
+      d.body.dataset.theme !== mode) throw Error('Wrong screen for ' + key);
+  const visible = selector => [...d.querySelectorAll(selector)].filter(e => e.getClientRects().length);
+  const box = e => e.getBoundingClientRect();
+  const style = e => win.getComputedStyle(e);
+  const result = [];
+  for (const width of [320,390,704,1280]) {
+    frame.width = width;
+    // Layout requests any fonts newly visible at this breakpoint.
+    void d.body.offsetHeight;
+    await d.fonts.ready;
+    const fail = message => issues.add(key + ' ' + width + ' ' + message);
+    if (d.documentElement.scrollWidth > win.innerWidth) fail('sideways scroll');
+    const scenes = visible('#example > .scene');
+    if (scenes.length !== 1 || scenes[0].dataset.language !== pack) fail('wrong scene');
+    const controls = visible('#example :is(button,select,a),.screen-list a');
+    for (const e of controls) {
+      const r = box(e);
+      if (Math.min(r.width,r.height) < 24) fail('small target ' + e.textContent.trim().slice(0,30));
+    }
+    const nav = visible('.gallery-head,.gallery-head :is(select,a),.screen-list,.screen-list a,.sc-mast nav a,.cr-rail nav a,.helm-nav a,.harbour-shelf nav a,.dock-head,.atlas-mast');
+    for (const link of nav.filter(e => e.matches('a'))) {
+      const ratio = contrast(link, style);
+      if (ratio < 4.5) fail(link.textContent.trim() + ' contrast ' + ratio.toFixed(2));
+    }
+    const geometry = () => nav.map(e => {
+      const r = box(e), s = style(e);
+      // A bottom navigation row follows content of different lengths.
+      const y = e.closest('.cr-rail') ? r.y - box(e.closest('.cr-rail')).y : r.y;
+      return [e.className || e.textContent.trim().slice(0,20),r.x,y,r.width,r.height,s.padding,s.gap].join('/');
+    });
+    const bars = geometry();
+    // Mimic a new server fragment below the current task. The surrounding
+    // navigation must stay still when the work area gains another result.
+    const area = visible('#example .screen')[0];
+    if (!area) throw Error(key + ' missing work area');
+    const update = d.createElement('p');
+    update.textContent = 'Additional result with several lines of text. '.repeat(12);
+    area.append(update);
+    if (geometry().some((item,i) => item !== bars[i])) fail('content moved navigation');
+    update.remove();
+    const tabs = visible('.screen-list a');
+    if (tabs.length < 2 || controls.length === 0) fail('missing controls');
+    if (tabs.some(e => box(e).height < 44)) fail('short navigation target');
+    if (new Set(tabs.map(e => style(e).padding)).size !== 1) fail('uneven tab padding');
+    const scene = box(d.querySelector('#example'));
+    result.push({width,bars,scene:[scene.x,scene.y,scene.width,scene.height].join('/')});
+  }
+  return result;
+}
+
+(async () => {
+  for (const pack of ['sailcloth','chartroom','helm','harbour-glass','drydock','atlas']) {
+    const light = {};
+    for (const mode of ['light','dark']) {
+      const overview = await render(pack,mode,'overview');
+      const detail = await render(pack,mode,'detail');
+      for (const [i,a] of overview.entries()) {
+        const b = detail[i], key = pack + ' ' + a.width + ' ' + mode;
+        if (a.bars.length !== b.bars.length) issues.add(key + ' missing navigation');
+        a.bars.forEach((v,n) => {
+          if (v !== b.bars[n]) issues.add(key + ' moved ' + v + ' -> ' + b.bars[n]);
+        });
+        const layout = JSON.stringify([a,b]);
+        if (mode === 'light') light[i] = layout;
+        else if (layout !== light[i]) issues.add(key + ' mode shift');
+      }
+    }
+  }
+  output.textContent = [...issues].join('\n') || 'PASS';
+})().catch(e => output.textContent = String(e));
+</script>

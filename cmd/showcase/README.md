@@ -64,3 +64,28 @@ No field contents enter the URL or a request.
 
 If the default port is occupied, use `go run ./cmd/showcase -port 18768`.
 The listener remains restricted to loopback on either port.
+
+## Rendered layout checks
+
+Run `CHROME=/path/to/chrome go test -count=1 ./cmd/showcase` from the
+repository root. The Linux x64 job runs this test with its installed
+Chrome. The test fetches the viewer's HTML and loads its stylesheets and
+fonts in a browser. Six designs, two views, two colour modes and four
+widths give 96 layouts.
+
+| Fault | What the browser compares |
+| --- | --- |
+| Choosing another view moves a link | Position, size, padding and gap of persistent navigation across overview and detail |
+| A longer result moves another control | Navigation before and after inserting a paragraph in the work area |
+| View tabs have different spacing | Computed padding across the visible tabs |
+| The page scrolls sideways | Document width against the viewport |
+| A target is too small | Links, selects and buttons in the example against 24 pixels, and view tabs against 44 pixels of height |
+| A navigation link is hard to read | Text colour against the combined background fills of the link and its ancestors, at least 4.5 to 1 |
+| Changing colour mode moves content | Navigation and example bounds between light and dark |
+
+Chartroom places its navigation below the work on phones. Its links are
+measured from the top of the navigation row so that a longer page can
+move the whole row down. The colour check covers solid and translucent
+fills. Inspect images, gradients and overlapping layers by eye. The
+paragraph exercise tests layout only. Apps still need to check real form
+submissions and updates with their own server.
