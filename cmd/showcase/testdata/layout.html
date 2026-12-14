@@ -57,6 +57,34 @@ async function render(pack, mode, view) {
     if (d.documentElement.scrollWidth > win.innerWidth) fail('sideways scroll');
     const scenes = visible('#example > .scene');
     if (scenes.length !== 1 || scenes[0].dataset.language !== pack) fail('wrong scene');
+    for (const drawing of visible('.dock-plate, .dock-rigging-plate')) {
+      const s = style(drawing);
+      if (s.backgroundColor !== 'rgba(0, 0, 0, 0)' || s.borderWidth !== '0px' ||
+          s.borderRadius !== '0px' || s.boxShadow !== 'none') fail('framed rigging drawing');
+    }
+    // Walk text nodes so a coloured child is checked against its own fill.
+    const words = d.createTreeWalker(scenes[0], NodeFilter.SHOW_TEXT);
+    const seen = new Set();
+    for (let node; (node = words.nextNode());) {
+      const e = node.parentElement;
+      if (!node.data.trim() || seen.has(e) || e.closest('svg,script,style,option')) continue;
+      const range = d.createRange();
+      range.selectNodeContents(node);
+      if (!range.getClientRects().length || style(e).visibility !== 'visible') continue;
+      seen.add(e);
+      const name = (e.className || e.parentElement.className || e.localName) + ' ' + node.data.trim().slice(0,18);
+      const ratio = contrast(e, style);
+      if (ratio < 4.5) fail(name + ' contrast ' + ratio.toFixed(2));
+      if (parseFloat(style(e).fontSize) < 12) fail(name + ' font ' + style(e).fontSize);
+      if (!e.closest('p,dd,li') || e.closest('button,a,label')) continue;
+      const frames = [];
+      for (let item=e; item && item!==scenes[0]; item=item.parentElement) {
+        const s = style(item);
+        const bordered = ['Top','Right','Bottom','Left'].every(side => parseFloat(s['border'+side+'Width'])>0);
+        if (bordered || s.backgroundColor !== 'rgba(0, 0, 0, 0)') frames.push(item.className || item.localName);
+      }
+      if (frames.length > 1) fail('frames ' + frames.join(' in '));
+    }
     const controls = visible('#example :is(button,select,a),.screen-list a');
     for (const e of controls) {
       const r = box(e);
