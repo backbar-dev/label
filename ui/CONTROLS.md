@@ -64,8 +64,10 @@ and an optional `bb-error`. The control names its hint and error in
 an error. The error carries a drawn octagon mark and a bold word, and the field
 takes a 2px edge with a bar on its left, so colour is never the only sign. A
 `bb-field--wide` control fills its container; otherwise it stops at 32rem.
-Text, email, search, select and textarea controls are styled. A disabled control
-takes a dashed edge.
+Text, email, search and select controls share a minimum height of 40px.
+At viewport widths up to 800px the minimum rises to 44px. A textarea
+starts at least 6rem tall and resizes vertically. A disabled control takes
+a dashed edge.
 
 A group of choices is a `fieldset` with the class `bb-field` and a `legend`. Each
 checkbox or radio sits in a `bb-choice` label, with an optional `bb-choice-note`.
