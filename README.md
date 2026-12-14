@@ -1,12 +1,12 @@
 # Site and app brand packs
 
-vps-site-brands is Label, the component of Backbar that holds appearance only.
+Label is the component of Backbar that holds appearance only.
 Backbar is a platform that lets small organisations run small, secure and inexpensive apps built largely with AI help;
 [How it fits together](https://github.com/backbar-dev/machine/blob/main/design-docs/how-it-fits-together.md) describes the whole platform.
 
 A brand pack holds an organisation's colours, heading font, header motif,
-logo and icon, shared by its static sites (vps-static-site-template) and
-its apps (vps-app-template). This repository holds the kit's starter and demonstration packs, the
+logo and icon, shared by its static sites (Block) and
+its apps (Gas). This repository holds the kit's starter and demonstration packs, the
 platform's own identity pack (`backbar`, once added), the self-hosted fonts and the status colours. An organisation keeps its own pack
 in a repository of its own, which meets the contract in
 [CONTRACT.md](CONTRACT.md).

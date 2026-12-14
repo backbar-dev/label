@@ -9,7 +9,7 @@ lastmod: 2026-12-05
 
 An organisation's pack lives in a repository that the organisation owns,
 such as `your-org/site-brand`. The repository may be private, and the kit's
-repositories need no change. `CONTRACT.md` in vps-site-brands lists every
+repositories need no change. `CONTRACT.md` in Label lists every
 file the repository holds and every rule a pack must pass.
 
 The pack's author copies the example pack's folder into the new repository
@@ -29,7 +29,7 @@ what to change. Once the test passes, the author tags a release such as
 
 ## Fonts
 
-A pack's heading font is one that vps-site-brands serves (Figtree, Public
+A pack's heading font is one that Label serves (Figtree, Public
 Sans or Atkinson Hyperlegible Next), or one that the pack ships itself. A
 pack may also leave the heading font empty and use the device's own fonts.
 
