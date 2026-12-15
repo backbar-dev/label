@@ -1,4 +1,8 @@
-.PHONY: check ci generate
+.PHONY: check ci generate doctor
+
+## doctor: compare the local tools with the versions this checkout uses.
+doctor:
+	@bash scripts/doctor.sh
 
 # Chrome runs on the Linux x64 runner. Elsewhere set CHROME to the browser path.
 ## check: the brand pack contract and the colour method's tests.
