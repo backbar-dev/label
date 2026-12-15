@@ -3,18 +3,24 @@ package brands_test
 import (
 	"bytes"
 	"crypto/sha256"
+	"encoding/xml"
 	"errors"
 	"fmt"
+	"io"
 	"io/fs"
+	"math"
 	"os"
+	"path/filepath"
 	"reflect"
 	"regexp"
+	"strconv"
 	"strings"
 	"testing"
 	"testing/fstest"
 
 	brands "github.com/backbar-dev/label"
 	"github.com/backbar-dev/label/contract"
+	"github.com/backbar-dev/label/tokens"
 )
 
 // The kit ships the neutral pack, which a site or app shows until it names
@@ -141,5 +147,639 @@ func TestFonts(t *testing.T) {
 		if !strings.Contains(string(vendor), "`"+m[1]+"`") || !strings.Contains(string(vendor), sum) {
 			t.Errorf("%s: VENDOR.md does not record it with SHA-256 %s", m[1], sum)
 		}
+	}
+}
+
+// The instruments are five and no more (ui/INSTRUMENTS.md). Every rule in
+// instruments.css is scoped to the opt-in root and draws one of the five,
+// and the stylesheet needs no inline style or script, so a consumer with a
+// strict content security policy can use it.
+func TestInstruments(t *testing.T) {
+	b, err := fs.ReadFile(brands.Files(), "ui/instruments.css")
+	if err != nil {
+		t.Fatal(err)
+	}
+	css := regexp.MustCompile(`(?s)/\*.*?\*/`).ReplaceAllString(string(b), "")
+	five := map[string]bool{"bb-reach": true, "bb-proof": true, "bb-path": true, "bb-share": true, "bb-time": true}
+	seen := map[string]bool{}
+	for _, c := range regexp.MustCompile(`\.(bb-[a-z-]+)`).FindAllStringSubmatch(css, -1) {
+		switch name := c[1]; {
+		case five[name]:
+			seen[name] = true
+		case name == "bb-ui" || name == "bb-engineering" || strings.HasPrefix(name, "bb-ins"):
+		default:
+			t.Errorf("instruments.css styles %s, which is not one of the five instruments", name)
+		}
+	}
+	for name := range five {
+		if !seen[name] {
+			t.Errorf("instruments.css does not draw %s", name)
+		}
+	}
+	checkSharedStylesheet(t, "ui/instruments.css")
+	doc, err := os.ReadFile("ui/INSTRUMENTS.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for name := range five {
+		if !strings.Contains(string(doc), "`"+name+"`") {
+			t.Errorf("ui/INSTRUMENTS.md does not describe %s", name)
+		}
+	}
+}
+
+// stripComments removes CSS comments.
+func stripComments(b []byte) string {
+	return regexp.MustCompile(`(?s)/\*.*?\*/`).ReplaceAllString(string(b), "")
+}
+
+// checkSharedStylesheet holds a shared stylesheet to the rules every one of
+// them keeps: each rule is scoped to the opt-in root, nothing loads another
+// file.
+func checkSharedStylesheet(t *testing.T, name string) {
+	t.Helper()
+	b, err := fs.ReadFile(brands.Files(), name)
+	if err != nil {
+		t.Fatal(err)
+	}
+	css := stripComments(b)
+	for _, rule := range regexp.MustCompile(`(?m)^\s*([^@{}\s][^{}]*)\{`).FindAllStringSubmatch(css, -1) {
+		for _, sel := range strings.Split(rule[1], ", :is(") {
+			if !strings.Contains(sel, ".bb-ui, .bb-engineering)") {
+				t.Errorf("%s: a rule is not scoped to the opt-in root: %s", name, strings.TrimSpace(rule[1]))
+			}
+		}
+	}
+	if strings.Contains(css, "url(") || strings.Contains(css, "@import") {
+		t.Errorf("%s loads another file", name)
+	}
+}
+
+// controls.css and finder.css are scoped like instruments.css, define only
+// classes of their own, and are described by their Markdown pages.
+func TestControlsAndFinder(t *testing.T) {
+	for _, c := range []struct{ css, doc string }{{"ui/controls.css", "ui/CONTROLS.md"}, {"ui/finder.css", "ui/FINDER.md"}} {
+		checkSharedStylesheet(t, c.css)
+		b, err := fs.ReadFile(brands.Files(), c.css)
+		if err != nil {
+			t.Fatal(err)
+		}
+		doc, err := os.ReadFile(c.doc)
+		if err != nil {
+			t.Fatal(err)
+		}
+		own := map[string]bool{}
+		for _, m := range regexp.MustCompile(`\.(bb-[a-z-]+)`).FindAllStringSubmatch(stripComments(b), -1) {
+			own[m[1]] = true
+		}
+		for name := range own {
+			switch {
+			case name == "bb-ui" || name == "bb-engineering" || name == "bb-button" || strings.HasPrefix(name, "bb-ins"):
+			case !strings.Contains(string(doc), "`"+name+"`"):
+				t.Errorf("%s does not describe %s", c.doc, name)
+			}
+		}
+	}
+}
+
+// No Backbar page or region scrolls sideways at any width. A list or table
+// stacks its rows on a narrow screen instead. This holds every stylesheet to
+// that rule: no sideways overflow that scrolls, and no table cell that refuses
+// to wrap.
+func TestNoSidewaysScroll(t *testing.T) {
+	var files []string
+	for _, dir := range []string{"ui", "cmd/showcase/assets"} {
+		m, err := filepath.Glob(dir + "/*.css")
+		if err != nil {
+			t.Fatal(err)
+		}
+		files = append(files, m...)
+	}
+	if len(files) < 8 {
+		t.Fatalf("found only %d stylesheets", len(files))
+	}
+	for _, name := range files {
+		b, err := os.ReadFile(name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, msg := range sidewaysFaults(name, string(b)) {
+			t.Error(msg)
+		}
+	}
+}
+
+// sidewaysFaults reports each rule in a stylesheet that scrolls sideways, and
+// each rule that sets nowrap on a table cell in a shared stylesheet.
+func sidewaysFaults(name, css string) []string {
+	var faults []string
+	scrolls := regexp.MustCompile(`(?i)\boverflow(?:-x|-inline)?\s*:\s*([^;}]*)`)
+	nowrap := regexp.MustCompile(`(?i)white-space\s*:\s*(?:nowrap|pre)\b`)
+	cell := regexp.MustCompile(`(?i)(?:^|[^\w-])(?:th|td)\b|\.num\b|bb-list-fact`)
+	shared := !strings.HasSuffix(name, "languages.css")
+	for _, rule := range regexp.MustCompile(`([^{}]+)\{([^{}]*)\}`).FindAllStringSubmatch(stripComments([]byte(css)), -1) {
+		sel, decls := strings.TrimSpace(rule[1]), rule[2]
+		for _, m := range scrolls.FindAllStringSubmatch(decls, -1) {
+			prop := strings.ToLower(m[0][:strings.Index(m[0], ":")])
+			first := strings.ToLower(strings.Fields(m[1] + " x")[0])
+			if first == "auto" || first == "scroll" {
+				faults = append(faults, name+": "+sel+" scrolls sideways ("+strings.TrimSpace(m[0])+"); stack the content instead. "+prop+" may only be visible, hidden or clip, and overflow-y may scroll")
+			}
+		}
+		if shared && nowrap.MatchString(decls) && cell.MatchString(sel) {
+			faults = append(faults, name+": "+sel+" stops a table cell wrapping")
+		}
+	}
+	return faults
+}
+
+// The check itself is held to a planted fault for each of the three rules.
+func TestSidewaysFaultsAreFound(t *testing.T) {
+	for _, bad := range []string{
+		".bb-list-wrap { overflow-x: auto; }",
+		".bb-list-wrap { overflow: scroll; }",
+		".bb-list-wrap { overflow:auto hidden; }",
+		".bb-list td { white-space: nowrap; }",
+		".bb-list .num { white-space: nowrap; }",
+	} {
+		if len(sidewaysFaults("ui/x.css", bad)) == 0 {
+			t.Errorf("the check misses: %s", bad)
+		}
+	}
+	for _, good := range []string{
+		".rail { overflow-y: auto; }",
+		".rail { overflow: hidden auto; }",
+		".thead { overflow: hidden; }",
+		".badge { white-space: nowrap; }",
+		"/* overflow-x: auto */ .a { color: red; }",
+	} {
+		if f := sidewaysFaults("ui/x.css", good); len(f) != 0 {
+			t.Errorf("the check refuses %q: %v", good, f)
+		}
+	}
+}
+
+// symbolSheetFaults reports each way a symbol sheet breaks the drawing rules in
+// ui/SYMBOLS.md: every symbol has the bb-sym- prefix, a unique id and a
+// 0 0 24 24 viewBox; draws an outline in currentColor with one line weight and
+// round ends; keeps clear space at the edges; and holds nothing but shapes (no
+// fill, colour, style, script, text or reference to another file).
+func symbolSheetFaults(sheet []byte) (ids []string, faults []string) {
+	add := func(f string, a ...any) { faults = append(faults, fmt.Sprintf(f, a...)) }
+	dec := xml.NewDecoder(bytes.NewReader(sheet))
+	var cur string
+	var sw float64
+	var depth int
+	seen := map[string]bool{}
+	var lo, hi = math.Inf(1), math.Inf(-1)
+	var xs, ys []float64
+	shapeOK := map[string]bool{"path": true, "circle": true, "rect": true}
+	closeSymbol := func() {
+		if cur == "" {
+			return
+		}
+		for _, v := range append(xs, ys...) {
+			lo, hi = math.Min(lo, v), math.Max(hi, v)
+		}
+		if len(xs) == 0 {
+			add("%s draws nothing", cur)
+		} else {
+			min, max := 2+sw/2-0.002, 22-sw/2+0.002
+			for _, r := range [][]float64{xs, ys} {
+				for _, v := range r {
+					if v < min || v > max {
+						add("%s reaches %.2f, outside %.2f to %.2f, which leaves less than 2 units of clear space", cur, v, min, max)
+						break
+					}
+				}
+			}
+		}
+		cur, xs, ys = "", nil, nil
+	}
+	var width string
+	for {
+		tok, err := dec.Token()
+		if err != nil {
+			if err != io.EOF {
+				add("the sheet is not well-formed XML: %v", err)
+			}
+			break
+		}
+		switch t := tok.(type) {
+		case xml.StartElement:
+			depth++
+			name := t.Name.Local
+			attrs := map[string]string{}
+			for _, a := range t.Attr {
+				attrs[a.Name.Local] = a.Value
+				if a.Name.Local == "style" {
+					add("%s has a style attribute", name)
+				}
+				if a.Name.Local == "href" || strings.Contains(a.Value, "url(") || strings.Contains(a.Value, "http") && a.Name.Local != "xmlns" {
+					add("%s refers to another file (%s=%q)", name, a.Name.Local, a.Value)
+				}
+				if regexp.MustCompile(`(?i)#[0-9a-f]{3,8}\b|rgb|hsl|oklch`).MatchString(a.Value) {
+					add("%s holds a colour literal (%s=%q)", name, a.Name.Local, a.Value)
+				}
+				if a.Name.Local == "fill" && a.Value != "none" {
+					add("%s has fill=%q, and only none is allowed", name, a.Value)
+				}
+				if a.Name.Local == "stroke" && a.Value != "currentColor" {
+					add("%s has stroke=%q, and only currentColor is allowed", name, a.Value)
+				}
+			}
+			switch {
+			case name == "svg" && depth == 1:
+			case name == "symbol":
+				closeSymbol()
+				id := attrs["id"]
+				cur = id
+				ids = append(ids, id)
+				if !strings.HasPrefix(id, "bb-sym-") || len(id) == len("bb-sym-") {
+					add("symbol id %q does not begin bb-sym-", id)
+				}
+				if seen[id] {
+					add("symbol id %q is used twice", id)
+				}
+				seen[id] = true
+				if attrs["viewBox"] != "0 0 24 24" {
+					add("%s has viewBox %q, want 0 0 24 24", id, attrs["viewBox"])
+				}
+				if attrs["fill"] != "none" || attrs["stroke"] != "currentColor" || attrs["stroke-linecap"] != "round" || attrs["stroke-linejoin"] != "round" {
+					add("%s must be an outline: fill none, stroke currentColor, round caps and joins", id)
+				}
+				sw, _ = strconv.ParseFloat(attrs["stroke-width"], 64)
+				if width == "" {
+					width = attrs["stroke-width"]
+				}
+				if sw == 0 || attrs["stroke-width"] != width {
+					add("%s has stroke-width %q, and every symbol must use %q", id, attrs["stroke-width"], width)
+				}
+			case shapeOK[name] && cur != "":
+				b := shapeBounds(name, attrs)
+				if b == nil {
+					add("%s: cannot read the %s shape", cur, name)
+					break
+				}
+				xs, ys = append(xs, b[0], b[2]), append(ys, b[1], b[3])
+			default:
+				add("%s is not allowed in the sheet (use path, circle or rect inside a symbol)", name)
+			}
+		case xml.EndElement:
+			depth--
+			if t.Name.Local == "symbol" {
+				closeSymbol()
+			}
+		}
+	}
+	return ids, faults
+}
+
+// shapeBounds is the box (x0, y0, x1, y1) a path, circle or rect covers along
+// its centre line, or nil when it cannot be read.
+func shapeBounds(name string, a map[string]string) []float64 {
+	f := func(k string) float64 { v, _ := strconv.ParseFloat(a[k], 64); return v }
+	switch name {
+	case "circle":
+		return []float64{f("cx") - f("r"), f("cy") - f("r"), f("cx") + f("r"), f("cy") + f("r")}
+	case "rect":
+		return []float64{f("x"), f("y"), f("x") + f("width"), f("y") + f("height")}
+	}
+	pts, ok := pathPoints(a["d"])
+	if !ok || len(pts) == 0 {
+		return nil
+	}
+	b := []float64{math.Inf(1), math.Inf(1), math.Inf(-1), math.Inf(-1)}
+	for _, p := range pts {
+		b[0], b[1], b[2], b[3] = math.Min(b[0], p[0]), math.Min(b[1], p[1]), math.Max(b[2], p[0]), math.Max(b[3], p[1])
+	}
+	return b
+}
+
+// pathPoints samples the points a path's centre line passes through: its
+// corners, points along each curve and the whole of each arc.
+func pathPoints(d string) (pts [][2]float64, ok bool) {
+	num := regexp.MustCompile(`[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?`)
+	var cx, cy, sx, sy, qx, qy float64
+	var prev byte
+	rest := d
+	for len(strings.TrimSpace(rest)) > 0 {
+		rest = strings.TrimLeft(rest, " ,\n\t")
+		cmd := rest[0]
+		if !strings.ContainsRune("MmLlHhVvCcSsQqTtAaZz", rune(cmd)) {
+			return nil, false
+		}
+		rest = rest[1:]
+		end := strings.IndexAny(rest, "MmLlHhVvCcSsQqTtAaZz")
+		if end < 0 {
+			end = len(rest)
+		}
+		seg := rest[:end]
+		rest = rest[end:]
+		var n []float64
+		if cmd == 'A' || cmd == 'a' {
+			// Arc flags may be written without a separator; read them as single digits.
+			s := seg
+			for len(strings.Trim(s, " ,")) > 0 {
+				for k := 0; k < 7; k++ {
+					s = strings.TrimLeft(s, " ,")
+					if k == 3 || k == 4 {
+						if s == "" || (s[0] != '0' && s[0] != '1') {
+							return nil, false
+						}
+						n = append(n, float64(s[0]-'0'))
+						s = s[1:]
+						continue
+					}
+					m := num.FindString(s)
+					if m == "" || !strings.HasPrefix(s, m) {
+						return nil, false
+					}
+					v, _ := strconv.ParseFloat(m, 64)
+					n = append(n, v)
+					s = s[len(m):]
+				}
+			}
+		} else {
+			for _, m := range num.FindAllString(seg, -1) {
+				v, _ := strconv.ParseFloat(m, 64)
+				n = append(n, v)
+			}
+		}
+		rel := cmd >= 'a'
+		up := cmd &^ 0x20
+		per := map[byte]int{'M': 2, 'L': 2, 'H': 1, 'V': 1, 'C': 6, 'S': 4, 'Q': 4, 'T': 2, 'A': 7, 'Z': 0}[up]
+		if up == 'Z' {
+			cx, cy = sx, sy
+			prev = up
+			continue
+		}
+		if per == 0 || len(n) == 0 || len(n)%per != 0 {
+			return nil, false
+		}
+		for i := 0; i < len(n); i += per {
+			a := n[i : i+per]
+			ox, oy := 0.0, 0.0
+			if rel {
+				ox, oy = cx, cy
+			}
+			switch up {
+			case 'M', 'L':
+				cx, cy = ox+a[0], oy+a[1]
+				if up == 'M' && i == 0 {
+					sx, sy = cx, cy
+				}
+				pts = append(pts, [2]float64{cx, cy})
+			case 'H':
+				cx = ox + a[0]
+				pts = append(pts, [2]float64{cx, cy})
+			case 'V':
+				cy = oy + a[0]
+				pts = append(pts, [2]float64{cx, cy})
+			case 'C', 'S':
+				var x1, y1 float64
+				c := a
+				if up == 'S' {
+					x1, y1 = cx, cy
+					if prev == 'C' || prev == 'S' {
+						x1, y1 = 2*cx-qx, 2*cy-qy
+					}
+					c = append([]float64{0, 0}, a...)
+				} else {
+					x1, y1 = ox+a[0], oy+a[1]
+				}
+				x2, y2, x, y := ox+c[2], oy+c[3], ox+c[4], oy+c[5]
+				for t := 0.05; t <= 1.0001; t += 0.05 {
+					u := 1 - t
+					pts = append(pts, [2]float64{u*u*u*cx + 3*u*u*t*x1 + 3*u*t*t*x2 + t*t*t*x, u*u*u*cy + 3*u*u*t*y1 + 3*u*t*t*y2 + t*t*t*y})
+				}
+				qx, qy, cx, cy = x2, y2, x, y
+			case 'Q', 'T':
+				x1, y1 := ox+a[0], oy+a[1]
+				x, y := ox+a[len(a)-2], oy+a[len(a)-1]
+				if up == 'T' {
+					x1, y1 = cx, cy
+					if prev == 'Q' || prev == 'T' {
+						x1, y1 = 2*cx-qx, 2*cy-qy
+					}
+				}
+				for t := 0.05; t <= 1.0001; t += 0.05 {
+					u := 1 - t
+					pts = append(pts, [2]float64{u*u*cx + 2*u*t*x1 + t*t*x, u*u*cy + 2*u*t*y1 + t*t*y})
+				}
+				qx, qy, cx, cy = x1, y1, x, y
+			case 'A':
+				x, y := ox+a[5], oy+a[6]
+				pts = append(pts, arcPoints(cx, cy, a[0], a[1], a[2], a[3] != 0, a[4] != 0, x, y)...)
+				cx, cy = x, y
+			}
+			prev = up
+		}
+	}
+	return pts, true
+}
+
+// arcPoints samples an SVG elliptical arc from (x0, y0) to (x, y).
+func arcPoints(x0, y0, rx, ry, rot float64, large, sweep bool, x, y float64) [][2]float64 {
+	rx, ry = math.Abs(rx), math.Abs(ry)
+	if rx == 0 || ry == 0 || (x0 == x && y0 == y) {
+		return [][2]float64{{x, y}}
+	}
+	phi := rot * math.Pi / 180
+	c, s := math.Cos(phi), math.Sin(phi)
+	dx, dy := (x0-x)/2, (y0-y)/2
+	x1, y1 := c*dx+s*dy, -s*dx+c*dy
+	if l := x1*x1/(rx*rx) + y1*y1/(ry*ry); l > 1 {
+		rx, ry = rx*math.Sqrt(l), ry*math.Sqrt(l)
+	}
+	num := rx*rx*ry*ry - rx*rx*y1*y1 - ry*ry*x1*x1
+	den := rx*rx*y1*y1 + ry*ry*x1*x1
+	k := 0.0
+	if den != 0 && num > 0 {
+		k = math.Sqrt(num / den)
+	}
+	if large == sweep {
+		k = -k
+	}
+	cxp, cyp := k*rx*y1/ry, -k*ry*x1/rx
+	cx, cy := c*cxp-s*cyp+(x0+x)/2, s*cxp+c*cyp+(y0+y)/2
+	ang := func(ux, uy, vx, vy float64) float64 {
+		return math.Atan2(ux*vy-uy*vx, ux*vx+uy*vy)
+	}
+	th1 := ang(1, 0, (x1-cxp)/rx, (y1-cyp)/ry)
+	dth := ang((x1-cxp)/rx, (y1-cyp)/ry, (-x1-cxp)/rx, (-y1-cyp)/ry)
+	if !sweep && dth > 0 {
+		dth -= 2 * math.Pi
+	} else if sweep && dth < 0 {
+		dth += 2 * math.Pi
+	}
+	var out [][2]float64
+	for i := 0; i <= 48; i++ {
+		t := th1 + dth*float64(i)/48
+		px, py := rx*math.Cos(t), ry*math.Sin(t)
+		out = append(out, [2]float64{c*px - s*py + cx, s*px + c*py + cy})
+	}
+	return out
+}
+
+var symbolIDInDoc = regexp.MustCompile("`(bb-sym-[a-z][a-z0-9-]*)`")
+
+// The symbol sheet keeps the drawing rules, every symbol is described in
+// ui/SYMBOLS.md and every symbol the page names exists, and symbols.css is
+// scoped, loads nothing and styles only classes the page describes.
+func TestSymbols(t *testing.T) {
+	sheet, err := fs.ReadFile(brands.Files(), "ui/symbols.svg")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !bytes.Equal(sheet, brands.Symbols()) {
+		t.Error("brands.Symbols() is not ui/symbols.svg")
+	}
+	ids, faults := symbolSheetFaults(sheet)
+	for _, f := range faults {
+		t.Error(f)
+	}
+	if len(ids) < 40 {
+		t.Errorf("the sheet holds %d symbols, and the coverage in ui/SYMBOLS.md needs at least 40", len(ids))
+	}
+	doc, err := os.ReadFile("ui/SYMBOLS.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+	have := map[string]bool{}
+	for _, id := range ids {
+		have[id] = true
+		if !strings.Contains(string(doc), "`"+id+"`") {
+			t.Errorf("ui/SYMBOLS.md does not describe %s", id)
+		}
+	}
+	for _, m := range symbolIDInDoc.FindAllStringSubmatch(string(doc), -1) {
+		if !have[m[1]] {
+			t.Errorf("ui/SYMBOLS.md names %s, which the sheet does not hold", m[1])
+		}
+	}
+	// A symbol names a kind of thing and an instrument shows an amount or a
+	// stage; both pages say so.
+	for _, name := range []string{"ui/SYMBOLS.md", "ui/INSTRUMENTS.md"} {
+		b, err := os.ReadFile(name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !strings.Contains(string(b), "names a kind of thing") {
+			t.Errorf("%s does not say that a symbol names a kind of thing and an instrument shows an amount or a stage", name)
+		}
+	}
+
+	checkSharedStylesheet(t, "ui/symbols.css")
+	css, err := fs.ReadFile(brands.Files(), "ui/symbols.css")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, m := range regexp.MustCompile(`\.(bb-[a-z0-9-]+)`).FindAllStringSubmatch(stripComments(css), -1) {
+		switch name := m[1]; {
+		case name == "bb-ui" || name == "bb-engineering":
+		case !strings.Contains(string(doc), "`"+name+"`"):
+			t.Errorf("ui/SYMBOLS.md does not describe %s", name)
+		}
+	}
+	if !strings.Contains(string(doc), "`data-tile`") {
+		t.Error("ui/SYMBOLS.md does not describe data-tile")
+	}
+	// Every one of the six tiles has a rule.
+	for i := 1; i <= tokens.TileCount; i++ {
+		if !strings.Contains(string(css), fmt.Sprintf(`.bb-tile[data-tile="%d"]`, i)) {
+			t.Errorf("symbols.css has no rule for data-tile=%d", i)
+		}
+	}
+}
+
+// Version 2 packs provide the tile colours, and the version 1 packs do not.
+func TestPacksProvideTileColours(t *testing.T) {
+	for _, name := range brands.Names() {
+		b, err := fs.ReadFile(brands.Files(), "brands/"+name+"/brand.css")
+		if err != nil {
+			t.Fatal(err)
+		}
+		got := strings.Count(string(b), "--brand-tile-1:")
+		v2 := strings.Contains(string(b), "a version 2 pack")
+		switch {
+		case v2 && got != 2:
+			t.Errorf("%s is a version 2 pack and sets --brand-tile-1 %d times, want light and dark", name, got)
+		case !v2 && got != 0:
+			t.Errorf("%s is not a version 2 pack and sets the tile colours", name)
+		}
+	}
+}
+
+// Each rule of the symbol sheet is held to a planted fault.
+func TestSymbolFaultsAreFound(t *testing.T) {
+	good := `<svg xmlns="http://www.w3.org/2000/svg"><symbol id="bb-sym-a" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12a7 7 0 1 0 14 0"/><circle cx="12" cy="12" r="3"/><rect x="4" y="4" width="3" height="3"/></symbol></svg>`
+	if _, f := symbolSheetFaults([]byte(good)); len(f) != 0 {
+		t.Fatalf("the check refuses a good sheet: %v", f)
+	}
+	faults := map[string]string{
+		"a fill":              strings.Replace(good, `<circle `, `<circle fill="#ff0000" `, 1),
+		"a colour literal":    strings.Replace(good, `stroke="currentColor"`, `stroke="#123456"`, 1),
+		"a style":             strings.Replace(good, `<circle `, `<circle style="stroke:red" `, 1),
+		"a script":            strings.Replace(good, `</symbol>`, `<script>x()</script></symbol>`, 1),
+		"text":                strings.Replace(good, `</symbol>`, `<text>a</text></symbol>`, 1),
+		"an external file":    strings.Replace(good, `</symbol>`, `<use href="other.svg#x"/></symbol>`, 1),
+		"a wrong prefix":      strings.Replace(good, `bb-sym-a`, `icon-a`, 1),
+		"a duplicate id":      strings.Replace(good, `</svg>`, strings.Replace(good[strings.Index(good, "<symbol"):strings.Index(good, "</svg>")], "", "", 1)+`</svg>`, 1),
+		"a wrong viewBox":     strings.Replace(good, `0 0 24 24`, `0 0 32 32`, 1),
+		"a heavier line":      strings.Replace(good, `</symbol>`, `</symbol><symbol id="bb-sym-b" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h4"/></symbol>`, 1),
+		"no clear space":      strings.Replace(good, `<rect x="4" y="4"`, `<rect x="1" y="4"`, 1),
+		"an arc that escapes": strings.Replace(good, `M5 12a7 7 0 1 0 14 0`, `M5 12a9 9 0 1 0 14 0`, 1),
+		"not XML":             strings.Replace(good, `</symbol>`, ``, 1),
+	}
+	for name, sheet := range faults {
+		if _, f := symbolSheetFaults([]byte(sheet)); len(f) == 0 {
+			t.Errorf("the symbol check misses %s", name)
+		}
+	}
+}
+
+// TestNoPills holds the rule that no shared shape has fully rounded ends. A
+// token is a flag and a kind word is a plain label.
+func TestNoPills(t *testing.T) {
+	pill := regexp.MustCompile(`border-radius:\s*(999+px|100vmax|[5-9]\d{2,}px)`)
+	for _, name := range []string{"ui/common.css", "ui/controls.css", "ui/finder.css", "ui/instruments.css", "ui/symbols.css"} {
+		data, err := os.ReadFile(name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if m := pill.Find(data); m != nil {
+			t.Errorf("%s holds a fully rounded shape: %s", name, m)
+		}
+	}
+	if pill.MatchString(".x { border-radius: 4px; }") || !pill.MatchString(".x { border-radius: 999px; }") {
+		t.Fatal("the pill check does not tell a pill from a small corner")
+	}
+}
+
+// TestOneFrameDeep holds the forms that replace a second box: a confirmation,
+// an empty line and a list of choices carry no fill, border box or radius.
+func TestOneFrameDeep(t *testing.T) {
+	data, err := os.ReadFile("ui/controls.css")
+	if err != nil {
+		t.Fatal(err)
+	}
+	boxed := regexp.MustCompile(`(^|[;{ ])(background|border|border-radius|box-shadow|outline)\s*:`)
+	seen := 0
+	for _, line := range strings.Split(string(data), "\n") {
+		for _, class := range []string{".bb-confirm ", ".bb-confirm--caution ", ".bb-empty ", ".bb-choices "} {
+			if strings.Contains(line, ") "+class+"{") {
+				seen++
+				if m := boxed.FindString(line); m != "" {
+					t.Errorf("%sdraws a box: %s", class, strings.TrimSpace(m))
+				}
+			}
+		}
+	}
+	if seen < 3 {
+		t.Fatalf("found %d of the forms in ui/controls.css", seen)
+	}
+	if !boxed.MatchString("{ background: red; }") || boxed.MatchString("{ border-left: 4px solid; border-left-color: red; }") {
+		t.Fatal("the box check does not tell a box from a rule on one edge")
 	}
 }

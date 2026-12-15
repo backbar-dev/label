@@ -10,10 +10,13 @@ lastmod: 2026-12-10
 An illustration is part of a design language. Start with the job it does for a
 reader, then use that language's geometry, colour and level of detail. The
 current examples are original SVG drawings embedded in the showcase; this guide
-does not establish a new asset loader, generator or pack schema.
+does not establish a new pack schema. The one loader is the scene accessor described below.
 
 Use a drawing to identify an activity, explain an object or support a choice.
-Use ordinary icons for familiar controls and charts for measured values. A pack
+Use ordinary icons for familiar controls and charts for measured values. Label's
+[symbol sheet](../ui/SYMBOLS.md) holds the interface symbols an app can take,
+drawn on one grid with one line weight. An app takes a symbol from the sheet
+before it draws a loose one, and a new symbol joins the sheet. A pack
 does not need a large illustration on every page. The [design-voice guidance](design-voice.md)
 on shape grammar and purposeful imagery applies here too. There is no fixed
 quota on illustrations; review their contribution to the actual screen.
@@ -96,6 +99,55 @@ render two copies on one page to catch collisions. Asset names should describe
 the subject and role, with stable provenance in the design record rather than
 unexplained numbered exports.
 
+## Interface symbols
+
+The symbol sheet, `ui/symbols.svg`, is the one place for interface symbols. Its
+drawing rules are in [the symbols guide](../ui/SYMBOLS.md): a 24 by 24 grid,
+one outline weight, round ends, clear space at the edges, no colour in the file
+and original paths. A symbol names a kind of thing, an instrument shows an
+amount or a stage, and an illustration explains a subject, so the three do not
+stand in for one another.
+
+## Scenes with a day and a night
+
+A scene explains an object or a choice with a real place, drawn as flat filled
+shapes in layered planes. The method comes from Label's own Sailcloth and
+Harbour Glass drawings, and the owner chose it on 14 December 2026 over an
+outline set. The files, the palette and the accessor are described in
+[the scenes guide](../ui/ILLUSTRATIONS.md). A drawer follows these rules.
+
+- **Size the drawing to its place.** A spot is one object on a small backdrop
+  shape, for an empty list or beside a heading. A vignette is a few figures on
+  an angled backdrop shape with no rectangle, for a confirmation or an
+  explanation inside a page. A scene is a whole place in a rectangle, for a
+  first screen or a page with little else on it. GitLab, SAP Fiori and Sprout
+  Social size their drawings in the same tiers. An empty list takes a spot.
+- **Set a spot or a vignette on the page, not in a box.** The figures overlap
+  the edge of the backdrop shape, and the page adds no frame, tint or card.
+- **Flat filled shapes in layered planes.** Draw the wall, the floor, the
+  furniture and the people as separate planes, from the back to the front.
+- **No outlines.** A shape is a fill. A stroke is rare, and a scene holds at
+  most three, such as a rope.
+- **Every colour is a role.** Every shape takes its colour from a named role in
+  the pack's scene palette, and never from a literal colour. A new role is one
+  line in the palette.
+- **One accent.** The accent colours the thing the reader must notice, and it is
+  the colour of light at night.
+- **People as a few blocks of colour.** A person has no facial features. Vary
+  the skin and hair roles from one scene to the next.
+- **A scene answers a question.** Draw a scene only where the reader asks what
+  an object is or what a choice does. Leave it out where it would only decorate.
+- **A small size takes a symbol.** A scene needs a width of about 300 pixels. A
+  smaller place uses a symbol from the sheet.
+- **Night is a lit scene.** Draw the night as a lit scene, with an open doorway
+  or a window in the accent colour and light falling across the floor. A
+  dimmed day scene looks washed out or muddy, so the night values are chosen
+  for the scene and are not a darkening of the day values.
+
+Three kinds of drawing sit side by side. A symbol names a kind of thing. An
+instrument shows an amount or a stage. A scene explains an object or a choice.
+The three do not stand in for one another.
+
 ## Where the assets belong
 
 Shared Label owns the creation and review rules. A pack owns its drawing brief
@@ -104,7 +156,8 @@ and interactions. A useful shared pattern should be demonstrated outside the
 first app before it becomes a supported component.
 
 Keep experimental artwork with its example until reuse establishes a need for
-shared delivery. Organisation repositories may keep editable artwork beside
+shared delivery. The Backbar pack's scenes are the exception, and they are
+served by `brands.Scene`. Organisation repositories may keep editable artwork beside
 their design records, but the current consumer must explicitly support serving
 it: adding an `illustrations/` folder does not make Gas or Block copy it. Any
 future asset manifest or generation command needs a concrete consumer and a

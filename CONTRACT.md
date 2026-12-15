@@ -52,11 +52,11 @@ func TestContract(t *testing.T) {
 ```
 
 A pack repository does not hold `brands/fonts/` or `status/`. The fonts and
-the status colours come from vps-site-brands, which every site and app
+the status colours come from Label, which every site and app
 imports as well, and a second copy would replace them.
 
 A pack's name is lower-case letters, digits and hyphens, and starts with a
-letter. A pack repository cannot use the name of a pack in vps-site-brands
+letter. A pack repository cannot use the name of a pack in Label
 (`neutral` and `example`), because the two packs would then replace each
 other. An organisation's short name in lower case, such as `acme`, is the
 usual choice.
@@ -91,7 +91,7 @@ line_colours: ["#1d6a72"]
   characters.
 - `motif` is `pinstripes`, `dots` or `plain`. The motif is drawn on the
   header band only.
-- `heading_font` is a font that vps-site-brands serves (Figtree, Public Sans
+- `heading_font` is a font that Label serves (Figtree, Public Sans
   or Atkinson Hyperlegible Next), a font that the pack ships in its own
   `fonts/` folder, or empty for the device's own fonts.
 - Every colour is `#rrggbb` in lower case.
@@ -128,11 +128,11 @@ deep band; footer ink on the footer; and the tint's ink on the tint.
 The only import allowed is `@import url("../fonts/fonts.css");`, for a pack
 that uses the shared fonts. A brand.css holds no `url(…)` outside an
 `@font-face` rule for the pack's own fonts, and refers to no other site. It never sets a `--status-` colour, because
-vps-site-brands fixes the important and emergency colours for every pack.
+Label fixes the important and emergency colours for every pack.
 
 ### The pack's own fonts
 
-A pack may ship fonts that vps-site-brands does not serve. Each sits in the
+A pack may ship fonts that Label does not serve. Each sits in the
 pack's `fonts/` folder as a WOFF2 file, with one `@font-face` rule for it
 near the top of `brand.css`, before the dark block:
 
@@ -148,7 +148,7 @@ near the top of `brand.css`, before the dark block:
 - Each rule names its family and has one `src`: `url("fonts/<file>.woff2")`,
   relative to `brand.css`. It never names another site or a file outside
   the pack.
-- The family is not one that vps-site-brands serves.
+- The family is not one that Label serves.
 - Each family has its licence beside the font, as
   `fonts/OFL-<family>.txt` or `fonts/LICENSE-<family>.txt`, with the family
   in lower case and its spaces as hyphens, such as `OFL-acme-sans.txt`. A
@@ -179,7 +179,7 @@ organisation's permission.
 ## Starting a pack repository
 
 1. Create the repository, such as `your-org/site-brand`. It may be private.
-2. Copy `brands/example/` from vps-site-brands to `brands/<name>/`, and
+2. Copy `brands/example/` from Label to `brands/<name>/`, and
    change `name:` in its `brand.yaml` to match.
 3. Add `hugo.toml` and `contract_test.go` from above, then run
    `go mod init github.com/your-org/site-brand` and
@@ -286,6 +286,16 @@ navy. Zero and omission both use `neutral_chroma`. Positive values up to 0.05
 override it. The warm-hue cap on dark chroma still
 applies.
 
+### Tile colours
+
+Every version 2 pack's `brand.css` ends each block with `--brand-tile-1` to
+`--brand-tile-6` and `--brand-tile-1-ink` to `--brand-tile-6-ink`. The generator
+writes them, and they are the same in every pack, so that no seed can bring a
+tile close to a status colour. Each tile keeps at least 45° of OKLCH hue from
+the danger, warning and success hues in light and in dark, and its ink reaches
+4.5:1 on it. An app draws the lettered tile with `bb-tile` from
+[`ui/symbols.css`](ui/SYMBOLS.md). A pack author sets nothing for them.
+
 ### Version 2.1: optional additions
 
 Everything below is optional, and a version 2 pack that uses none of it
@@ -371,3 +381,5 @@ and the ratio.
    face, and every face named is served by the kit or shipped by the pack.
 9. With `signals: true`, every signal keeps 3:1 on the ground and both
    surfaces in both modes, and no dark signal has chroma above 0.18.
+10. The tile colours reach 4.5:1 for their ink and keep 45° of hue from the
+   danger, warning and success hues, in both modes.

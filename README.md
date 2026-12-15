@@ -1,12 +1,12 @@
 # Site and app brand packs
 
-vps-site-brands is Label, the component of Backbar that holds appearance only.
+Label is the component of Backbar that holds appearance only.
 Backbar is a platform that lets small organisations run small, secure and inexpensive apps built largely with AI help;
 [How it fits together](https://github.com/backbar-dev/machine/blob/main/design-docs/how-it-fits-together.md) describes the whole platform.
 
 A brand pack holds an organisation's colours, heading font, header motif,
-logo and icon, shared by its static sites (vps-static-site-template) and
-its apps (vps-app-template). This repository holds the kit's starter and demonstration packs, the
+logo and icon, shared by its static sites (Block) and
+its apps (Gas). This repository holds the kit's starter and demonstration packs, the
 platform's own identity pack (`backbar`, once added), the self-hosted fonts and the status colours. An organisation keeps its own pack
 in a repository of its own, which meets the contract in
 [CONTRACT.md](CONTRACT.md).
@@ -125,6 +125,22 @@ The generated `brand.css` still sets every name that version 1 sets, so a
 site template that reads version 1 shows a version 2 pack correctly. Its
 opening comment lists every pair with its WCAG ratio and APCA value.
 CONTRACT.md lists the fields and the checks.
+
+## Working on Label
+
+Run `make doctor` in the checkout. It checks the Go and Git tools and
+writes `doctor.json`. Go 1.21 and later can fetch the project's toolchain,
+so a different version produces a warning. An older Go installation,
+a missing tool or a mismatch between the pins in `go.mod` and `mise.toml`
+fails the check.
+
+To use the same Go version as other contributors, review `mise.toml` and
+run `mise trust`, `mise install` and `mise exec -- make ci`. If you already
+have the tools, run `make ci` directly. The `go` line in `go.mod` sets the
+minimum version for apps that use Label.
+
+Set `CHROME` to the browser executable to include the navigation test.
+The Linux x64 runner includes this test by default.
 
 ## Rules
 

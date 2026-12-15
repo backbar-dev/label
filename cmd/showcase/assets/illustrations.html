@@ -1,0 +1,63 @@
+{{define "illustrations"}}<!doctype html>
+<html lang="en" {{if ne .Theme "light"}}data-brand-dark{{end}}>
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scenes: Label</title>
+<link id="pack-style" rel="stylesheet" href="/pack.css?pack={{.Current.Name}}&amp;theme={{.Theme}}">
+<link rel="stylesheet" href="/label/ui/common.css">
+<link rel="stylesheet" href="/label/ui/instruments.css">
+<link rel="stylesheet" href="/label/ui/controls.css">
+<link rel="stylesheet" href="/label/ui/finder.css">
+<link rel="stylesheet" href="/label/ui/symbols.css">
+<link rel="stylesheet" href="/label/ui/illustrations.css">
+<link rel="stylesheet" href="/scene-palette.css?theme={{.Theme}}">
+<link rel="stylesheet" href="/scene-panels.css?pack={{.Current.Name}}">
+<link rel="stylesheet" href="/assets/controls.css">
+</head>
+<body class="bb-ui" data-pack="{{.Current.Name}}" data-theme="{{.Theme}}">
+<a class="ctl-skip bb-button" href="#work">Skip to the scenes</a>
+<header class="ctl-toolbar">
+ <span><a href="/specimen?pack={{.Current.Name}}&amp;theme={{.Theme}}">Shared elements</a> · <a href="/symbols?pack={{.Current.Name}}&amp;theme={{.Theme}}">Symbols and tiles</a> · <a href="/controls?pack={{.Current.Name}}&amp;theme={{.Theme}}">Controls and finder</a></span>
+ <form method="get" action="/illustrations">
+  <label for="pack">Pack</label><select id="pack" name="pack">{{range .Packs}}<option value="{{.Name}}" {{if eq $.Current.Name .Name}}selected{{end}}>{{.Title}}</option>{{end}}</select>
+  <label for="theme">Mode</label><select id="theme" name="theme"><option value="light" {{if eq .Theme "light"}}selected{{end}}>Light</option><option value="dark" {{if eq .Theme "dark"}}selected{{end}}>Dark</option><option value="system" {{if eq .Theme "system"}}selected{{end}}>System</option></select>
+  <button type="submit" class="bb-button">Apply</button>
+ </form>
+</header>
+<main id="work" class="ctl-main" tabindex="-1">
+<h1>Scenes with a day and a night</h1>
+<p class="ctl-lead">The Backbar pack's scenes, from <code>brands/backbar/illustrations</code>. A symbol names a kind of thing, an instrument shows an amount, and a scene explains an object or a choice. All names and addresses are fictional.</p>
+<p class="ctl-note">Each scene is shown by day and by night side by side, whatever mode the device is set to. The scene at the foot of this page follows the Mode chosen above.</p>
+
+{{range $s := .Scenes}}
+<section class="ctl-section" aria-labelledby="h-{{$s.Name}}">
+ <h2 id="h-{{$s.Name}}"><code>{{$s.Name}}</code></h2>
+ <div class="sc-pair">
+  {{range $.Panels}}
+  <div class="sc-panel sc-{{.}}">
+   <p class="sc-theme">{{if eq . "day"}}Day{{else}}Night{{end}}</p>
+   <h3>Full size</h3>
+   <div class="sc-full">{{scene $s.Name $s.Label}}</div>
+   <h3>At 300 pixels wide</h3>
+   <div class="sc-small">{{scene $s.Name $s.Label}}</div>
+   <h3>In a panel</h3>
+   <section class="sc-card" aria-label="{{$s.Heading}}">
+    <h4>{{$s.Heading}}</h4>
+    {{scene $s.Name ""}}
+    {{if $s.Body}}<p>{{$s.Body}}</p>{{end}}
+    {{if $s.Action}}<ul class="bb-button-row"><li><button class="bb-button bb-button--primary" type="button">{{$s.Action}}</button></li><li><button class="bb-button" type="button">Cancel</button></li></ul>{{end}}
+   </section>
+  </div>
+  {{end}}
+ </div>
+</section>
+{{end}}
+
+<section class="ctl-section" aria-labelledby="h-follow">
+ <h2 id="h-follow">Following the page</h2>
+ <p class="ctl-note">This scene takes the day or the night colours from the Mode above. In System mode it follows the device.</p>
+ <div class="sc-small">{{scene "suspended" "A person waits at a rope across a doorway, and their pass sits on an open drawer"}}</div>
+</section>
+</main>
+</body>
+</html>{{end}}

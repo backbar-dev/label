@@ -1,0 +1,30 @@
+# The Backbar pack's scene palette: what each colour role looks like by day and by night.
+# A scene (one file beside this one) takes every fill from var(--bb-scene-<role>, <day colour>).
+# go run ./cmd/packgen . writes palette.css from this file, and the tests hold each scene to it.
+# To add a role, add one line here and use it in a scene. A colour is six hex digits in lower case.
+# An opacity role is a number from 0 to 1.
+roles:
+  paper: { day: "#e9ecdf", night: "#0d1626" }
+  wall: { day: "#dfe4d6", night: "#131f33" }
+  wall-2: { day: "#d2dacb", night: "#182742" }
+  floor: { day: "#b9c8bd", night: "#0f1a2b" }
+  skirt: { day: "#a9bbb0", night: "#0b1422" }
+  sheen: { day: "#c6d3c8", night: "#1b2c47" }
+  backdrop: { day: "#dfe4d6", night: "#22324f" }
+  backdrop-2: { day: "#b9c8bd", night: "#1a2740" }
+  frame: { day: "#16283a", night: "#060b14" }
+  deep: { day: "#0b1220", night: "#04070d" }
+  open: { day: "#0b1220", night: "#f2d14b" }
+  door: { day: "#23435a", night: "#1d3a52" }
+  pane: { day: "#2f5871", night: "#2b506b" }
+  accent: { day: "#f2d14b", night: "#f2d14b" }
+  cream: { day: "#f6f1df", night: "#cfd6dc" }
+  signal: { day: "#c44a3a", night: "#d9604e" }
+  rope: { day: "#8c2f2a", night: "#a8473f" }
+  cloth: { day: "#2e6f73", night: "#24595d" }
+  skin: { day: "#b9795a", night: "#8f5e48" }
+  skin-shade: { day: "#9c6248", night: "#7a4f3c" }
+  hair: { day: "#2a2030", night: "#0a0d16" }
+  leather: { day: "#8a5a36", night: "#6b452a" }
+  leather-2: { day: "#6d4528", night: "#523420" }
+  spill: { day: "0", night: ".22" }

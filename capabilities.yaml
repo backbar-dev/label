@@ -15,6 +15,60 @@ capabilities:
     tests: []
     docs: [ui/README.md, ui/COMMON.md, design-docs/design-principles.md, design-docs/label-structure.md, design-docs/design-evidence.md]
 
+  - id: label.instruments
+    name: Five state instruments
+    kind: capability
+    summary: An opt-in stylesheet draws reach, proof, path, share and time, five small shapes that show state beside a word, with no script or inline style.
+    aka: [status glyphs, reach bars, meters, indicators, wifi bars]
+    code: [ui/instruments.css]
+    tests: [brands_test.go]
+    docs: [ui/INSTRUMENTS.md]
+
+  - id: label.controls
+    name: Controls and notices
+    kind: capability
+    summary: An opt-in stylesheet adds primary and destructive buttons, form fields with linked errors, notices with or without a title, and tokens including a danger token, each state shown by shape as well as colour.
+    aka: [forms, buttons, banners, chips, flags, tags, alerts]
+    code: [ui/controls.css, cmd/showcase/assets/controls.html, cmd/showcase/assets/controls.css]
+    tests: [brands_test.go]
+    docs: [ui/CONTROLS.md]
+
+  - id: label.symbols
+    name: Shared symbol sheet
+    kind: capability
+    summary: One SVG sheet of 45 outline symbols on a 24 by 24 grid, named by meaning, that a page inlines once or serves from its own origin, with a stylesheet that sizes them from the text around them.
+    aka: [icons, icon set, sprite, interface symbols, glyphs]
+    code: [ui/symbols.svg, ui/symbols.css, brands.go, cmd/showcase/assets/symbols.html]
+    tests: [brands_test.go]
+    docs: [ui/SYMBOLS.md, ui/INSTRUMENTS.md, design-docs/illustration-creation.md, design-docs/label-structure.md]
+
+  - id: label.scenes
+    name: Scenes with a day and a night
+    kind: capability
+    summary: A pack holds hand-drawn SVG scenes of flat filled shapes whose colours come from named roles, one palette file gives each role a day and a night value, and a generated stylesheet switches them with the theme.
+    aka: [illustrations, pictures, drawings, day and night, scene palette]
+    code: [scenes.go, ui/illustrations.css, brands/backbar/illustrations/palette.yaml, brands/backbar/illustrations/palette.css, brands/backbar/illustrations/suspended.svg, cmd/packgen/main.go, cmd/showcase/assets/illustrations.html]
+    tests: [scenes_test.go]
+    docs: [ui/ILLUSTRATIONS.md, design-docs/illustration-creation.md, design-docs/what-a-pack-holds.md, design-docs/label-structure.md]
+
+  - id: label.tiles
+    name: Neutral app tile colours
+    kind: capability
+    summary: Every version 2 pack generates six tile colours with their ink, each at least 45 degrees of hue from the danger, warning and success hues, and a stylesheet draws a two-letter app tile from them.
+    aka: [app tile, avatar, lettered tile, tile colours]
+    code: [tokens/tiles.go, contract/v2.go, ui/symbols.css, brands/backbar/brand.css]
+    tests: [tokens/tiles_test.go, brands_test.go]
+    docs: [ui/SYMBOLS.md, CONTRACT.md, design-docs/what-a-pack-holds.md]
+
+  - id: label.finder
+    name: Finder for long lists
+    kind: capability
+    summary: An opt-in stylesheet draws one list pattern with a search box, counted filters, a count line, a table grid that stacks into labelled lines on a narrow screen, and page links, with no script and no sideways scrolling.
+    aka: [list, table, search and filter, facets, pager]
+    code: [ui/finder.css, ui/common.css, cmd/showcase/assets/controls.html]
+    tests: [brands_test.go]
+    docs: [ui/FINDER.md]
+
   - id: label.collection-trial
     name: Local six-language design comparison
     kind: capability

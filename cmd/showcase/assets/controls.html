@@ -1,0 +1,210 @@
+{{define "controls"}}<!doctype html>
+<html lang="en" {{if ne .Theme "light"}}data-brand-dark{{end}}>
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Controls and finder: Label</title>
+<link id="pack-style" rel="stylesheet" href="/pack.css?pack={{.Current.Name}}&amp;theme={{.Theme}}">
+<link rel="stylesheet" href="/label/ui/common.css">
+<link rel="stylesheet" href="/label/ui/instruments.css">
+<link rel="stylesheet" href="/label/ui/controls.css">
+<link rel="stylesheet" href="/label/ui/finder.css">
+<link rel="stylesheet" href="/assets/controls.css">
+</head>
+<body class="bb-ui" data-pack="{{.Current.Name}}" data-theme="{{.Theme}}">
+<a class="ctl-skip bb-button" href="#work">Skip to the specimen</a>
+<header class="ctl-toolbar">
+ <span><a href="/specimen?pack={{.Current.Name}}&amp;theme={{.Theme}}">Shared elements</a> · <a href="/symbols?pack={{.Current.Name}}&amp;theme={{.Theme}}">Symbols and tiles</a> · <a href="/illustrations?pack={{.Current.Name}}&amp;theme={{.Theme}}">Scenes</a></span>
+ <form method="get" action="/controls">
+  <label for="pack">Pack</label><select id="pack" name="pack">{{range .Packs}}<option value="{{.Name}}" {{if eq $.Current.Name .Name}}selected{{end}}>{{.Title}}</option>{{end}}</select>
+  <label for="theme">Mode</label><select id="theme" name="theme"><option value="light" {{if eq .Theme "light"}}selected{{end}}>Light</option><option value="dark" {{if eq .Theme "dark"}}selected{{end}}>Dark</option><option value="system" {{if eq .Theme "system"}}selected{{end}}>System</option></select>
+  <button type="submit" class="bb-button">Apply</button>
+ </form>
+</header>
+<main id="work" class="ctl-main" tabindex="-1">
+<h1>Controls and finder</h1>
+<p class="ctl-lead">Every state of the controls in <code>controls.css</code> and a finder in <code>finder.css</code>. All names and addresses are fictional.</p>
+
+<section class="ctl-section" aria-labelledby="h-actions">
+ <h2 id="h-actions">Actions</h2>
+ <p class="ctl-note">A button and a link look alike. The second row of each pair is a link.</p>
+ <div class="ctl-grid">
+  <div><h3>Primary</h3>
+   <ul class="bb-button-row"><li><button class="bb-button bb-button--primary" type="button">Give access</button></li><li><a class="bb-button bb-button--primary" href="#h-actions">Give access</a></li><li><button class="bb-button bb-button--primary" type="button" disabled>Give access</button></li><li><a class="bb-button bb-button--primary" href="#h-actions" aria-disabled="true">Give access</a></li></ul></div>
+  <div><h3>Destructive</h3>
+   <ul class="bb-button-row"><li><button class="bb-button bb-button--danger" type="button">Remove access</button></li><li><a class="bb-button bb-button--danger" href="#h-actions">Remove access</a></li><li><button class="bb-button bb-button--danger" type="button" disabled>Remove access</button></li><li><a class="bb-button bb-button--danger" href="#h-actions" aria-disabled="true">Remove access</a></li></ul></div>
+  <div><h3>Secondary</h3>
+   <ul class="bb-button-row"><li><button class="bb-button" type="button">Cancel</button></li><li><a class="bb-button" href="#h-actions">View records</a></li><li><button class="bb-button" type="button" disabled>Cancel</button></li><li><a class="bb-button" href="#h-actions" aria-disabled="true">View records</a></li></ul></div>
+ </div>
+</section>
+
+<section class="ctl-section" aria-labelledby="h-fields">
+ <h2 id="h-fields">Fields</h2>
+ <div class="ctl-grid">
+  <form class="ctl-card" action="/controls" method="get">
+   <div class="bb-field"><label for="f-name">Name</label><input id="f-name" name="name" type="text" value="Chloe Nguyen" autocomplete="off"><p class="bb-hint" id="f-name-hint">The name shown in the list of people.</p></div>
+   <div class="bb-field"><label for="f-email">Email address</label><input id="f-email" name="email" type="email" value="chloe.nguyen@example" aria-invalid="true" aria-describedby="f-email-hint f-email-error"><p class="bb-hint" id="f-email-hint">The address that receives the invitation.</p><p class="bb-error" id="f-email-error">Enter an email address that ends in a domain, for example chloe.nguyen@example.com.</p></div>
+   <div class="bb-field"><label for="f-group">Group</label><select id="f-group" name="group"><option>Race committee</option><option>Instructors</option><option>Members</option><option>Boat shed</option></select></div>
+   <div class="bb-field"><label for="f-note">Reason for access</label><textarea id="f-note" name="note" aria-describedby="f-note-hint"></textarea><p class="bb-hint" id="f-note-hint">The reason is kept in the audit record.</p></div>
+   <div class="bb-field"><label for="f-off">Network</label><input id="f-off" type="text" value="Clubhouse network" disabled></div>
+  </form>
+  <form class="ctl-card" action="/controls" method="get">
+   <fieldset class="bb-field"><legend>Proof required</legend>
+    <label class="bb-choice"><input type="radio" name="proof" value="passkey" checked><span>Passkey<span class="bb-choice-note">A passkey held on the person's own device.</span></span></label>
+    <label class="bb-choice"><input type="radio" name="proof" value="email"><span>Email code</span></label>
+    <label class="bb-choice"><input type="radio" name="proof" value="approved" disabled><span>Approved passkey</span></label>
+   </fieldset>
+   <fieldset class="bb-field"><legend>Notifications</legend>
+    <label class="bb-choice"><input type="checkbox" name="n1" checked><span>Tell the person when access is given</span></label>
+    <label class="bb-choice"><input type="checkbox" name="n2"><span>Tell the group owners when this person signs in from a new network</span></label>
+    <label class="bb-choice"><input type="checkbox" name="n3" disabled><span>Tell the administrator</span></label>
+   </fieldset>
+   <ul class="bb-button-row"><li><button class="bb-button bb-button--primary" type="submit">Save changes</button></li><li><a class="bb-button" href="#h-fields">Cancel</a></li></ul>
+  </form>
+ </div>
+</section>
+
+<section class="ctl-section" aria-labelledby="h-notices">
+ <h2 id="h-notices">Notices</h2>
+ <div class="ctl-grid">
+  <div class="bb-notice bb-notice--information" role="status"><span class="bb-notice-icon" aria-hidden="true"></span><div><strong class="bb-notice-title">Information</strong><p>Invitations are sent within a minute of being created.</p></div></div>
+  <div class="bb-notice bb-notice--success" role="status"><span class="bb-notice-icon" aria-hidden="true"></span><div><strong class="bb-notice-title">Saved</strong><p>Chloe Nguyen now belongs to three groups.</p></div></div>
+  <div class="bb-notice bb-notice--warning" role="status"><span class="bb-notice-icon" aria-hidden="true"></span><div><strong class="bb-notice-title">Warning</strong><p>The Clubhouse network admits people who are not identified. Anyone on that network can reach this app.</p></div></div>
+  <div class="bb-notice bb-notice--information" role="status"><span class="bb-notice-icon" aria-hidden="true"></span><div><p>Invitations are sent within a minute of being created.</p></div></div>
+  <div class="bb-notice bb-notice--warning" role="status"><span class="bb-notice-icon" aria-hidden="true"></span><div><p>The Clubhouse network admits people who are not identified. Anyone on that network can reach this app, and the message wraps beside the shape without a title.</p></div></div>
+  <div class="bb-notice bb-notice--danger" role="alert"><span class="bb-notice-icon" aria-hidden="true"></span><div><strong class="bb-notice-title">Not saved</strong><p>The group could not be changed, because Farid Rahimi owns it. Give the group another owner first, then try again.</p></div></div>
+ </div>
+</section>
+
+<section class="ctl-section" aria-labelledby="h-tokens">
+ <h2 id="h-tokens">Tokens</h2>
+ <ul class="bb-tokens">
+  <li><span class="bb-token"><span class="bb-token-name">Race committee</span></span></li>
+  <li><span class="bb-token"><span class="bb-token-name">Instructors</span><span class="bb-token-count">14</span></span></li>
+  <li><a class="bb-token" href="#h-tokens"><span class="bb-token-name">Boat shed (a link)</span><span class="bb-token-count">3</span></a></li>
+  <li><span class="bb-token bb-token--weaker"><span class="bb-token-name">Clubhouse network</span></span></li>
+  <li><span class="bb-token bb-token--weaker"><span class="bb-token-name">Clubhouse network</span><span class="bb-token-count">212</span></span></li>
+  <li><span class="bb-token bb-token--danger"><span class="bb-token-name">Break-glass card</span></span></li>
+  <li><span class="bb-token bb-token--danger"><span class="bb-token-name">Break-glass card</span><span class="bb-token-count">2</span></span></li>
+  <li><span class="bb-token bb-token--off"><span class="bb-token-name">Former members</span></span></li>
+  <li><span class="bb-token bb-token--off"><span class="bb-token-name">Former members</span><span class="bb-token-count">0</span></span></li>
+ </ul>
+  <p>A role or a kind is a plain word: <span class="bb-kind">Race officer</span> <span class="bb-kind">Member</span> <span class="bb-kind bb-kind--quiet">3 more</span></p>
+ <p class="ctl-note">From left to right: default, default with a count, a link, weaker, weaker with a count, danger, danger with a count, off and off with a count. A danger token marks a holder that is an emergency route.</p>
+</section>
+<section class="ctl-section">
+ <h2>Inside a panel, without a second box</h2>
+ <section class="bb-confirm"><div><p>Pausing the membership of Amira Haddad keeps her details and her pass.</p><p>The pass opens the clubhouse gate again once the membership resumes.</p><button class="bb-button bb-button--danger" type="button">Pause membership</button></div></section>
+ <div class="bb-empty"><p>No bookings have been made.</p></div>
+ <ul class="bb-choices">
+  <li><label class="bb-choice"><input type="radio" name="kind-demo" checked> A list kept by hand</label></li>
+  <li><label class="bb-choice"><input type="radio" name="kind-demo"> Everyone at an organisation</label></li>
+ </ul>
+ <p>A choice that carries a thumbnail, a note and a trailing cell:</p>
+ <div class="bb-choices">
+  <label class="bb-choice bb-choice--row"><input type="radio" name="boat-demo" checked><span class="bb-choice-lead"><svg viewBox="0 0 48 36" aria-hidden="true"><path fill="currentColor" opacity=".18" d="M0 0h48v36H0z"/><path fill="currentColor" d="M22 6v18H10zM25 9l12 15H25zM8 27h32l-4 5H12z"/></svg></span><span class="bb-choice-main">Wren <span class="bb-choice-note">A two-person dinghy</span></span><span class="bb-choice-end"><span class="bb-kind">Free today</span></span></label>
+  <label class="bb-choice bb-choice--row"><input type="radio" name="boat-demo"><span class="bb-choice-lead"><svg viewBox="0 0 48 36" aria-hidden="true"><path fill="currentColor" opacity=".18" d="M0 0h48v36H0z"/><path fill="currentColor" d="M22 6v18H10zM25 9l12 15H25zM8 27h32l-4 5H12z"/></svg></span><span class="bb-choice-main">Kittiwake <span class="bb-choice-note">A keelboat for four, kept on the outer mooring past the breakwater</span></span><span class="bb-choice-end"><span class="bb-kind bb-kind--quiet">Booked until 3 pm</span></span></label>
+  <label class="bb-choice bb-choice--row"><input type="radio" name="boat-demo" disabled><span class="bb-choice-main"><span>Petrel</span> <span class="bb-choice-note">Out of the water for repairs</span></span></label>
+ </div>
+</section>
+
+<section class="ctl-section" aria-labelledby="h-reach">
+ <h2 id="h-reach">Reach in amber</h2>
+ <p class="ctl-note">A <code>bb-ins--weaker</code> wrapper colours the reach bars amber. Network and Guests admit people who are not identified.</p>
+ <ul class="bb-tokens">
+  <li><span class="bb-ins bb-ins--weaker"><span class="bb-reach" data-level="5" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="bb-ins-word">Network</span></span></li>
+  <li><span class="bb-ins bb-ins--weaker"><span class="bb-reach" data-level="4" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="bb-ins-word">Guests</span></span></li>
+  <li><span class="bb-ins"><span class="bb-reach" data-level="3" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="bb-ins-word">Domain</span></span></li>
+ </ul>
+</section>
+
+<section class="ctl-section" aria-labelledby="h-finder">
+ <h2 id="h-finder">Finder</h2>
+ <div class="bb-finder">
+  <form class="bb-finder-search" role="search" action="/people" method="get">
+   <div class="bb-field"><label for="q">Search people</label><input id="q" name="q" type="search" autocomplete="off"><p class="bb-hint" id="q-hint">Search by name or email address.</p></div>
+   <button class="bb-button bb-button--primary" type="submit">Search</button>
+  </form>
+  <nav aria-label="Filter people by state">
+   <ul class="bb-facets">
+    <li><a class="bb-facet" href="/people"><span class="bb-facet-label">Everyone</span><span class="bb-facet-count">247</span></a></li>
+    <li><a class="bb-facet" href="/people?show=attention" aria-current="true"><span class="bb-facet-label">Needs attention</span><span class="bb-facet-count">2</span></a></li>
+    <li><a class="bb-facet" href="/people?show=invited"><span class="bb-facet-label">Invited, not yet signed in</span><span class="bb-facet-count">18</span></a></li>
+    <li><a class="bb-facet" href="/people?show=passkey"><span class="bb-ins"><span class="bb-proof" data-level="2" aria-hidden="true"><i></i><i></i><i></i></span></span><span class="bb-facet-label">Passkey</span><span class="bb-facet-count">96</span></a></li>
+   </ul>
+  </nav>
+  <form action="/people" method="get">
+   <fieldset class="bb-field"><legend>Show people in</legend>
+    <ul class="bb-facets">
+     <li><label class="bb-facet"><input type="checkbox" name="g" value="members" checked><span class="bb-facet-label">Members</span><span class="bb-facet-count">164</span></label></li>
+     <li><label class="bb-facet"><input type="checkbox" name="g" value="instructors"><span class="bb-facet-label">Instructors</span><span class="bb-facet-count">41</span></label></li>
+     <li><label class="bb-facet"><input type="checkbox" name="g" value="clubhouse"><span class="bb-facet-label">Clubhouse network</span><span class="bb-facet-count">212</span></label></li>
+    </ul>
+   </fieldset>
+   <button class="bb-button" type="submit">Apply filters</button>
+  </form>
+  <p class="bb-list-count" role="status">Showing <strong>7</strong> of <strong>247</strong> people</p>
+  <div class="bb-list-wrap">
+   <table class="bb-list">
+    <caption id="people-caption">People, with those needing attention first</caption>
+    <thead><tr><th scope="col">Person</th><th scope="col">Credentialed as</th><th scope="col">Proof they have</th><th scope="col">Path</th><th scope="col">Time</th></tr></thead>
+    <tbody>
+      <tr data-attention>
+       <th scope="row"><a href="/people/amira.haddad">Amira Haddad</a><span class="bb-list-sub">amira.haddad@example.com</span><span class="bb-list-flag">Access has ended</span></th>
+       <td data-label="Credentialed as">Staff</td><td data-label="Proof they have" class="bb-list-fact"><span class="bb-ins"><span class="bb-proof" data-level="1" aria-hidden="true"><i></i><i></i><i></i></span><span class="bb-ins-word">Email code</span></span></td><td data-label="Path" class="bb-list-fact"><span class="bb-ins bb-ins--weaker"><span class="bb-path" data-passed="2" data-stop="3" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="bb-ins-word">Stopped at the door</span></span></td><td data-label="Time" class="bb-list-fact"><span class="bb-ins"><span class="bb-time" data-twelfths="0" aria-hidden="true"></span><span class="bb-ins-word">Access ended 2 days ago</span></span></td>
+      </tr>
+      <tr data-attention>
+       <th scope="row"><a href="/people/ben.okafor">Ben Okafor</a><span class="bb-list-sub">ben.okafor@example.com</span><span class="bb-list-flag">Signed in from an unlisted network</span></th>
+       <td data-label="Credentialed as">Guest</td><td data-label="Proof they have" class="bb-list-fact"><span class="bb-ins"><span class="bb-proof" data-level="1" aria-hidden="true"><i></i><i></i><i></i></span><span class="bb-ins-word">Email code</span></span></td><td data-label="Path" class="bb-list-fact"><span class="bb-ins bb-ins--weaker"><span class="bb-path" data-passed="3" data-stop="4" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="bb-ins-word">In no team</span></span></td><td data-label="Time" class="bb-list-fact"><span class="bb-ins"><span class="bb-time" data-twelfths="3" aria-hidden="true"></span><span class="bb-ins-word">Access ends in 3 days</span></span></td>
+      </tr>
+      <tr>
+       <th scope="row"><a href="/people/chloe.nguyen">Chloe Nguyen</a><span class="bb-list-sub">chloe.nguyen@example.com</span></th>
+       <td data-label="Credentialed as">Staff</td><td data-label="Proof they have" class="bb-list-fact"><span class="bb-ins"><span class="bb-proof" data-level="3" aria-hidden="true"><i></i><i></i><i></i></span><span class="bb-ins-word">Approved passkey</span></span></td><td data-label="Path" class="bb-list-fact"><span class="bb-ins"><span class="bb-path" data-passed="5" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="bb-ins-word">Gets in</span></span></td><td data-label="Time" class="bb-list-fact"><span class="bb-ins"><span class="bb-time" data-twelfths="12" aria-hidden="true"></span><span class="bb-ins-word">Access ends in 30 days</span></span></td>
+      </tr>
+      <tr>
+       <th scope="row"><a href="/people/daniel.fischer">Daniel Fischer</a><span class="bb-list-sub">daniel.fischer@example.com</span></th>
+       <td data-label="Credentialed as">Visiting</td><td data-label="Proof they have" class="bb-list-fact"><span class="bb-ins"><span class="bb-proof" data-level="2" aria-hidden="true"><i></i><i></i><i></i></span><span class="bb-ins-word">Passkey</span></span></td><td data-label="Path" class="bb-list-fact"><span class="bb-ins"><span class="bb-path" data-passed="5" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="bb-ins-word">Gets in</span></span></td><td data-label="Time" class="bb-list-fact"><span class="bb-ins"><span class="bb-time" data-twelfths="9" aria-hidden="true"></span><span class="bb-ins-word">Access ends in 19 days</span></span></td>
+      </tr>
+      <tr>
+       <th scope="row"><a href="/people/eleni.papadakis">Eleni Papadakis</a><span class="bb-list-sub">eleni.papadakis@example.com</span></th>
+       <td data-label="Credentialed as">Staff</td><td data-label="Proof they have" class="bb-list-fact"><span class="bb-ins"><span class="bb-proof" data-level="2" aria-hidden="true"><i></i><i></i><i></i></span><span class="bb-ins-word">Passkey</span></span></td><td data-label="Path" class="bb-list-fact"><span class="bb-ins"><span class="bb-path" data-passed="5" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="bb-ins-word">Gets in</span></span></td><td data-label="Time" class="bb-list-fact"><span class="bb-missing">No end date</span></td>
+      </tr>
+      <tr>
+       <th scope="row"><a href="/people/farid.rahimi">Farid Rahimi</a><span class="bb-list-sub">farid.rahimi@example.com</span></th>
+       <td data-label="Credentialed as">Guest</td><td data-label="Proof they have" class="bb-list-fact"><span class="bb-missing">No proof yet</span></td><td data-label="Path" class="bb-list-fact"><span class="bb-ins bb-ins--weaker"><span class="bb-path" data-passed="1" data-stop="2" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="bb-ins-word">Access suspended</span></span></td><td data-label="Time" class="bb-list-fact"><span class="bb-missing">No end date</span></td>
+      </tr>
+      <tr>
+       <th scope="row"><a href="/people/bartholomew.featherstonehaugh-wetherby">Bartholomew Featherstonehaugh-Wetherby</a><span class="bb-list-sub">bartholomew.featherstonehaugh-wetherby@harbourside-sailing-club.example.com</span></th>
+       <td data-label="Credentialed as">Visiting</td><td data-label="Proof they have" class="bb-list-fact"><span class="bb-ins"><span class="bb-proof" data-level="2" aria-hidden="true"><i></i><i></i><i></i></span><span class="bb-ins-word">Passkey</span></span></td><td data-label="Path" class="bb-list-fact"><span class="bb-ins"><span class="bb-path" data-passed="5" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="bb-ins-word">Gets in</span></span></td><td data-label="Time" class="bb-list-fact"><span class="bb-ins"><span class="bb-time" data-twelfths="6" aria-hidden="true"></span><span class="bb-ins-word">Access ends in 15 days</span></span></td>
+      </tr>
+    </tbody>
+   </table>
+  </div>
+  <nav class="bb-pager" aria-label="Pages of people">
+   <span class="bb-button" aria-disabled="true">Previous</span>
+   <span>Page 1 of 42</span>
+   <a class="bb-button" href="/people?page=2" rel="next">Next</a>
+  </nav>
+ </div>
+</section>
+
+<section class="ctl-section" aria-labelledby="h-apps">
+ <h2 id="h-apps">Finder for apps</h2>
+ <div class="bb-finder">
+  <p class="bb-list-count" role="status">Showing <strong>4</strong> of <strong>4</strong> apps</p>
+  <div class="bb-list-wrap">
+   <table class="bb-list">
+    <caption id="apps-caption">Apps</caption>
+    <thead><tr><th scope="col">App</th><th scope="col">Reach</th><th scope="col">Proof needed</th><th scope="col">Ready</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><a href="/apps/race-results">Race results</a></th><td data-label="Reach" class="bb-list-fact"><span class="bb-ins"><span class="bb-reach" data-level="3" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="bb-ins-word">Domain</span></span></td><td data-label="Proof needed" class="bb-list-fact"><span class="bb-ins"><span class="bb-proof" data-level="1" aria-hidden="true"><i></i><i></i><i></i></span><span class="bb-ins-word">Email code</span></span></td><td data-label="Ready" class="bb-list-fact"><span class="bb-ins"><span class="bb-share" data-have="3" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="bb-ins-word">3 of 7 ready</span></span></td></tr>
+      <tr><th scope="row"><a href="/apps/boat-bookings">Boat bookings</a></th><td data-label="Reach" class="bb-list-fact"><span class="bb-ins bb-ins--weaker"><span class="bb-reach" data-level="4" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="bb-ins-word">Guests</span></span></td><td data-label="Proof needed" class="bb-list-fact"><span class="bb-ins"><span class="bb-proof" data-level="2" aria-hidden="true"><i></i><i></i><i></i></span><span class="bb-ins-word">Passkey</span></span></td><td data-label="Ready" class="bb-list-fact"><span class="bb-ins"><span class="bb-share" data-have="7" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="bb-ins-word">7 of 7 ready</span></span></td></tr>
+      <tr><th scope="row"><a href="/apps/club-noticeboard">Club noticeboard</a></th><td data-label="Reach" class="bb-list-fact"><span class="bb-ins bb-ins--weaker"><span class="bb-reach" data-level="6" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="bb-ins-word">Public</span></span></td><td data-label="Proof needed" class="bb-list-fact"><span class="bb-missing">No proof needed</span></td><td data-label="Ready" class="bb-list-fact"><span class="bb-missing">Not applicable</span></td></tr>
+      <tr><th scope="row"><a href="/apps/regatta-volunteer-roster">Annual regatta volunteer roster and rescue boat crew bookings</a></th><td data-label="Reach" class="bb-list-fact"><span class="bb-ins"><span class="bb-reach" data-level="2" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="bb-ins-word">Instructors</span></span></td><td data-label="Proof needed" class="bb-list-fact"><span class="bb-ins"><span class="bb-proof" data-level="3" aria-hidden="true"><i></i><i></i><i></i></span><span class="bb-ins-word">Approved passkey</span></span></td><td data-label="Ready" class="bb-list-fact"><span class="bb-ins"><span class="bb-share" data-have="5" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="bb-ins-word">5 of 8 ready</span></span></td></tr>
+    </tbody>
+   </table>
+  </div>
+ </div>
+</section>
+</main>
+</body>
+</html>{{end}}
