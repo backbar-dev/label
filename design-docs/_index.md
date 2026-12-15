@@ -41,6 +41,8 @@ new designs, global rule changes and feedback, with a common review cycle.
 [Creating illustrations](illustration-creation.md) applies that cycle to the
 distinct drawing languages and their SVG assets.
 
+[Whole screens and interactions](whole-screen-references.md) connects each brief to reference applications and comparison exercises.
+
 [What a pack holds](what-a-pack-holds.md) lists the files in a pack, the
 colours each one sets, and the rules every pack must pass.
 [Choosing a pack](choosing-a-pack.md) explains how a static site or an app

@@ -15,3 +15,5 @@ Read the chosen pack's brief and existing project decisions, then use the releva
 review guidance linked there. For artwork, also use
 [Creating illustrations](design-docs/illustration-creation.md). Keep implementation,
 checks, visual acceptance and adoption distinct in progress reports.
+
+Use the [whole-screen studies](design-docs/whole-screen-references.md) for the chosen task and its return path.

@@ -40,6 +40,8 @@ labels and state decisions.
 
 Drydock and Atlas are new experimental version-2 candidates. The six-style
 [collection brief](design-docs/pack-collection.md) records intent and review status.
+See [whole screens and interactions](design-docs/whole-screen-references.md) for six annotated studies and a reproducible desktop and phone comparison.
+
 Run the [local comparison page](cmd/showcase/README.md) with `go run ./cmd/showcase`.
 The [adoption workflow](design-docs/adoption-and-feedback.md) separates organisation
 preferences, project choices, personal settings and upstream issue drafts.
