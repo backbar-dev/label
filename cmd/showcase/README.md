@@ -101,6 +101,29 @@ The check exercises the sheet and its 48 captures. Study transitions in the
 running showcase and verify actual work in the consumer. A successful capture
 cannot tell you whether someone could complete a task.
 
+## Compare one task across packs
+
+Use the same synthetic records, viewport, task state and host layout for each
+capture. Start with the closest existing pack. Then try the proposed tokens
+alone and again with the proposed component styles. Give each run a fresh
+directory outside the checkout. With `cmd/showcase` on the Python path and
+a local Playwright page ready, use Playwright 1.41 or later.
+
+```python
+from review.structure import capture_structure
+
+capture_structure(page, output_dir, artwork="header::before, .cover-art")
+```
+
+Choose selectors for decoration only. Leave controls and informative images
+visible. The helper saves `full.png` and `structure.png`. The second image
+keeps the space occupied by the artwork and removes colour. Check both at
+phone and desktop widths. Inspect the same row, heading and action in each.
+Which differences come from the tokens? Which ones depend on component CSS?
+If only the example page supplies the distinctive styling, try moving those
+rules beside the pack and repeat on a second task. Keep app behaviour in
+the host. Use the originals to judge colour and illustration.
+
 ## Rendered layout checks
 
 Run `CHROME=/path/to/chrome go test -count=1 ./cmd/showcase` from the
