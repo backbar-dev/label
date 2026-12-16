@@ -112,3 +112,16 @@ led to a failure. Have a fresh author rebuild from the revised brief. Repeat
 with a second language on the same task. Review the two anonymous screens
 side by side. Record what distinguishes them beyond colour and type.
 Keep author checks, independent task results and owner acceptance separate.
+
+### Return from below the fold
+
+Open the last record with Enter. Move down to the end of its detail.
+Close it from there. Check the record ID, keyboard focus and the position
+of the opener in the viewport. A visible focus ring alone can hide a large
+change in position. Reopen the record. Space on the original button should
+collapse the same detail. Confirm its draft survives both paths.
+
+Use the [local browser check](../cmd/showcase/README.md#check-single-choice-finder-buttons)
+for an unchanged list. If the list has reordered or the viewport has resized,
+find the same record by ID and keep it visible. Avoid replaying a saved page
+offset on a filter change, background update or window focus.
