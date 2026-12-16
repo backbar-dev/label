@@ -195,6 +195,36 @@ class RetryTest(unittest.TestCase):
                     with self.assertRaisesRegex(AssertionError, "value"):
                         check_records(page, **args)
 
+    def test_detail_changes_app_layout(self):
+        page = self.browser.new_page()
+        self.addCleanup(page.close)
+        page.goto(self.url)
+        for action, selector, style, name in [
+            ("open", "section", "margin-left: 12px", "first row"),
+            ("open", "#search", "width: 80px", "search"),
+            ("back", "#two", "width: 100px", "second row"),
+        ]:
+            with self.subTest(action=action, selector=selector):
+                page.set_content("""
+                    <input id="search">
+                    <section><button id="one">One</button><button id="two">Two</button></section>
+                    <article hidden><input id="name"><button id="back">Back</button></article>
+                """)
+                page.evaluate("""([action, selector, style]) => {
+                    const editor = document.querySelector('article')
+                    for (const id of ['one', 'back']) {
+                        document.getElementById(id).onclick = () => {
+                            editor.hidden = id === 'back'
+                            if (editor.hidden === (action === 'back'))
+                                document.querySelector(selector).style.cssText = style
+                        }
+                    }
+                }""", [action, selector, style])
+                with self.assertRaisesRegex(AssertionError, "moved or resized the " + name):
+                    check_records(page, first=page.locator('#one'), second=page.locator('#two'),
+                                  detail=page.locator('article'), field=page.locator('#name'),
+                                  back=page.locator('#back'), search=page.locator('#search'))
+
     def test_back_replaces_hidden_rows(self):
         page = self.browser.new_page(viewport={"width": 390, "height": 844})
         self.addCleanup(page.close)

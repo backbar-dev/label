@@ -290,6 +290,11 @@ searches must stay in memory. The check types a temporary value, changes
 records, returns to the draft and clears an empty search. Close the browser
 context after each run. Use a fresh page at 320, 390 and 1280 pixels.
 
+Load the app stylesheet too. The check compares the search field and both
+rows with their original positions and sizes on opening and returning.
+On narrow screens the editor may replace the list. On wide screens keep
+the same columns and outer width even when the detail column is empty.
+
 From this directory, adapt the locators to the fixture in a synchronous
 Playwright test. Pick a heading that identifies the open record for
 `detail`. An empty panel may stay visible. Supply `back` for a phone layout
