@@ -95,8 +95,8 @@
 :is(.bb-ui, .bb-engineering) .bb-empty > svg { flex: none; width: 120px; max-width: 40%; height: auto; }
 :is(.bb-ui, .bb-engineering) .bb-empty > p { flex: 1 1 14rem; margin: 0; }
 :is(.bb-ui, .bb-engineering) .bb-choices { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--brand-rule); }
-:is(.bb-ui, .bb-engineering) .bb-choices > :is(li, .bb-choice) { margin: 0; padding: var(--bb-space-2) 0; border-bottom: 1px solid var(--brand-rule); }
-:is(.bb-ui, .bb-engineering) .bb-choices > :is(li, .bb-choice):has(:checked) { box-shadow: inset 4px 0 0 var(--brand-ink); padding-left: var(--bb-space-3); }
+:is(.bb-ui, .bb-engineering) .bb-choices > :is(li, .bb-choice) { margin: 0; padding: var(--bb-space-2) 0 var(--bb-space-2) var(--bb-space-3); border-bottom: 1px solid var(--brand-rule); }
+:is(.bb-ui, .bb-engineering) .bb-choices > :is(li, .bb-choice):has(:checked) { box-shadow: inset 4px 0 0 var(--brand-ink); }
 :is(.bb-ui, .bb-engineering) .bb-choices > :is(li, .bb-choice):focus-within { outline: 2px solid var(--brand-ink); outline-offset: -2px; }
 :is(.bb-ui, .bb-engineering) .bb-choice--row { flex-wrap: wrap; align-items: center; gap: var(--bb-space-2) var(--bb-space-3); }
 :is(.bb-ui, .bb-engineering) .bb-choice--row > input { margin: 0; }
