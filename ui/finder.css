@@ -267,3 +267,74 @@
     }
   }
 }
+
+/* Keep the trigger in place when a filtered result set shrinks. */
+:is(.bb-ui, .bb-engineering) .bb-results { overflow-anchor: none; }
+:is(.bb-ui, .bb-engineering) .bb-list-option:not([hidden]) {
+  display: flex;
+  align-items: center;
+  min-block-size: 44px;
+  width: fit-content;
+  box-sizing: border-box;
+  margin: .25rem 0;
+  padding: .5rem 1rem;
+  gap: .625rem;
+  font-weight: 600;
+  text-underline-offset: .2em;
+  border-radius: var(--bb-control-radius, .75rem);
+}
+:is(.bb-ui, .bb-engineering) .bb-list-option:is(:hover, :focus-visible, [aria-expanded="true"]) {
+  background: var(--brand-primary-tint);
+}
+html:has(:is(.bb-ui, .bb-engineering) dialog.bb-task[open]) { overflow: hidden; overscroll-behavior: none; }
+body:is(.bb-ui, .bb-engineering):has(dialog.bb-task[open]) { overflow: hidden; }
+:is(.bb-ui, .bb-engineering) dialog.bb-task[open] {
+  --task-inset: clamp(1rem, 4vw, 1.75rem);
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: min(38rem, 100% - 2rem);
+  max-height: calc(100dvh - 2rem);
+  padding: 0;
+  overflow: hidden;
+  overscroll-behavior: contain;
+  border: 1px solid var(--brand-edge);
+  border-radius: 1.25rem;
+  background: var(--brand-surface);
+  color: var(--brand-ink);
+  box-shadow: 0 1rem 4rem #0002;
+  overflow-wrap: anywhere;
+}
+:is(.bb-ui, .bb-engineering) dialog.bb-task::backdrop { background: rgb(12 31 45 / 45%); }
+:is(.bb-ui, .bb-engineering) dialog.bb-task > header {
+  flex: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: .75rem;
+  padding: .875rem var(--task-inset);
+  border-bottom: 1px solid var(--brand-rule);
+}
+:is(.bb-ui, .bb-engineering) dialog.bb-task > header h2 { margin: 0; font-size: 1.125rem; max-height: 20dvh; overflow-y: auto; overflow-x: hidden; }
+:is(.bb-ui, .bb-engineering) dialog.bb-task > header button { flex: none; width: auto; min-height: 44px; }
+:is(.bb-ui, .bb-engineering) dialog.bb-task > .bb-task-body {
+  min-height: 0;
+  overflow-y: auto; overflow-x: hidden;
+  overscroll-behavior: contain;
+  padding: var(--task-inset);
+  scroll-padding-block: var(--task-inset);
+}
+:is(.bb-ui, .bb-engineering) dialog.bb-task > .bb-task-body > :first-child { margin-top: 0; }
+:is(.bb-ui, .bb-engineering) dialog.bb-task > .bb-task-body > :last-child { margin-bottom: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  :is(.bb-ui, .bb-engineering) dialog.bb-task[open] { transition: opacity 140ms ease-out, translate 140ms ease-out; }
+  @starting-style { :is(.bb-ui, .bb-engineering) dialog.bb-task[open] { opacity: .5; translate: 0 .375rem; } }
+}
+
+/* Keep the toolbar at the same offset even with zero matches. */
+:is(.bb-ui, .bb-engineering) .bb-filter-view {
+  min-inline-size: 0;
+  min-block-size: 100vh;
+  min-block-size: 100lvh;
+  overflow-anchor: none;
+}
