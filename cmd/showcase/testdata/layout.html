@@ -227,7 +227,18 @@ async function render(pack, mode, view) {
           other.disabled = false;
         }
       }
-      pair.remove();
+      // Align the last choice at a short scroll boundary. The button box
+      // can be fully visible while the outline still extends past the edge.
+      const viewport = d.createElement('div');
+      viewport.style.cssText = 'height:240px;overflow:auto;scroll-behavior:auto';
+      sample.append(viewport);
+      viewport.append(pair);
+      pair.style.paddingBlock = '260px';
+      const last = buttons[1];
+      last.scrollIntoView({block:'end', behavior:'instant', container:'nearest'});
+      const room = box(viewport).bottom - box(last).bottom;
+      if (room < 6 || room > 9) fail('decision outline clearance ' + room);
+      viewport.remove();
       const layout = sample.querySelector('.bb-record-layout');
       layout.removeAttribute('data-open');
       void sample.offsetWidth;

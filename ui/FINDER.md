@@ -322,9 +322,18 @@ A click on Apply can leave the document body active in WebKit. Reading
 `document.activeElement` after the swap can mistake that click for a
 return from an editor. In an HTMX host, identify the initiating control
 from `event.detail.requestConfig.elt` during `htmx:beforeSwap`. Restore
-the row only for an explicit return. [Test filtering with a low submit
+the editor’s original row only for an explicit return. [Test filtering with a low submit
 button](../cmd/showcase/README.md#keep-focus-out-of-filtered-results)
 and with the first row already visible.
+
+Someone may tab into the old results while a filter request is pending.
+Just before the swap, check whether focus is inside the rows being
+replaced. If so, remember the focused record’s stable key for that
+request. If removing the row leaves focus on the body, focus the same
+key in the replacement list or the search field if the key disappeared.
+Leave any other focused control alone. Avoid scrolling an already visible
+target. Test both outcomes, then go Back twice and check the query,
+selected filter and scroll position on each page.
 
 In Hugo use `{{ partial "_record-finder.html" .Finder }}` only with a real
 GET endpoint. On a static site without search, use prebuilt category links

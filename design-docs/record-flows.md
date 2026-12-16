@@ -156,6 +156,11 @@ original form has been replaced. If the person already corrected it,
 leave their text and focus alone. A validation failure with a known
 outcome needs no retry of the rejected value.
 
+After an explicit discard, give a fresh edit its own submission token.
+Test by retyping the rejected text before the old reply arrives. Matching
+the text and record alone can attach the old error to the new draft.
+Discarding local text cannot cancel a write already sent to the server.
+
 [Try reopening while the save is held](../cmd/showcase/README.md#reopen-during-a-save).
 
 ### When the queue runs out
