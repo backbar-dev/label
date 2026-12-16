@@ -425,7 +425,14 @@ To start with a rejected edit, also pass `rejected=""` and
 Use a separate locator for the missing reply, such as
 `alert=page.locator(".bb-save-actions [role=alert]")`. The check verifies
 that rejection leaves storage unchanged. After the correction, the field
-error and its invalid state must be gone when the retry appears.
+error and its invalid state must clear before resubmission and stay clear
+when the retry appears.
+
+If the action changes its label, pass a locator for the visible retry,
+for example `retry=page.get_by_role("button", name="Retry save")`.
+Otherwise the check uses the original submit control. Keep the alert
+locator specific to the missing reply. A stale validation message and
+a second click on Save can conceal a broken retry handler.
 
 In separate disposable copies, write to the adjacent record and count a
 second commit on retry. Expect the stored record check to catch the first
