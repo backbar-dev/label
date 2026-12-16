@@ -154,6 +154,28 @@ async function render(pack, mode, view) {
     }
     if (controlsPage) {
       checkForm(d, visible, box, style, fail);
+      const sample = d.createElement('div');
+      sample.style.maxWidth = '272px';
+      sample.innerHTML = `<div class="bb-atlas-title"><h1>Harbour practice and introductory sessions</h1><img alt="" width="480" height="140"></div>
+        <div class="bb-records"><ul class="bb-record-rows"><li>
+        <a class="bb-record" href="#"><span class="bb-record-marker">04</span>
+        <span class="bb-record-text"><strong>East Harbour practice</strong><span class="bb-record-meta">Pier Hall · 3 places available</span></span></a>
+        </li></ul></div>`;
+      d.body.append(sample);
+      const row = sample.querySelector('.bb-record');
+      const ruled = style(row).borderTopWidth === '0px';
+      if (ruled !== (pack === 'atlas')) fail('Atlas row scope');
+      if (pack === 'atlas') {
+        const title = box(sample.querySelector('h1'));
+        const art = box(sample.querySelector('img'));
+        if (title.bottom > art.top || sample.scrollWidth > sample.clientWidth) fail('Atlas title or artwork overflow');
+        checkContrast(sample.querySelector('.bb-record-marker'), 'index number', fail);
+        const before = box(row);
+        row.setAttribute('aria-current', 'true');
+        row.querySelector('.bb-record-meta').textContent = 'North Pier · 3 places available';
+        if (box(row).height !== before.height) fail('Atlas row moved');
+      }
+      sample.remove();
       continue;
     }
     const controls = visible('#example :is(button,select,a),.screen-list a');

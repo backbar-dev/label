@@ -420,3 +420,59 @@ body:is(.bb-ui, .bb-engineering):has(dialog.bb-task[open]) { overflow: hidden; }
   padding: .75rem 1rem;
   font-size: 1rem;
 }
+
+/* Atlas AT1–5. Keep the illustration in flow so a long heading can wrap. */
+:is(.bb-ui, .bb-engineering)[data-pack="atlas"] .bb-atlas-title {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--bb-space-4);
+  padding-block: var(--bb-space-4); border-bottom: 4px double var(--brand-edge);
+}
+:is(.bb-ui, .bb-engineering)[data-pack="atlas"] .bb-atlas-title > h1 {
+  flex: 2 1 18rem; min-width: 0; margin: 0; overflow-wrap: anywhere;
+  color: var(--brand-primary); font: 500 clamp(2rem, 5vw, 4.5rem)/1.08 var(--brand-font-heading);
+}
+:is(.bb-ui, .bb-engineering)[data-pack="atlas"] .bb-atlas-title > img {
+  flex: 1 1 14rem; min-width: 0; max-width: 100%; height: clamp(5rem, 14vw, 11rem);
+  object-fit: contain; object-position: right bottom;
+}
+:is(.bb-ui, .bb-engineering)[data-pack="atlas"] .bb-record-rows {
+  gap: 0; border-block-start: 1px solid var(--brand-edge);
+}
+:is(.bb-ui, .bb-engineering)[data-pack="atlas"] .bb-record {
+  background: transparent; border: 0; border-block-end: 1px solid var(--brand-edge);
+  border-radius: 0; padding: var(--bb-space-4) var(--bb-space-3);
+}
+:is(.bb-ui, .bb-engineering)[data-pack="atlas"] .bb-record[aria-current="true"] {
+  background: var(--brand-surface); box-shadow: inset 4px 0 var(--brand-highlight);
+}
+:is(.bb-ui, .bb-engineering)[data-pack="atlas"] .bb-record:is(:hover, :focus-visible) {
+  background: var(--brand-surface-2);
+}
+:is(.bb-ui, .bb-engineering)[data-pack="atlas"] .bb-record-marker {
+  align-self: start; flex-basis: 2.6rem; padding: var(--bb-space-1) 0;
+  border-radius: 0; border-top: 3px solid; background: transparent;
+  color: var(--brand-primary); font: 600 1.125rem/1.2 var(--brand-font-body);
+  font-variant-numeric: tabular-nums; overflow-wrap: anywhere;
+}
+:is(.bb-ui, .bb-engineering)[data-pack="atlas"] .bb-record-text {
+  gap: var(--bb-space-1); overflow-wrap: anywhere;
+}
+:is(.bb-ui, .bb-engineering)[data-pack="atlas"] :is(.bb-record-text strong, .bb-record-detail > h2) {
+  font: 600 clamp(1.2rem, 2vw, 1.5rem)/1.22 var(--brand-font-heading);
+}
+:is(.bb-ui, .bb-engineering)[data-pack="atlas"] .bb-record-text strong {
+  text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .14em;
+}
+:is(.bb-ui, .bb-engineering)[data-pack="atlas"] .bb-record-detail {
+  border-color: var(--brand-edge); border-top-color: var(--brand-primary);
+  box-shadow: 4px 4px 0 var(--brand-rule);
+}
+:is(.bb-ui, .bb-engineering)[data-pack="atlas"] .bb-editor-marker {
+  color: var(--brand-primary); border-bottom: 1px solid var(--brand-rule);
+  padding-bottom: var(--bb-space-2);
+}
+@container bb-records (width < 24rem) {
+  :is(.bb-ui, .bb-engineering)[data-pack="atlas"] .bb-record {
+    padding-inline: var(--bb-space-2); gap: var(--bb-space-2);
+  }
+  :is(.bb-ui, .bb-engineering)[data-pack="atlas"] .bb-record-marker { flex-basis: 2rem; }
+}
