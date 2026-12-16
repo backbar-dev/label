@@ -335,6 +335,23 @@ Leave any other focused control alone. Avoid scrolling an already visible
 target. Test both outcomes, then go Back twice and check the query,
 selected filter and scroll position on each page.
 
+Start with a search that has one result. Type a different query that
+matches two records. Open the second record and use browser Back.
+Check the address, field, both rows and focus together. Try another
+live search to check that the page still has its scripts.
+
+For a search with a shareable URL, the app can use
+`history.replaceState` to keep the list entry in step with the results.
+Keep existing history state. Use the query and filters that produced
+the rows. The field may already contain a newer, pending query.
+Typing should not add a history entry for each letter.
+
+If the same URL serves a full page and an HTMX fragment, include
+`HX-Request` in the response’s `Vary` header on **both** responses.
+Keep any other fields already listed there. Otherwise Back can restore
+a cached fragment on its own. Check for the page heading and navigation
+as well as the results.
+
 Repeat with two identically titled rows in reverse order. A list refresh
 has no return target unless the request supplied one. A default record
 key used to render the page can make a newly mounted component take
@@ -515,6 +532,14 @@ the same submission token. A form control named `id` can mask `form.id`.
 Use `form.matches()` to identify the form in the app’s HTMX handlers.
 [Check the retry](../cmd/showcase/README.md#check-a-save-after-a-lost-reply)
 with both errors in sequence.
+
+Try the longest translated error at double text on a narrow phone.
+If reserving it leaves a large empty gap before the buttons, try the
+message after the actions. Keep it beside the field if moving it puts
+the explanation out of sight. Focus the invalid field and include the
+message in its `aria-describedby` alongside the hint. Check that a
+keyboard user can find the error, correct it and submit again. Keep
+short field errors beside the field where possible.
 
 When an error appears above the actions, reserve its space while the
 person corrects the field. Remove the error from the field’s description.
