@@ -82,3 +82,64 @@
   }
   :is(.bb-ui, .bb-engineering) .bb-list-flag::before { forced-color-adjust: none; background: CanvasText; }
 }
+
+/* Optional controls for narrowing the rows already on screen. */
+:is(.bb-ui, .bb-engineering) .bb-refine:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .75rem 1rem;
+  padding: 1rem;
+  margin-block: 1rem;
+  background: var(--brand-surface);
+  border: 1px solid var(--brand-edge, var(--brand-muted));
+  border-radius: var(--bb-control-radius, .75rem);
+}
+:is(.bb-ui, .bb-engineering) .bb-refine > label {
+  flex: 1 1 15rem;
+  min-width: 0;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  font-weight: 650;
+}
+:is(.bb-ui, .bb-engineering) .bb-refine input[type="search"] {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  min-height: 44px;
+  font-size: 1rem;
+}
+:is(.bb-ui, .bb-engineering) .bb-refine .bb-facet {
+  min-height: 44px;
+  border-radius: var(--bb-control-radius, .5rem);
+}
+:is(.bb-ui, .bb-engineering) .bb-refine .bb-facet::before { content: none; }
+:is(.bb-ui, .bb-engineering) .bb-refine .bb-facet[aria-pressed="true"] {
+  border-color: var(--brand-primary);
+  background: var(--brand-primary-tint);
+  box-shadow: inset 0 -4px var(--brand-primary);
+  font-weight: 750;
+}
+:is(.bb-ui, .bb-engineering) .bb-refine [role="status"] {
+  font-size: .875rem;
+  font-variant-numeric: tabular-nums;
+}
+:is(.bb-ui, .bb-engineering) .bb-refine button:focus-visible {
+  outline: 3px solid var(--brand-focus, var(--brand-highlight));
+  outline-offset: 3px;
+}
+:is(.bb-ui, .bb-engineering) .bb-refine [hidden] { display: none; }
+@media (max-width: 42rem) {
+  :is(.bb-ui, .bb-engineering) .bb-refine { padding: .75rem; gap: .5rem; }
+  :is(.bb-ui, .bb-engineering) .bb-refine .bb-facets { width: 100%; gap: .375rem; }
+  :is(.bb-ui, .bb-engineering) .bb-refine button.bb-facet {
+    width: auto;
+    gap: .375rem;
+    padding-inline: .5rem;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  :is(.bb-ui, .bb-engineering) .bb-refine .bb-facets > button { flex: 1 1 auto; }
+}
