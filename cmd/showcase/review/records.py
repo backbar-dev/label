@@ -158,3 +158,14 @@ def check_save_retry(page, *, field, submit, alert, confirmation, record_id,
     expect(confirmation).to_be_visible()
     expect(alert).to_be_hidden()
     verify("retry")
+
+
+def record_has_focus(page, record):
+    """Check the exact visible control, including after a results swap."""
+    _require_local(page)
+    if record.count() != 1:
+        return False
+    return record.is_visible() and record.evaluate(
+        """element => element.matches('a[href],button,[role=link],[role=button]') &&
+                      element === element.ownerDocument.activeElement"""
+    )
