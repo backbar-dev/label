@@ -439,6 +439,29 @@ second commit on retry. Expect the stored record check to catch the first
 defect and the write count to catch the second. Restore the fixture and
 repeat the passing case.
 
+## Check a conflicting save in a second tab
+
+Open the same record twice. Commit the first edit and drop its reply.
+Keep the first tab open. Take a copy of the stored values and write count
+before submitting a different draft in the second tab. Wait for the
+server to confirm the conflict there.
+
+```python
+from review.records import check_save_conflict
+
+check_save_conflict(
+    second, alert=second.get_by_role("alert"), message=fixture.conflict_message,
+    submit=second.locator("button[type=submit]"),
+    retry=second.get_by_role("button", name=fixture.retry_label),
+    retained=[(second.get_by_label("Note"), later_note)],
+    snapshot=fixture.snapshot, before=before,
+)
+```
+
+The later draft should remain available to copy. The stale form must
+stop offering submission. Check the first tab separately. Retry its
+original request and verify that the write count stays at one.
+
 ## Check the rendered Finder before opening a browser
 
 Run the host renderer on a list, an open editor and a confirmed save.

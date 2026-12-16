@@ -5,7 +5,7 @@ from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
-from .records import check_draft_retry, check_interrupted_decision, check_records, check_save_retry
+from .records import check_draft_retry, check_interrupted_decision, check_records, check_save_conflict, check_save_retry
 
 
 class RetryTest(unittest.TestCase):
@@ -76,6 +76,34 @@ class RetryTest(unittest.TestCase):
         for fault in ("write", "message", "attribute", "late", "silent"):
             with self.subTest(fault=fault), self.assertRaises(AssertionError):
                 self.exercise(fault)
+
+    def test_confirmed_conflict(self):
+        page = self.browser.new_page()
+        self.addCleanup(page.close)
+        page.goto(self.url)
+        page.set_content("""
+          <textarea>Later draft</textarea><button disabled>Save</button>
+          <p role="alert">Record changed</p>
+        """)
+        field = page.locator("textarea")
+        save = page.locator("button")
+        args = dict(alert=page.get_by_role("alert"), message="Record changed",
+                    submit=save, retry=page.get_by_role("button", name="Retry"),
+                    retained=[(field, "Later draft")], snapshot=lambda: ({"a": "First"}, 1),
+                    before=({"a": "First"}, 1))
+        check_save_conflict(page, **args)
+        with self.assertRaisesRegex(AssertionError, "storage"):
+            check_save_conflict(page, **dict(args, before=({"a": "First"}, 0)))
+        field.evaluate("e => e.inert = true")
+        with self.assertRaisesRegex(AssertionError, "inaccessible"):
+            check_save_conflict(page, **args)
+        field.evaluate("e => e.inert = false")
+        save.evaluate("e => e.disabled = false")
+        with self.assertRaisesRegex(AssertionError, "submission"):
+            check_save_conflict(page, **args)
+        save.evaluate("e => e.textContent = 'Retry'")
+        with self.assertRaisesRegex(AssertionError, "retry"):
+            check_save_conflict(page, **args)
 
     def test_interrupted_decision(self):
         page = self.browser.new_page(viewport={"width": 320, "height": 420})
