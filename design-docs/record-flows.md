@@ -135,6 +135,23 @@ Keep track of outstanding requests outside the replaceable editor.
 An editor can leave the page before its request finishes. Check recovery
 both in place and [after reopening](../cmd/showcase/README.md#retry-while-a-later-draft-exists).
 
+### Reopening a record before the reply
+
+A replacement form has its own submit button. Disabling the original
+button for the duration of the request leaves the new one available.
+Keep the outstanding request with the record key on the persistent
+ancestor. When mounting an editor, look up its key before enabling Save.
+Guard submission too, including Enter from the field. Other records
+can still be edited.
+
+When the request finishes, match both the record and the outstanding
+submission before changing anything. Handle completion even if the
+original form has left the document. On confirmation, give any later
+draft a fresh token. On a missing reply, keep the original submission
+available for recovery. The server still owns duplicate detection.
+
+[Try reopening while the save is held](../cmd/showcase/README.md#reopen-during-a-save).
+
 ### When the queue runs out
 
 A missing reply leaves the final decision unresolved for the person who

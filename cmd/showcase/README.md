@@ -563,3 +563,23 @@ Check the requests at the fixture too. The retry must carry the original
 record key, value and submission token. Explicitly save the later draft
 with a fresh token. Expect two writes in total and unchanged neighbours.
 Repeat after filtering the record out of the list and opening it again.
+
+## Reopen during a save
+
+In the [draft trial](#retry-while-a-later-draft-exists), hold the first
+request at the fixture **before** it writes. Start recording save requests
+before submitting. Type a later value, filter to zero results and open
+the same record again while the first request is still held.
+
+- Check that the later text is visible and Save is disabled. Press Enter
+  from the single-line field. Release the held request only after the
+  attempted submission. Inspect the whole request log for an extra save.
+  A server that rejects a duplicate can hide the mistake in a write count.
+- Deliver a confirmation. Check that the later text remains editable.
+  Save it explicitly. Expect the original value followed by the later
+  value, each written once with different tokens.
+- Repeat with a lost reply on either side of the write. Resolve the
+  original submission before saving the later text.
+- Between filtering and reopening, edit a neighbouring record without
+  saving it. Its Save action should remain available and its draft should
+  survive confirmation of the first record.
