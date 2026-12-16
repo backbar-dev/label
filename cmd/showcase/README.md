@@ -401,3 +401,46 @@ single edit field. Radio groups can repeat a name. Check visibility,
 returned values, focus and movement separately in the browser.
 
 Run `python3 -B -m unittest review.test_rendered` from this directory.
+
+## Compare Finder spacing and return focus
+
+Start with the same unselected records at 390 and 1280 pixels. Select the
+visible heading band and search form. An outer wrapper can touch the band
+even when the form inside has ample space. Measure the gap to the form
+separately from the search field's inset. Select the painted row, then
+its title and optional identifier. Use a left-to-right vertical list.
+
+```python
+from review.spacing import measure_spacing, spacing_findings
+
+report = measure_spacing(
+    page, heading="header", finder="form[role=search]", search="input[type=search]",
+    rows=".bb-record", marker=".bb-record-marker", title=".bb-record-text strong",
+)
+print(report)
+print(spacing_findings(report, min_heading_gap=8, max_title_fraction=1/3,
+                       max_marker_gap=64))
+```
+
+The example flags a gap below 8 CSS pixels, a title starting beyond
+one third of the row, or more than 64 pixels between a leading identifier
+and its title. Choose limits for the particular layout before reviewing
+fresh builds. Inspect the raw measurements alongside the screen. A trailing
+identifier has no leading gap. Larger gaps do not earn extra points.
+
+After a save, find the unique control by its role and accessible name.
+Include enough context to distinguish similar records. Allow the app to
+return automatically. Use the return action only if the editor remains
+open. Check the final focus on the control itself. The page body can
+contain the right text even when focus has been lost.
+
+```python
+from review.records import record_has_focus
+
+record = page.get_by_role("link", name=expected_name, exact=True)
+assert record_has_focus(page, record)
+```
+
+Pass the live locator so the check can find a replacement after a swap.
+Check the saved value, write count and retained filters separately.
+Run `python3 -B -m unittest review.test_spacing` with Playwright and Chromium.
