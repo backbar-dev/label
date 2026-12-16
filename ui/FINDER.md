@@ -482,7 +482,7 @@ with both errors in sequence.
 When an error appears above the actions, reserve its space while the
 person corrects the field. Remove the error from the field’s description.
 Keep the action in place as the reply arrives. Put the retry message
-below the actions. For two decisions, keep both button positions and
+below the actions. For two decisions, use a [button pair](CONTROLS.md#two-decisions-with-a-retry) and
 disable the alternative until the outcome is known. Leave room for the
 retry label. [Measure both buttons](../cmd/showcase/README.md#catch-movement-between-clicks) with
 `stationary` from correction through the missing reply.

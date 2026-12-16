@@ -46,6 +46,33 @@ and takes a dashed edge. An app must also stop a disabled link from navigating.
 Place several buttons in a `bb-button-row`, which wraps. Targets are at least 40px
 high, and 44px at widths up to 800px.
 
+### Two decisions with a retry
+
+Use `bb-button-pair` inside a form when exactly two actions are available
+and a missing reply can change one label. Put the retry text in `bb-retry-label`.
+Each button reserves space for the longer label even when the pair stacks.
+Only the visible span contributes to the button’s accessible name.
+
+```html
+<div class="bb-button-pair">
+  <button type="submit" class="bb-button bb-button--primary" name="decision" value="accept">
+    <span>{{.Accept}}</span>
+    <span class="bb-retry-label">{{.RetryAccept}}</span>
+  </button>
+  <button type="submit" class="bb-button" name="decision" value="return">
+    <span>{{.Return}}</span>
+    <span class="bb-retry-label">{{.RetryReturn}}</span>
+  </button>
+</div>
+```
+
+When the outcome is unknown and replay is safe, set `data-retry` on the
+chosen button and disable the other one. Keep both spans and the original
+submit value. Remove the attribute to restore the ordinary label.
+Keep the explanation close to the buttons and associate it with the
+retry using `aria-describedby`. Check that the message fits on screen
+at double text size. The app owns the submission token and recovery.
+
 ## Fields
 
 ```html
