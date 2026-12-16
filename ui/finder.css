@@ -501,12 +501,15 @@ body:is(.bb-ui, .bb-engineering):has(dialog.bb-task[open]) { overflow: hidden; }
 :is(.bb-ui, .bb-engineering)[data-pack="atlas"] .bb-record-finder {
   padding-block: var(--bb-space-4); border-top: 4px double var(--brand-edge);
 }
-:is(.bb-ui, .bb-engineering)[data-pack="chartroom"] .bb-record-finder :is(.bb-facet, .bb-button),
+:is(.bb-ui, .bb-engineering)[data-pack="chartroom"] .bb-record-finder > .bb-button,
 :is(.bb-ui, .bb-engineering)[data-pack="harbour-glass"] .bb-record-finder > .bb-button {
   border-radius: 2rem; padding-inline: var(--bb-space-4);
 }
+:is(.bb-ui, .bb-engineering)[data-pack="chartroom"] .bb-record-finder .bb-facet {
+  width: auto; border-radius: 2rem; padding-inline: var(--bb-space-3);
+}
 :is(.bb-ui, .bb-engineering)[data-pack="chartroom"] .bb-record-finder .bb-facet:has(input:checked) {
-  padding-inline: calc(var(--bb-space-4) - 1px);
+  padding-inline: calc(var(--bb-space-3) - 1px);
 }
 :is(.bb-ui, .bb-engineering)[data-pack="drydock"] .bb-record-finder :is(.bb-facet, .bb-button) {
   border-radius: 0;
@@ -524,4 +527,24 @@ body:is(.bb-ui, .bb-engineering):has(dialog.bb-task[open]) { overflow: hidden; }
 }
 :is(.bb-ui, .bb-engineering) .bb-record-workspace > form:has(> .bb-record-finder) {
   margin-block-end: var(--bb-space-4);
+}
+
+/* Chartroom keeps the queue in one column of aligned references. */
+:is(.bb-ui, .bb-engineering)[data-pack="chartroom"] .bb-record-rows {
+  gap: 0;
+}
+:is(.bb-ui, .bb-engineering)[data-pack="chartroom"] .bb-record {
+  padding: var(--bb-space-3);
+  border-radius: 0;
+}
+:is(.bb-ui, .bb-engineering)[data-pack="chartroom"] .bb-record-marker {
+  align-self: stretch; display: grid; place-items: center;
+  flex-basis: 3rem; background: var(--brand-surface-2);
+  border-radius: var(--brand-radius-s);
+}
+:is(.bb-ui, .bb-engineering)[data-pack="chartroom"] .bb-record[aria-current="true"] {
+  background: var(--brand-primary-tint);
+}
+:is(.bb-ui, .bb-engineering)[data-pack="chartroom"] .bb-record[aria-current="true"] .bb-record-marker {
+  background: var(--brand-primary); color: var(--brand-on-primary);
 }
