@@ -147,3 +147,12 @@ records the search field, trigger, selection and scroll position at three
 instants. A changed rectangle or missed selection fails the run.
 The synthetic event covers focus listeners. Also try real window switching,
 keyboard operation, slow responses and the [task review](../../design-docs/task-review.md).
+
+For a disposable list with local disclosures, add `--close-name Close`.
+Use the exact accessible name of the close button. Each `bb-result-row`
+needs a native toggle button with `aria-expanded` and `aria-controls`.
+The last collapsed row should have enough content to put Close below the fold.
+The check opens it with Enter, brings Close into view, then activates it.
+It compares the opener's identity, focus and rectangle. It also reopens the
+panel and tries Space on the same toggle. Use a fixture where these buttons
+only affect local display. The check leaves drafts untouched.
