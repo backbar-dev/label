@@ -22,6 +22,11 @@ class RetryTest(unittest.TestCase):
           const error = document.querySelector('p')
           const retry = document.querySelector('aside')
           window.state = [{one: 'A', two: 'B'}, 0]
+          field.oninput = () => {
+            if (window.fault === 'late') return
+            error.hidden = true
+            field.removeAttribute('aria-invalid')
+          }
           document.querySelector('button').onclick = () => {
             if (!field.value) {
               field.setAttribute('aria-invalid', 'true')
@@ -33,8 +38,9 @@ class RetryTest(unittest.TestCase):
               window.drop = false
               state[0].one = field.value
               state[1]++
-              if (window.fault !== 'message') error.hidden = true
-              if (window.fault !== 'attribute') field.removeAttribute('aria-invalid')
+              error.hidden = window.fault !== 'message'
+              if (window.fault === 'attribute') field.setAttribute('aria-invalid', 'true')
+              if (window.fault !== 'silent') document.querySelector('button').textContent = 'Retry'
               retry.hidden = false
               return
             }
@@ -57,6 +63,7 @@ class RetryTest(unittest.TestCase):
         check_save_retry(
             page, field=page.locator("input"), submit=page.locator("button"),
             alert=page.locator("aside"), confirmation=page.locator("strong"),
+            retry=page.get_by_role("button", name="Retry"),
             record_id="one", value="C", rejected="", error=page.locator("p"),
             snapshot=lambda: tuple(page.evaluate("window.state")),
             drop_reply=lambda: page.evaluate("window.drop = true"),
@@ -66,7 +73,7 @@ class RetryTest(unittest.TestCase):
         self.exercise()
 
     def test_detects_faults(self):
-        for fault in ("write", "message", "attribute"):
+        for fault in ("write", "message", "attribute", "late", "silent"):
             with self.subTest(fault=fault), self.assertRaises(AssertionError):
                 self.exercise(fault)
 

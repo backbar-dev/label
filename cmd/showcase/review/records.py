@@ -154,7 +154,7 @@ def check_live_search(page, *, search, results, rows, query):
 
 
 def check_save_retry(page, *, field, submit, alert, confirmation, record_id,
-                     value, snapshot, drop_reply, rejected=None, error=None):
+                     value, snapshot, drop_reply, rejected=None, error=None, retry=None):
     """Retry one committed edit on an isolated, in-memory local fixture."""
     _require_local(page)
     if (rejected is None) != (error is None):
@@ -185,6 +185,9 @@ def check_save_retry(page, *, field, submit, alert, confirmation, record_id,
         if snapshot() != (before, writes):
             raise AssertionError("A rejected edit changed storage")
     field.fill(value)
+    if error is not None:
+        expect(error).to_be_hidden()
+        expect(field).not_to_have_attribute("aria-invalid", "true")
     drop_reply()
     submit.click()
     expect(alert).to_be_visible()
@@ -194,7 +197,10 @@ def check_save_retry(page, *, field, submit, alert, confirmation, record_id,
         expect(error).to_be_hidden()
         expect(field).not_to_have_attribute("aria-invalid", "true")
     verify("lost reply")
-    submit.click()
+    action = submit if retry is None else retry
+    expect(action).to_be_visible()
+    expect(action).to_be_enabled()
+    action.click()
     expect(confirmation).to_be_visible()
     expect(alert).to_be_hidden()
     verify("retry")
