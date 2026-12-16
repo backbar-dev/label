@@ -88,6 +88,33 @@ Randomise the order and repeat each condition independently. Preserve
 the first submission before help. Save later corrections separately.
 A single round tests the procedure. It cannot establish a winner.
 
+### Check the host before assigning a brief
+
+Use a disposable task with the same host and editing limits. Keep the
+unseen brief separate. Give every author the same description of the
+available data, the expected behaviour and the files they can change.
+Verify these paths using only the files each author may edit.
+
+1. **Return without scripts.** Give two records the same title. Open the
+   second one and follow the app’s Back link. Check the filter and
+   [focus on the originating link](../cmd/showcase/README.md#check-a-native-return).
+   A query alone cannot distinguish the two records. For the partials,
+   supply the [return fields](../ui/FINDER.md#return-with-scripts-off)
+   in the host. Try removing the record before returning. Focus should
+   reach search.
+2. **Recover after a lost reply.** Use the actual form field names.
+   Reject a change, correct it and drop the successful reply after the
+   write. Check that the old error clears. Locate the retry action by
+   its accessible name and reach it by keyboard. Activate it and
+   [check the stored values and write count](../cmd/showcase/README.md#check-a-save-after-a-lost-reply).
+   Record a successful replay separately from a visible way to retry.
+
+If a path requires changing a locked file, correct the host or editing
+limits for all affected conditions before freezing the inputs. Keep
+diagnostic changes separate from author submissions. Report the number
+of builds that passed every required path. Count repeated browser runs
+under their original build.
+
 ### Record one observation per attempt
 
 | Stage | Keep alongside the build and fixture version |
