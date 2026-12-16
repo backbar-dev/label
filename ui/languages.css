@@ -481,7 +481,8 @@
   .atlas-review-state .atlas-cell-label { display:inline; margin-right:6px; }
   .atlas-library { padding-top:16px; }
   .atlas-library-tools { gap:12px; margin:16px 0 12px; }
-  .atlas-search-control { flex:1 0 100%; max-width:none; flex-direction:column; align-items:stretch; }
+  .atlas-search-control { flex:1 0 100%; max-width:none; flex-flow:column nowrap; align-items:stretch; }
+  .atlas-search-control input { width:100%; }
   .atlas-entry-detail { padding-inline:4px; }
 }
 
