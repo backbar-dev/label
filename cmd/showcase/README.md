@@ -218,3 +218,25 @@ The check fills one field and cancels the form. It expects the list to
 return with the same keys in the same order. Use a fixture that keeps all
 records in the page and returns directly to the list. Check persistence
 separately in the app. A hidden write can leave the visible rows unchanged.
+
+## Check live search spacing
+
+Use the [single-column field](../../ui/FINDER.md#live-search-in-a-narrow-column)
+above a short local list. Start with several records. Choose a query unique
+to one record. Count only matching rows. Keep the empty message in the same
+visible results container. Both the field and results span the same column.
+
+```python
+from review.records import check_live_search
+
+check_live_search(
+    page,
+    search=page.locator("#search"),
+    results=page.locator("#records"),
+    rows=page.locator("#records a"),
+    query="East Harbour",
+)
+```
+
+This checks focus, field size, position and clearance after filtering.
+Inspect the focus outline against the selected row as well.

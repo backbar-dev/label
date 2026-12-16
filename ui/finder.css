@@ -365,3 +365,19 @@ body:is(.bb-ui, .bb-engineering):has(dialog.bb-task[open]) { overflow: hidden; }
   border-end-start-radius: var(--bb-refine-radius, var(--bb-control-radius));
   border-end-end-radius: var(--bb-refine-radius, var(--bb-control-radius));
 }
+
+/* A live search and its results stay in separate, stable layout slots. */
+:is(.bb-ui, .bb-engineering) .bb-finder > .bb-field.bb-live-search {
+  align-items: stretch;
+  gap: var(--bb-space-2);
+  margin: 0;
+}
+:is(.bb-ui, .bb-engineering) .bb-finder > .bb-live-search > input[type="search"] {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  min-height: 3rem;
+  font-size: 1rem;
+  padding-inline: .875rem;
+}
