@@ -52,6 +52,9 @@ not invent settings or silently drop pack preferences.
    Record the spacing/padding checks and any corrections before extending the
    pattern to more screens; include state changes, wrapped labels and focus.
    Compare the result with its brief and preserve the first render and findings.
+   For a new language, [compare one task across packs](../cmd/showcase/README.md#compare-one-task-across-packs).
+   Hide decorative art and remove colour for one pass. If the closest pack
+   already gives the same hierarchy, spacing and shapes, consider a variant.
    Show alternatives side by side when a meaningful owner choice remains; routine
    spacing corrections do not need a new approval round.
 4. **Try a second, harder screen.** Change the demands: an event and first-visit
