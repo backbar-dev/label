@@ -10,6 +10,8 @@
   --bb-space-5: 1.5rem;
   --bb-space-6: 2rem;
 }
+/* Let a long word wrap in the page title. App rules take precedence. */
+:where(.bb-ui > header > h1) { overflow-wrap: anywhere; }
 :is(.bb-ui, .bb-engineering) *, :is(.bb-ui, .bb-engineering) *::before, :is(.bb-ui, .bb-engineering) *::after { box-sizing: border-box; }
 :is(.bb-ui, .bb-engineering) :focus-visible { outline: 3px solid var(--brand-focus, var(--brand-highlight)); outline-offset: 3px; }
 :is(.bb-ui, .bb-engineering) .bb-button { display: inline-flex; justify-content: center; align-items: center; gap: .45rem; min-height: 40px; padding: .5rem .85rem; border: 1px solid var(--brand-rule); border-radius: var(--bb-control-radius); background: var(--brand-surface); color: var(--brand-ink); font: inherit; font-size: .82rem; font-weight: 550; max-width: 100%; white-space: normal; overflow-wrap: anywhere; text-align: center; text-decoration: none; box-shadow: none; }

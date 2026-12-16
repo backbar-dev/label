@@ -304,6 +304,13 @@ async function render(pack, mode, view) {
       sample.querySelector('.bb-record-workspace').prepend(heading);
       if (heading.scrollWidth > heading.clientWidth || sample.scrollWidth > sample.clientWidth)
         fail('record workspace heading overflow');
+      const masthead = d.createElement('header');
+      masthead.style.width = '272px';
+      masthead.append(heading);
+      d.body.append(masthead);
+      if (heading.scrollWidth > heading.clientWidth || masthead.scrollWidth > masthead.clientWidth)
+        fail('page heading overflow');
+      masthead.remove();
       sample.remove();
       continue;
     }
