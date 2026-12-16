@@ -132,6 +132,10 @@ Chrome. The test fetches the viewer's HTML and loads its stylesheets and
 fonts in a browser. Six designs, two views, two colour modes and four
 widths give 96 layouts. The controls and finder page adds 56 checks for
 spacing, sizing, contrast and sideways scrolling across the same six designs plus Backbar.
+Each controls check also renders the shared finder, list and editor partials
+in a narrow column. It changes the filter, shows the retry message and
+checks that the controls hold their positions. Run the separate
+[frame check](#catch-movement-between-clicks) to catch temporary movement.
 
 | Fault | What the browser compares |
 | --- | --- |
