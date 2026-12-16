@@ -56,3 +56,29 @@ class SpacingTest(unittest.TestCase):
             page.reload()
             self.assertEqual(inspect(), [])
             browser.close()
+
+    def test_record_error_keeps_field_and_action_still(self):
+        ui = Path(__file__).resolve().parents[3] / "ui"
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch()
+            page = browser.new_page(viewport={"width": 390, "height": 844})
+            page.set_content("""
+                <main class="bb-ui"><div class="bb-record-detail">
+                  <label class="bb-field">Reason<textarea rows="3"></textarea></label>
+                  <button>Return</button>
+                </div></main>
+            """)
+            page.add_style_tag(path=ui.parent / "brands/atlas/brand.css")
+            for name in ("common", "controls", "finder"):
+                page.add_style_tag(path=ui / (name + ".css"))
+            field = page.locator("textarea")
+            action = page.locator("button")
+            for colors in ("none", "active"):
+                page.emulate_media(forced_colors=colors)
+                before = field.bounding_box(), action.bounding_box()
+                field.evaluate("e => e.setAttribute('aria-invalid', 'true')")
+                self.assertEqual(field.evaluate("e => getComputedStyle(e).borderTopWidth"), "2px")
+                self.assertEqual((field.bounding_box(), action.bounding_box()), before)
+                field.evaluate("e => e.removeAttribute('aria-invalid')")
+                self.assertEqual((field.bounding_box(), action.bounding_box()), before)
+            browser.close()
