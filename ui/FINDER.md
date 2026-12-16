@@ -435,24 +435,25 @@ Test from a later row near the top of the screen as well as the first row.
 
 ### Return with scripts off
 
-For a full page return, include the originating record key and the
-filters in the return URL. Match that key against the filtered rows.
-Two rows can share a title. In the app’s copy of `_record-rows.html`,
-add this condition inside the opening link tag if each row supplies
-a boolean `ReturnFocus`.
+Include the originating record key and filters in the Back link.
+Match the key against the filtered rows on the server. Two rows can
+share a title.
+
+For Go templates, add these definitions to the app’s page template.
+The shared partials leave both blocks empty by default.
 
 ```go-html-template
-{{if and (not $.Detail) .ReturnFocus}} autofocus{{end}}
+{{define "bb-record-row-focus"}}{{if .ReturnFocus}} autofocus{{end}}{{end}}
+{{define "bb-record-search-focus"}}{{if .ReturnSearch}} autofocus{{end}}{{end}}
 ```
 
-Set ReturnFocus only on the matching row for that explicit return.
-Leave it false on initial loads, searches and fragment swaps. If the
-record has left the list, return focus to the search field instead.
-For example, set `Finder.ReturnSearch` only on a full return with an
-origin key, no open detail and no matching row. In the app’s copy of
-`_record-finder.html`, put `{{if .ReturnSearch}} autofocus{{end}}`
-inside the search input tag. Check that a remaining row with the same
-title stays unselected. Repeat with scripts off.
+Supply a Boolean `ReturnFocus` on each row and `ReturnSearch` on
+the Finder. Set both to false for initial loads, searches, open
+editors and HTMX fragments. On a full page return, set `ReturnFocus`
+only on the matching row. If that row has left the filtered list,
+set `ReturnSearch` instead. Check that another row with the same title
+stays unselected. Repeat with scripts off.
+
 Keep only one autofocus target. A fragment link can scroll an already
 visible row to the top. [Check both focus and position](../cmd/showcase/README.md#check-a-native-return)
 on a list longer than the screen.

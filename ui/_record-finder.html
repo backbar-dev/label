@@ -1,7 +1,7 @@
 <div class="bb-record-finder">
   <label class="bb-field">
     <span>{{.SearchLabel}}</span>
-    <input type="search" name="q" value="{{.Query}}">
+    <input type="search" name="q" value="{{.Query}}"{{block "bb-record-search-focus" .}}{{end}}>
   </label>
   {{if .Filters}}
   <fieldset class="bb-field">
