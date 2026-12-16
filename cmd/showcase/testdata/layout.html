@@ -243,6 +243,18 @@ async function render(pack, mode, view) {
       last.scrollIntoView({block:'end', behavior:'instant', container:'nearest'});
       const room = box(viewport).bottom - box(last).bottom;
       if (room < 6 || room > 9) fail('decision outline clearance ' + room);
+      const editor = sample.querySelector('.bb-record-detail').cloneNode(true);
+      viewport.replaceChildren(editor);
+      editor.style.paddingBlock = '260px';
+      const back = editor.querySelector('.bb-record-back');
+      const field = editor.querySelector('.bb-field input');
+      for (const control of [back, field]) {
+        control.scrollIntoView({block:'end', behavior:'instant', container:'nearest'});
+        if (box(viewport).bottom - box(control).bottom < 6) fail('clipped record focus outline');
+        control.scrollIntoView({block:'start', behavior:'instant', container:'nearest'});
+        if (box(control).top - box(viewport).top < 6) fail('clipped record focus outline');
+      }
+      if (box(field.closest('label')).top < box(viewport).top) fail('clipped record field label');
       viewport.remove();
       const layout = sample.querySelector('.bb-record-layout');
       layout.removeAttribute('data-open');

@@ -397,7 +397,7 @@ body:is(.bb-ui, .bb-engineering):has(dialog.bb-task[open]) { overflow: hidden; }
 :is(.bb-ui, .bb-engineering) .bb-record-meta { color: var(--brand-muted); font-variant-numeric: tabular-nums; }
 :is(.bb-ui, .bb-engineering) .bb-record-detail { justify-items: stretch; border-top: 4px solid var(--brand-primary); }
 :is(.bb-ui, .bb-engineering) .bb-record-detail > :is(h1, h2, h3, p, form) { margin: 0; min-width: 0; }
-:is(.bb-ui, .bb-engineering) .bb-record-detail > .bb-record-back { justify-self: start; }
+:is(.bb-ui, .bb-engineering) .bb-record-detail > .bb-record-back { justify-self: start; scroll-margin: 8px; }
 @container bb-records (width < 46rem) {
   :is(.bb-ui, .bb-engineering) .bb-record-layout[data-open] > .bb-record-list { display: none; }
 }
@@ -416,6 +416,8 @@ body:is(.bb-ui, .bb-engineering):has(dialog.bb-task[open]) { overflow: hidden; }
 }
 :is(.bb-ui, .bb-engineering) .bb-record-detail .bb-field { gap: var(--bb-space-3); margin-bottom: var(--bb-space-5); }
 :is(.bb-ui, .bb-engineering) .bb-record-detail .bb-field :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"]), select, textarea) {
+  /* Leave room for the field label above and the focus outline on every edge. */
+  scroll-margin: 4rem 8px 8px;
   min-height: 3rem;
   padding: .75rem 1rem;
   font-size: 1rem;
