@@ -116,6 +116,18 @@ async function check(pack, width, dark) {
   const after = rect(search);
   assert(before.width > 0 && before.width === after.width && before.x === after.x, 'filter moved search');
   assert(d.documentElement.scrollWidth <= width, 'filter overflow');
+  // The space inside the app decides whether the list stays beside the detail.
+  d.body.innerHTML = `<div class="bb-records"><div class="bb-record-layout" data-open>
+    <div class="bb-record-list"><a class="bb-record" href="#">
+      <span class="bb-record-marker">06</span><span class="bb-record-text">${'East'.repeat(60)}</span>
+    </a></div>
+    <div class="bb-record-detail"><a class="bb-record-back bb-button" href="#">Back</a></div>
+  </div></div>`;
+  const list = one('.bb-record-list'), back = one('.bb-record-back');
+  const wide = rect(one('.bb-records')).width >= 46 * parseFloat(style(d.documentElement).fontSize);
+  assert((rect(list).width > 0) === wide && (rect(back).width > 0) !== wide, 'record return');
+  one('.bb-record-layout').removeAttribute('data-open');
+  assert(rect(list).width > 0 && d.documentElement.scrollWidth <= width, 'long record');
   // Load the viewer styles only after the standalone app checks.
   const sheet = d.createElement('link');
   sheet.rel = 'stylesheet';

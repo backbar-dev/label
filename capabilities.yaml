@@ -61,12 +61,12 @@ capabilities:
     docs: [ui/SYMBOLS.md, CONTRACT.md, design-docs/what-a-pack-holds.md]
 
   - id: label.finder
-    name: Finder for long lists
+    name: Finder for lists and record details
     kind: capability
-    summary: An opt-in stylesheet draws one list pattern with a search box, counted filters, a count line, a table grid that stacks into labelled lines on a narrow screen, and page links, with no script and no sideways scrolling.
+    summary: Finder supplies search, filters and a responsive table for long lists. Short lists can share a row template across Go and Hugo and show an editor beside the list in an app.
     aka: [list, table, search and filter, facets, pager]
-    code: [ui/finder.css, ui/common.css, cmd/showcase/assets/controls.html]
-    tests: [brands_test.go]
+    code: [ui/_records.html, ui/_record-rows.html, ui/finder.css, ui/common.css, cmd/showcase/assets/controls.html]
+    tests: [brands_test.go, records_test.go]
     docs: [ui/FINDER.md]
 
   - id: label.collection-trial

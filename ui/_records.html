@@ -1,0 +1,16 @@
+{{define "bb-records"}}
+<div class="bb-records">
+  <div class="bb-record-layout"{{if .Detail}} data-open{{end}}>
+    <div class="bb-record-list">
+      {{block "bb-record-tools" .}}{{end}}
+      {{template "_record-rows.html" .}}
+    </div>
+    {{with .Detail}}
+    <div class="bb-record-detail">
+      <a class="bb-record-back bb-button" href="{{$.BackURL}}">{{$.BackLabel}}</a>
+      {{template "bb-record-content" .}}
+    </div>
+    {{end}}
+  </div>
+</div>
+{{end}}
