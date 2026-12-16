@@ -273,12 +273,24 @@ Set `data-pack` to the pack name on the `bb-ui` root.
 <div class="bb-record-workspace">
   <form method="get" action="/records" hx-get="/records"
         hx-target="#records" hx-sync="this:replace"
-        hx-swap="innerHTML show:none focus-scroll:false">
+        hx-swap="innerHTML settle:0ms show:none focus-scroll:false">
     {{template "_record-finder.html" .Finder}}
   </form>
   <div id="records">{{template "bb-records" .}}</div>
 </div>
 ```
+
+When results contain boosted links, the search form controls when HTMX
+attaches their handlers. A visible link can still follow its ordinary URL
+during the settle delay and lose a draft held in memory. Use zero settle
+time on the search swap as well as the [editor swap](../design-docs/record-flows.md#return-to-an-edit-after-a-server-update)
+when neither needs a transition.
+
+Test with a draft open. Filter to zero results, then bring the record
+back. Press Enter on its link as soon as it appears. Check that the
+request carries `HX-Request`, the document stays mounted and the field
+contains the draft. Waiting for `htmx:afterSettle` before pressing Enter
+would miss the gap.
 
 [Check the rendered page and fragment](../cmd/showcase/README.md#check-the-rendered-finder-before-opening-a-browser)
 before testing interactions. Give any illustration above the form explicit
