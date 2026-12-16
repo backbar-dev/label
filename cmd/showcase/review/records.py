@@ -58,6 +58,27 @@ def check_records(page, *, first, second, detail, field, search, edit=None,
     """Take live Playwright locators. Only use a fixture with local edits."""
     _require_local(page)
 
+    # Compare document coordinates so scrolling a long list into view
+    # cannot conceal a layout change or look like one.
+    controls = (("search", search), ("first row", first), ("second row", second))
+
+    def position(control):
+        return control.evaluate("""el => {
+            const r = el.getBoundingClientRect()
+            return [r.left + scrollX, r.top + scrollY, r.width, r.height]
+        }""")
+
+    def assert_stable():
+        for (name, control), original in zip(controls, baseline):
+            if control.is_visible():
+                if any(abs(a - b) > 1 for a, b in zip(position(control), original)):
+                    raise AssertionError(f"Record detail moved or resized the {name}")
+
+    for _, control in controls:
+        expect(control).to_be_visible()
+    page.evaluate("document.fonts.ready")
+    baseline = [position(control) for _, control in controls]
+
     def open_record(row):
         # Playwright may move the page to reach the row before the click.
         row.scroll_into_view_if_needed()
@@ -69,6 +90,7 @@ def check_records(page, *, first, second, detail, field, search, edit=None,
         delta = page.evaluate("scrollY") - start
         if abs(delta) > 1:
             raise AssertionError(f"Opening the record moved the page by {delta}px")
+        assert_stable()
         if edit is not None and edit.is_visible():
             edit.click()
         expect(field).to_be_visible()
@@ -80,6 +102,7 @@ def check_records(page, *, first, second, detail, field, search, edit=None,
             # Wait before scrolling to another row or starting a search.
             expect(first).to_be_visible()
             expect(second).to_be_visible()
+            assert_stable()
 
     drafts = [(control, "draft-" + uuid4().hex) for control in (field, *extra_fields)]
     open_record(first)
