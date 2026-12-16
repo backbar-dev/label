@@ -70,6 +70,42 @@ def stationary(page, **selectors):
         raise AssertionError(f"Movement in CSS pixels or missing controls: {result}")
 
 
+@contextmanager
+def filter_update(page, *, results, **controls):
+    """Watch for unwanted focus in the results during a local toolbar action."""
+    _require_local(page)
+    observer = page.evaluate_handle("""selector => {
+        function region() {
+            const matches = document.querySelectorAll(selector);
+            if (matches.length !== 1) throw Error("Choose one results container");
+            return matches[0];
+        }
+        region();
+        let entered = false;
+        function record(event) {
+            if (event.target.closest(selector)) entered = true;
+        }
+        document.addEventListener("focusin", record, true);
+        return () => {
+            document.removeEventListener("focusin", record, true);
+            const current = region();
+            return entered || current.contains(document.activeElement);
+        };
+    }""", results)
+    try:
+        with stationary(page, **controls):
+            yield
+    finally:
+        try:
+            entered = observer.evaluate("stop => stop()")
+        except Error as exc:
+            raise AssertionError("Expected the same page and one results container") from exc
+        finally:
+            observer.dispose()
+    if entered:
+        raise AssertionError("Filtering moved focus into the results")
+
+
 def check_finder(page):
     """Toggle a local filter without submitting the showcase form."""
     choice = '.bb-finder input[value="instructors"]'

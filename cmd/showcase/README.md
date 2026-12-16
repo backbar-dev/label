@@ -194,6 +194,28 @@ Leave expanding content out of the measured set. Check its intended result
 and focus separately. For a full navigation, compare the return position
 instead. This check only covers frames sampled during a same-page action.
 
+## Keep focus out of filtered results
+
+Use this check when the search form stays outside the results. Start
+with several rows. Place the submit button near the bottom of the
+viewport. Choose a query with one result. Wait for the app to finish
+its update inside the check.
+
+```python
+from playwright.sync_api import expect
+from review.movement import filter_update
+
+with filter_update(page, results="#records", search="#q", submit="#apply"):
+    page.locator("#apply").click()
+    expect(page.locator("#records .bb-record")).to_have_count(1)
+```
+
+Use one CSS selector for the results container. Keep the container
+present for empty results too. The check watches focus events through
+the swap, even when the row fits and the page stays still. Repeat with
+the keyboard and a pointer in Chromium and WebKit. Check an explicit
+return separately. That action should focus the originating row.
+
 ## Check single-choice Finder buttons
 
 Run `python3 review/facets.py http://127.0.0.1:8080/requests` from this
