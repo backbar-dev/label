@@ -8,6 +8,9 @@ weight: 11
 
 ## Give the author one job
 
+For a list or form, [choose a record flow](record-flows.md).
+Start with the layout and controls for one decision.
+
 Supply the audience, the outcome, real or fictional records, the chosen
 [language](design-languages.md) and the supported actions. Name the facts
 that must survive a return. Keep the reviewer's route private.
