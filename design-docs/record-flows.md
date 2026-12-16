@@ -37,6 +37,18 @@ the routes, permissions, wording and storage.
 | Remove | [Danger action](../ui/CONTROLS.md#buttons) beside the named record | Show the consequence before commitment. Focus the next row after removal, or the list heading when empty. | Cancel once. Check that the same record stays selected. Then remove the last result. |
 | Change several | [Choices](../ui/CONTROLS.md#fields) and a selection count | Identify the affected set before applying the change. Show which rows still need attention. | Change the filter. Check that hidden records cannot enter the action unnoticed. |
 
+## Keep a new draft separate
+
+Open an empty form from the list. Keep the draft outside the saved rows
+until the save succeeds. On a phone, cancelling creation returns to the
+list. Cancelling an edit returns to the existing record. Preserve the
+query on both paths. Return focus to the action that opened the form.
+
+Bind a record action when its control appears. An empty detail has no edit
+button. Check that the list loads before opening a record. Then try
+[cancelling a new record](../cmd/showcase/README.md#cancel-a-new-record)
+before and after a search.
+
 ## Hand the author a concrete brief
 
 > Two requests are titled Trolley wheel. Request 04 concerns the front

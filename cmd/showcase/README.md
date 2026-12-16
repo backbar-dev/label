@@ -193,3 +193,28 @@ The check measures vertical page movement after bringing the row into view.
 It allows one pixel for rounding. Check longer lists and scrolling panels
 separately. A phone can replace the list with the record and offer a return
 to the same row. Scrolling down to a panel can hide the way back.
+
+## Cancel a new record
+
+Use a fresh copy of the local fixture with a short, nonempty list. Choose
+row locators that include every record, even an untitled one. Each row
+needs a stable key such as a record ID or a unique destination. A row
+number changes when the list changes.
+
+```python
+from review.records import check_cancel_create
+
+check_cancel_create(
+    page,
+    rows=page.locator("#records [data-id]"),
+    create=page.locator("#create"),
+    field=page.locator("#name"),
+    cancel=page.locator("#cancel"),
+    key="data-id",
+)
+```
+
+The check fills one field and cancels the form. It expects the list to
+return with the same keys in the same order. Use a fixture that keeps all
+records in the page and returns directly to the list. Check persistence
+separately in the app. A hidden write can leave the visible rows unchanged.
