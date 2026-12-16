@@ -31,7 +31,7 @@ the routes, permissions, wording and storage.
 
 | Task | Start with | Show the result | Try the interruption |
 |---|---|---|---|
-| Find and read | [Finder](../ui/FINDER.md#narrow-the-current-page) and a stable record reference | Keep the toolbar in place. Clear the detail when its row leaves the results. | Search to zero, clear the query and reopen the same record. |
+| Find and read | [Live search](../ui/FINDER.md#live-search-in-a-narrow-column) or [Finder filters](../ui/FINDER.md#narrow-the-current-page) and a stable record reference | Keep the toolbar in place. Clear the detail when its row leaves the results. | Search to zero, clear the query and reopen the same record. |
 | Create | [Fields](../ui/CONTROLS.md#fields) in an empty form | Show the saved reference. Explain when the active filter hides the new row. | Submit an invalid value. Keep the other values. Cancel and check that no row appeared. |
 | Edit | Prefilled fields and a [button row](../ui/CONTROLS.md#buttons) | Update the matching row after the save succeeds. Return focus to its edit action. | Edit two records in turn. Keep each draft with its own reference. Show a conflicting change alongside the draft. |
 | Remove | [Danger action](../ui/CONTROLS.md#buttons) beside the named record | Show the consequence before commitment. Focus the next row after removal, or the list heading when empty. | Cancel once. Check that the same record stays selected. Then remove the last result. |

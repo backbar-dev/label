@@ -74,3 +74,30 @@ def check_cancel_create(page, *, rows, create, field, cancel, key):
     expect(rows).to_have_count(len(before))
     for row, record_id in zip(rows.all(), before):
         expect(row).to_have_attribute(key, record_id)
+
+
+def check_live_search(page, *, search, results, rows, query):
+    """Use a local list with an empty query and one unique match."""
+    _require_local(page)
+    expect(search).to_have_value("")
+    initial = rows.count()
+    if initial < 2:
+        raise ValueError("Start with several records")
+    start = None
+    for value, count in [("", initial), (query, 1), (uuid4().hex, 0), ("", initial)]:
+        search.fill(value)
+        expect(rows).to_have_count(count)
+        expect(search).to_be_focused()
+        expect(results).to_be_visible()
+        box = search.bounding_box()
+        slot = results.bounding_box()
+        if box is None or slot is None:
+            raise AssertionError("Keep the field and result slot visible")
+        if box["height"] < 44 or box["width"] < slot["width"] - 1:
+            raise AssertionError("Search needs a full column and a 44px target")
+        if slot["y"] - box["y"] - box["height"] < 15:
+            raise AssertionError("Leave a clear gap before results, including empty results")
+        if start is None:
+            start = box
+        if any(abs(box[key] - start[key]) > 1 for key in start):
+            raise AssertionError("Live filtering moved or resized the search field")

@@ -79,6 +79,7 @@ line beneath the main cell's name holds the second detail, such as an address.
 | Class | Holds |
 |---|---|
 | `bb-finder` | The whole pattern. |
+| `bb-live-search` | A full-width search field above live results. Use with `bb-field` directly inside `bb-finder`. |
 | `bb-finder-search` | The search form. It holds a `bb-field` from [`controls.css`](CONTROLS.md) and a button. |
 | `bb-facets`, `bb-facet` | The list of filters, and one filter. |
 | `bb-facet-label`, `bb-facet-count` | A filter's label and its true count. |
@@ -214,3 +215,26 @@ Test by returning from a record, pressing a facet, restoring window focus
 and releasing the pointer. Check that the facet toggles once, the toolbar
 stays put and no list request fires. Repeat with zero matches and a narrow
 viewport. Test keyboard activation and Back separately.
+
+## Live search in a narrow column
+
+Put the field and the results inside the same Finder. The field keeps the
+label close to the input. The Finder leaves a separate gap before the
+first result, including when that row is selected. Load common.css,
+controls.css and finder.css under a bb-ui root.
+
+```html
+<div class="bb-finder">
+  <div class="bb-field bb-live-search">
+    <label for="people-search">Find a person</label>
+    <input type="search" id="people-search" aria-controls="people-results">
+  </div>
+  <div id="people-results"></div>
+</div>
+```
+
+Keep the field mounted. Replace only the contents of people-results.
+Leave the empty state in that slot. Tab to the input and test several,
+one, zero and restored matches. Check the entire focus ring, the gap
+above the first result and the position of the caret. A selected row's
+tint must end clear of the ring.
