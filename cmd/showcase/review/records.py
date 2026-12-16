@@ -201,3 +201,15 @@ def check_rejection(page, *, field, error, value):
         raise AssertionError("Reference the visible correction")
     for control in (field, error):
         expect(control).to_be_in_viewport(ratio=1)
+
+
+def check_interrupted_decision(page, *, alert, retry, alternative, empty, confirmation):
+    """Inspect the last decision while its outcome is unknown to the user."""
+    _require_local(page)
+    expect(alert).to_be_visible()
+    expect(retry).to_be_visible()
+    expect(retry).to_be_enabled()
+    expect(empty).to_be_hidden()
+    expect(confirmation).to_be_hidden()
+    if alternative.is_visible() and alternative.is_enabled():
+        raise AssertionError("A competing decision is still available during retry")

@@ -513,3 +513,27 @@ check_rejection(page, field=field, error=page.locator("#email-error"), value=dra
 Keep the long hint in the example. Verify the correction appears before
 the hint on screen and in the accessible description. Check storage
 separately. Repeat with scripts off.
+
+## Check an interrupted decision
+
+Start with an empty local queue. Check that the empty message appears
+without a retry or a confirmation. Add one pending record. Submit a
+decision with a reason and have the fixture drop the response after
+committing it. Wait for the app to finish handling the lost reply.
+
+```python
+from review.records import check_interrupted_decision
+
+check_interrupted_decision(
+    page, alert=page.locator("#retry-message"), retry=page.locator("#return"),
+    alternative=page.locator("#accept"), empty=page.locator(".bb-empty"),
+    confirmation=page.locator(".bb-editor-saved"),
+)
+```
+
+Use stable locators for the two actions even when their labels change.
+The alternative can be absent, hidden or disabled. Verify the original
+reason and retry with the keyboard. Count one write to the correct
+record. Return to the empty queue and reopen the saved decision from
+history. Check that the reason is still there and the count is unchanged.
+Repeat with a long unbroken title at phone width and reduced motion.
