@@ -112,3 +112,31 @@ carry and which repeats the text of that column's `th`. A cell without
 and are never truncated, and the page does not scroll sideways at 320px.
 At about 400px the facets take a full row each and nothing is clipped. Targets are at least 44px at widths up to 800px.
 Forced colours keep the chosen filter's thick edge and the attention bar.
+
+## Narrow the current page
+
+Use `bb-refine` for optional controls that act on rows already loaded.
+Keep the Finder GET form and paging links intact. Leave all rows and links
+available when scripts are off. Reveal the controls once the app is ready.
+
+```html
+<div class="bb-refine" hidden>
+  <label>Search <input type="search" aria-controls="results"></label>
+  <div class="bb-facets" role="group" aria-label="Status">
+    <button type="button" class="bb-facet" aria-pressed="true">
+      All <span class="bb-facet-count">6</span>
+    </button>
+    <button type="button" class="bb-facet" aria-pressed="false">
+      Open <span class="bb-facet-count">4</span>
+    </button>
+  </div>
+  <span role="status">6 of 6 on this page</span>
+</div>
+```
+
+Keep the controls outside the results that HTMX replaces. The app can use
+Alpine to store the search and selected status. After each swap, apply the
+search to the new rows, count each status, then apply the selected status.
+Update the pressed states and announce how many rows remain. Keep a way to
+clear both choices when no rows match. Keep detail links usable as ordinary
+links and return focus to the control or the chosen detail after a swap.
