@@ -109,6 +109,28 @@ these cases against a disposable server and count writes.
 | Lose the reply after the write | Retrying the same submission leaves one write in total. |
 | Someone else corrects the record before retry | Show the current value and preserve the correction. |
 
+### When a search overlaps a save
+
+Delay the save, then change the search. Test each order of the replies.
+A confirmation can arrive while the old editor is still on screen.
+Check whether the search has changed since submission before replacing
+the panel or moving focus. The current editor may also contain a later
+draft. Clear only the draft the server confirmed. Keep a later edit
+separate from a retry of the original submission.
+
+Use the [filter check](../cmd/showcase/README.md#catch-a-late-editor)
+to catch a stale confirmation even if the newer results soon hide it.
+Repeat with a lost save reply. Reopen the record and check that retrying
+the original action cannot add another write.
+
+### When the queue runs out
+
+A missing reply leaves the final decision unresolved for the person who
+sent it. Keep the reason and offer the same action for retry when safe.
+Wait for confirmation before showing that the queue is empty.
+[Check the final decision](../cmd/showcase/README.md#check-an-interrupted-decision)
+and reopen the saved result from history.
+
 ## Keep a new draft separate
 
 Open an empty form from the list. Keep the draft outside the saved rows

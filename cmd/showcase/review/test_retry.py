@@ -5,7 +5,7 @@ from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
-from .records import check_save_retry
+from .records import check_interrupted_decision, check_save_retry
 
 
 class RetryTest(unittest.TestCase):
@@ -69,3 +69,27 @@ class RetryTest(unittest.TestCase):
         for fault in ("write", "message", "attribute"):
             with self.subTest(fault=fault), self.assertRaises(AssertionError):
                 self.exercise(fault)
+
+    def test_interrupted_decision(self):
+        page = self.browser.new_page()
+        self.addCleanup(page.close)
+        page.goto(self.url)
+        page.set_content("""
+            <p role="alert">Unknown outcome</p>
+            <button id="retry">Retry</button><button id="other" disabled>Other</button>
+            <aside hidden>Empty</aside><strong hidden>Saved</strong>
+        """)
+        args = dict(alert=page.get_by_role("alert"), retry=page.locator("#retry"),
+                    alternative=page.locator("#other"), empty=page.locator("aside"),
+                    confirmation=page.locator("strong"))
+        check_interrupted_decision(page, **args)
+        page.locator("#other").evaluate("button => button.disabled = false")
+        with self.assertRaisesRegex(AssertionError, "competing decision"):
+            check_interrupted_decision(page, **args)
+        page.locator("#other").evaluate("button => button.remove()")
+        check_interrupted_decision(page, **args)
+        for selector in ("aside", "strong"):
+            with self.subTest(selector=selector), self.assertRaises(AssertionError):
+                page.locator(selector).evaluate("node => node.hidden = false")
+                check_interrupted_decision(page, **args)
+            page.locator(selector).evaluate("node => node.hidden = true")
