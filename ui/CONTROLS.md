@@ -74,6 +74,7 @@ retry using `aria-describedby`. Check that the message fits on screen
 at double text size. Tab through both choices on a short screen. The
 pair leaves 8px of scroll margin for the 3px focus outline and its 3px
 offset. Check the outside edge of the ring as well as the button itself.
+If a sticky footer shares the pane, [check the ring against the footer](../cmd/showcase/README.md#check-a-focus-ring-above-a-sticky-footer).
 The app owns the submission token and recovery.
 
 ## Fields

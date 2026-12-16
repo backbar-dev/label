@@ -548,6 +548,27 @@ record. Return to the empty queue and reopen the saved decision from
 history. Check that the reason is still there and the count is unchanged.
 Repeat with a long unbroken title at phone width and reduced motion.
 
+## Check a focus ring above a sticky footer
+
+Tab to each choice in a short scrolling pane. Check again after a lost
+reply, before clicking or scrolling. Pass a control locator and CSS
+selectors for its nearest pane and the footer inside that pane.
+
+```python
+from review.movement import check_focus_ring
+
+check_focus_ring(page, control=action, pane=".decision-pane", footer="footer")
+```
+
+This checks the geometry of a CSS outline against the window, the
+pane’s inner edges and the footer rectangle. Use an untransformed pane.
+Check other overlays, contrast and shadow-based indicators separately.
+
+Reserve the footer’s occupied height with `scroll-padding-block-end`
+on the scroller. Leave a physical gap between the last action and the
+footer too. At the end of the scroll range, scroll padding alone cannot
+move the last action any farther.
+
 ## Retry while a later draft exists
 
 Use an isolated local server. Take a copy of the saved values and write

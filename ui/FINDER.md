@@ -335,6 +335,12 @@ Leave any other focused control alone. Avoid scrolling an already visible
 target. Test both outcomes, then go Back twice and check the query,
 selected filter and scroll position on each page.
 
+Repeat with two identically titled rows in reverse order. A list refresh
+has no return target unless the request supplied one. A default record
+key used to render the page can make a newly mounted component take
+focus back from the correct row. Activate the focused link and check
+the record it opens.
+
 In Hugo use `{{ partial "_record-finder.html" .Finder }}` only with a real
 GET endpoint. On a static site without search, use prebuilt category links
 and [the shared rows](_record-rows.html). Leave the unused controls out.
