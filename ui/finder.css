@@ -160,7 +160,8 @@
   min-height: 44px;
 }
 :is(.bb-ui, .bb-engineering) .bb-refine-meta > button[hidden] {
-  display: inline-flex;
+  /* Reserve reset width even with an app-wide [hidden] display reset. */
+  display: inline-flex !important;
   visibility: hidden;
 }
 :is(.bb-ui, .bb-engineering) .bb-refine:has(.bb-refine-meta) .bb-facets {

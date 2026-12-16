@@ -51,7 +51,7 @@ the pack. Keep a comfortable hit area when the text is short.
 At 320 × 740 the first record and a way to inspect it should be visible.
 Use one heading. Let masthead items wrap with flex and a gap. Avoid floats.
 Check that both lines stay inside the coloured band. Keep the search label
-beside or directly above its field. Cut repeated counts, decorative numbers, instructions that
+beside or directly above its field. Cut a placeholder that clips or repeats the label. Cut repeated counts, decorative numbers, instructions that
 repeat an action and invented steps. Let the pack shape the records themselves.
 Chartroom can pair rounded tonal rows with status chips. Drydock can align
 stamped references along a ruled work sheet with square edges.
