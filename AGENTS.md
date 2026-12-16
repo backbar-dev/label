@@ -10,6 +10,9 @@ The [Backbar charter](https://github.com/backbar-dev/machine/blob/main/docs/char
 
 [Writing for Backbar](https://github.com/backbar-dev/machine/blob/main/docs/writing.md) says how every document, rule and message is worded. Read it before writing prose that a person will read.
 
+For a list or form, [choose a record flow](design-docs/record-flows.md).
+Start with the layout and controls for one decision.
+
 For design work, start with [Creating and improving a design](design-docs/design-creation.md).
 Read the chosen pack's brief and existing project decisions, then use the relevant
 review guidance linked there. For artwork, also use

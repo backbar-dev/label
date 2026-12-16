@@ -1,0 +1,63 @@
+---
+title: Build a record screen
+summary: Choose a layout, assemble the controls and check the return to work.
+weight: 12
+---
+
+# Build a record screen
+
+Start with one decision the person makes often. Give the author one row
+from each table below, the chosen pack and two records with the same title.
+Keep the rest for later. A small app may only need a list and one form.
+
+## Choose what stays in view
+
+| Decision | Wide screen | Phone | Example |
+|---|---|---|---|
+| Which request needs a reply? | Keep the filtered queue beside the conversation. Align references and unread counts. | Open the thread in place of the queue. Return to the same reference and filter. | [Chartroom](whole-screen-references.md#chartroom--decide-which-request-to-handle) |
+| Which check remains on this item? | Put the equipment mark and numbered drawing beside the checks. Update the remaining count in the item list. | Keep the mark and next check together. Collapse the equipment chooser. | [Drydock](whole-screen-references.md#drydock--connect-the-drawing-to-the-work) |
+| Which value needs a correction? | Show the current value and its edit action together. | Open a short form immediately below the value. | [Fields](../ui/CONTROLS.md#fields) |
+
+Draw the selected state first. Cover the logo and remove colour. Ask a
+reader to point to the next decision. A coordinator should be able to
+compare two requests. A maintainer should be able to match a check to
+a part. If both screens still read as a list of titles, revise the layout.
+
+## Assemble one flow
+
+Use the pack stylesheet and the [shared scope](../ui/COMMON.md#tokens-and-scope).
+Copy the linked markup for the controls the app supports. The app supplies
+the routes, permissions, wording and storage.
+
+| Task | Start with | Show the result | Try the interruption |
+|---|---|---|---|
+| Find and read | [Finder](../ui/FINDER.md#narrow-the-current-page) and a stable record reference | Keep the toolbar in place. Clear the detail when its row leaves the results. | Search to zero, clear the query and reopen the same record. |
+| Create | [Fields](../ui/CONTROLS.md#fields) in an empty form | Show the saved reference. Explain when the active filter hides the new row. | Submit an invalid value. Keep the other values. Cancel and check that no row appeared. |
+| Edit | Prefilled fields and a [button row](../ui/CONTROLS.md#buttons) | Update the matching row after the save succeeds. Return focus to its edit action. | Edit two records in turn. Keep each draft with its own reference. Show a conflicting change alongside the draft. |
+| Remove | [Danger action](../ui/CONTROLS.md#buttons) beside the named record | Show the consequence before commitment. Focus the next row after removal, or the list heading when empty. | Cancel once. Check that the same record stays selected. Then remove the last result. |
+| Change several | [Choices](../ui/CONTROLS.md#fields) and a selection count | Identify the affected set before applying the change. Show which rows still need attention. | Change the filter. Check that hidden records cannot enter the action unnoticed. |
+
+## Hand the author a concrete brief
+
+> Two requests are titled Trolley wheel. Request 04 concerns the front
+> tyre. Request 06 concerns the rear axle. A coordinator needs to read
+> both and correct a note on 04. Only reading and editing are available.
+> Use Chartroom, Finder and the edit row above. Keep unsaved notes for
+> the life of this page. Show the phone return and the failed save.
+
+For an inspection, keep the two records. Give the maintainer a drawing
+and two reversible checks per trolley. Replace the conversation with
+the work sheet. Show progress for each trolley after switching twice.
+
+Use the [task review](task-review.md#score-the-observed-screen) at phone
+and desktop widths. Try a keyboard change while the field has focus.
+A replacement that drops focus or resets the caret fails the edit.
+An open detail below a full phone list can leave the person looking at
+an unchanged screen. Check the visible result immediately after activation.
+
+## Further reading
+
+[Carbon data tables](https://carbondesignsystem.com/components/data-table/usage/)
+show how selection changes the available actions.
+[GOV.UK check answers](https://design-system.service.gov.uk/patterns/check-answers/)
+shows how to return to an earlier answer with the value filled in.
