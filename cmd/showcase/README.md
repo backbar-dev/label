@@ -187,3 +187,9 @@ check_records(
 Playwright can scroll a field into view before typing. The check looks
 for the record heading in the viewport before that happens. A person
 still needs to judge whether the result is easy to recognise.
+
+Use a short fixture where opening a record should leave the page still.
+The check measures vertical page movement after bringing the row into view.
+It allows one pixel for rounding. Check longer lists and scrolling panels
+separately. A phone can replace the list with the record and offer a return
+to the same row. Scrolling down to a panel can hide the way back.
