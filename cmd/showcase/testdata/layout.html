@@ -175,6 +175,12 @@ async function render(pack, mode, view) {
       if (visible(rows).some(row => row.dataset.review !== 'needed')) fail('wrong review state');
       review.click();
       filter('', 5);
+      const library = d.querySelector('.atlas-library');
+      const root = d.documentElement;
+      const priorSize = root.style.fontSize;
+      root.style.fontSize = '200%';
+      if (library.scrollWidth > library.clientWidth) fail('catalogue overflow at double text size');
+      root.style.fontSize = priorSize;
       continue;
     }
     if (controlsPage) {

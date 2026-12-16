@@ -437,7 +437,7 @@
 [data-pack=atlas][data-view=workspace] .scene-atlas .workspace-screen { display:block; }
 .atlas-library { padding:24px 0 34px; }
 .atlas-library-head,.atlas-library-tools { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 18px; }
-.scene-atlas .atlas-library-head h2 { margin:0; font:500 clamp(1.65rem,3vw,2.65rem)/1.12 var(--brand-font-heading); letter-spacing:-.025em; }
+.scene-atlas .atlas-library-head h2 { margin:0; overflow-wrap:anywhere; font:500 clamp(1.4rem,3vw,2.65rem)/1.12 var(--brand-font-heading); letter-spacing:-.025em; }
 .atlas-library-head a { display:inline-flex; align-items:center; min-height:44px; font-size:.82rem; }
 .atlas-library-tools { justify-content:flex-start; gap:12px 24px; margin:20px 0 16px; font-size:.9375rem; }
 .atlas-search-control { flex:1 1 18rem; min-width:0; max-width:36rem; }
@@ -481,7 +481,8 @@
   .atlas-review-state .atlas-cell-label { display:inline; margin-right:6px; }
   .atlas-library { padding-top:16px; }
   .atlas-library-tools { gap:12px; margin:16px 0 12px; }
-  .atlas-search-control { flex:1 0 100%; max-width:none; flex-direction:column; align-items:stretch; }
+  .atlas-search-control { flex:1 0 100%; max-width:none; flex-flow:column nowrap; align-items:stretch; }
+  .atlas-search-control input { width:100%; }
   .atlas-entry-detail { padding-inline:4px; }
 }
 
