@@ -50,6 +50,40 @@ the layout. It cannot establish that a draft survives a server response.
 | Remove | [Danger action](../ui/CONTROLS.md#buttons) beside the named record | Show the consequence before commitment. Focus the next row after removal, or the list heading when empty. | Cancel once. Check that the same record stays selected. Then remove the last result. |
 | Change several | [Choices](../ui/CONTROLS.md#fields) and a selection count | Identify the affected set before applying the change. Show which rows still need attention. | Change the filter. Check that hidden records cannot enter the action unnoticed. |
 
+## Return to an edit after a server update
+
+For a short list with an editor in the same space, keep one container
+mounted. Let HTMX replace its contents with the list or form. Keep filters
+outside the swap. Use ordinary links and a POST form inside it.
+
+```html
+<main x-data="drafts" x-on:input="remember"
+      hx-boost="true" hx-target="this" hx-push-url="false"
+      hx-swap="innerHTML show:none focus-scroll:false">
+  <section x-init="mount" data-record="06">
+    <!-- The server renders the current form here. -->
+  </section>
+</main>
+```
+
+The app registers drafts with Alpine CSP. Its remember method keeps input
+by record ID and field name for this page. Each response includes a fresh
+section. Its mount method restores any draft, including an intentionally
+empty string. A visit to the list keeps the draft. Cancel discards only
+that record’s draft. Save clears it only after the server confirms success.
+
+For this in-place task, leave the URL alone. Give a destination that people
+need to bookmark its own URL. Keep focus visible after each swap. Focus
+the invalid field on rejection and the originating edit action on return.
+Use `focus({preventScroll: true})` only when the target is already in view.
+
+Try two records with the same title. Start edits on 06 and 04. Reopen 06,
+cancel and check the original value. Submit an empty required field and
+correct it. Save, then change the saved value in the fixture. Reopen 06.
+The later correction should appear and 04 should still have its draft.
+Repeat using Enter. With scripts off, check the ordinary edit, rejection,
+correction and return without assuming in-memory drafts survive navigation.
+
 ## Keep a new draft separate
 
 Open an empty form from the list. Keep the draft outside the saved rows
