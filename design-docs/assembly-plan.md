@@ -38,7 +38,8 @@ including empty, selected and failure states. Keep the type, colour,
 spacing, line, illustration and motion decisions with the pack. Keep an
 illustration only where it helps the person recognise or understand the work.
 
-Compare the same screen [without colour or artwork](../cmd/showcase/README.md#compare-one-task-across-packs).
+Keep a simple form familiar when the task calls for it. Judge the identity of
+the whole task. Compare the same screen [without colour or artwork](../cmd/showcase/README.md#compare-one-task-across-packs).
 Look at hierarchy, grouping, numbering and available actions. Repeat with
 a denser second task. If the two designs remain interchangeable, try a
 variant of the existing pack before adding a language.
@@ -63,22 +64,64 @@ can push later rows down. The opener should stay under the pointer.
 
 ## 4. Test what a smaller model can assemble
 
-Use separate clean sessions with the same model, time limit, brief, data,
-host and assets. Vary only what the author receives from Label.
+Decide what counts as an unaided first success before the first build.
+For an edit, the person must find the intended record, save once, see
+confirmation and return to the filtered list. Check the saved values on
+both records. Count a build that fails to start among the attempts.
 
-| Run | Material |
+| Run | Author | Material |
+| --- | --- | --- |
+| A | Small model | Pack tokens and typography |
+| B | Same small model | A plus shared component styles |
+| C | Same small model | B plus the search, row, layout and editor partials |
+| D | Same small model | C plus a working arrangement of those parts with form and draft hooks |
+| E | More capable model | The identical A kit |
+
+Compare adjacent small-model runs to estimate what each addition buys.
+Compare E with A to see how much the author matters with the same kit.
+Comparing D with E answers a purchasing question. Both the kit and author
+change, so that comparison alone cannot explain a difference.
+
+Use fresh sessions and a fixed time allowance. Keep the brief, host,
+assets, tools and data identical. Record the model version and settings.
+Randomise the order and repeat each condition independently. Preserve
+the first submission before help. Save later corrections separately.
+A single round tests the procedure. It cannot establish a winner.
+
+### Record one observation per attempt
+
+| Stage | Keep alongside the build and fixture version |
 | --- | --- |
-| A | Pack tokens and typography |
-| B | A plus shared component styles |
-| C | B plus the search, row, layout and editor partials |
+| Build | Minutes, cost if known, missing or invented data, overrides, build errors and help |
+| Task | Outcome, elapsed seconds, actions beyond the shortest valid path, page changes, prompts and lost work |
+| Recovery | Record key, number of writes, draft value, focus, scroll and peak displacement |
+| Correction | Minutes, cost, changed files, local overrides, retries and remaining defects |
 
-Repeat each condition independently. Preserve the first render before any
-coaching. Record missing or invented data, failed attempts, assistance,
-local overrides and time to completion. Ask someone who has not seen the
-brief to perform the task from an outcome alone. Hide the run labels and
-vary the order. Use the [four separate scores](task-review.md#score-the-observed-screen).
-A wrong write, lost draft, missed activation or inaccessible action blocks
-adoption regardless of the visual score.
+Use synthetic data. Mark unknowns explicitly. Time a person from seeing
+the task to recognising success. Record a timeout separately. Browser
+execution time measures the test. Only a person can report when the
+outcome became clear.
+
+Give representative users the goal alone. Hide the author and condition.
+Vary the order. Observe the first action before offering help. Keep the
+[four scores](task-review.md#score-the-observed-screen) separate.
+A wrong or duplicate write, lost draft, missed activation or inaccessible
+action blocks adoption. Report failures alongside successful timings.
+
+### Prove the checks can fail
+
+Start with a passing disposable fixture. Change one thing at a time.
+Require the intended assertion to fail. Restore the fixture and run it
+again. A broken setup gives no evidence about the assertion.
+
+| Temporary change | Evidence to check |
+| --- | --- |
+| Move a button for two frames | Peak displacement while the final position agrees |
+| Drop focus after a swap | Active element on return |
+| Clear a draft on close | Exact value on reopening that record |
+| Save the neighbouring record | Both stored values after reload |
+| Accept a repeated save twice | [Write count after a lost reply and retry](../cmd/showcase/README.md#check-a-save-after-a-lost-reply) |
+| Remove a link from the tab order | Keyboard path from the previous control |
 
 ## 5. Carry one improvement forward
 
@@ -87,7 +130,18 @@ a visual distinction in its pack and a retry rule in the app. Replay the
 original failure and a contrasting use before extending the fix. Record
 the version tested in the consumer and keep the previous pin for rollback.
 
-Repeat the cycle in this order, starting with the next gap a real app exposes.
+Keep development examples, regression fixtures and unseen tasks separate.
+Store unseen briefs and expected outcomes away from the author materials.
+Freeze the kit before opening a brief. Give a fresh author only the task
+and the assigned kit. Retire the brief into regression coverage after use.
+
+Report three outcomes separately. Did the original app improve? Did the
+same fix work in another use of the pattern? Did a new author succeed on
+an unfamiliar task without coaching? Claim transfer only for the last.
+
+Keep the simplest option that works. If partials increase correction time
+or obscure ordinary HTML, simplify or remove them. Add a shared arrangement
+when a second real task needs it. Use these questions as gaps arise.
 
 | Task | What to verify before moving on |
 | --- | --- |
