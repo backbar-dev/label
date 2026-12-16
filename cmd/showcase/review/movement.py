@@ -8,6 +8,32 @@ from .capture import PACKS
 from .records import _require_local
 
 
+def check_focus_ring(page, *, control, pane, footer):
+    """Measure a keyboard outline in a local scrolling pane with a bottom bar."""
+    _require_local(page)
+    problem = control.evaluate("""(button, selectors) => {
+        const pane = button.closest(selectors.pane);
+        const bar = pane?.querySelector(selectors.footer);
+        if (!bar || !bar.getClientRects().length) return 'Missing visible footer in pane';
+        const style = getComputedStyle(button);
+        if (!button.matches(':focus-visible') || !parseFloat(style.outlineWidth))
+            return 'Expected a keyboard focus outline';
+        const edge = parseFloat(style.outlineOffset) + parseFloat(style.outlineWidth);
+        const b = button.getBoundingClientRect(), p = pane.getBoundingClientRect();
+        const f = bar.getBoundingClientRect();
+        const x = p.left + pane.clientLeft, y = p.top + pane.clientTop;
+        const room = Math.min(b.left - Math.max(0, x), b.top - Math.max(0, y),
+            Math.min(innerWidth, x + pane.clientWidth) - b.right,
+            Math.min(innerHeight, y + pane.clientHeight) - b.bottom);
+        if (room < edge) return 'Focus outline clipped by pane or window';
+        if (b.left - edge < f.right && b.right + edge > f.left &&
+            b.top - edge < f.bottom && b.bottom + edge > f.top)
+            return 'Focus outline overlaps footer';
+    }""", {"pane": pane, "footer": footer})
+    if problem:
+        raise AssertionError(problem)
+
+
 @contextmanager
 def stationary(page, **selectors):
     """Watch one visible element per named CSS selector through a same-page action."""

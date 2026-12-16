@@ -160,6 +160,10 @@ After an explicit discard, give a fresh edit its own submission token.
 Test by retyping the rejected text before the old reply arrives. Matching
 the text and record alone can attach the old error to the new draft.
 Discarding local text cannot cancel a write already sent to the server.
+If it commits after reopening, refresh untouched fields from the saved
+record. Preserve any newer input and its submission token. Test by
+discarding the newer draft too. Reopening should show the confirmed
+value and the server should have recorded just one write.
 
 [Try reopening while the save is held](../cmd/showcase/README.md#reopen-during-a-save).
 

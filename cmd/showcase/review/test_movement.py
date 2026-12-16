@@ -5,7 +5,7 @@ from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
-from .movement import filter_update
+from .movement import check_focus_ring, filter_update
 
 
 class FilterUpdateTest(unittest.TestCase):
@@ -26,6 +26,24 @@ class FilterUpdateTest(unittest.TestCase):
         self.addCleanup(self.page.close)
         self.page.goto(self.url)
         self.page.locator("#q").focus()
+
+    def test_focus_ring(self):
+        self.page.set_content("""
+            <div style="height:120px; overflow:auto; position:relative">
+              <button style="margin:20px; height:40px; outline:3px solid; outline-offset:3px">One</button>
+              <footer style="position:absolute; inset:70px 0 0">Actions</footer>
+            </div>
+        """)
+        self.page.keyboard.press("Tab")
+        button = self.page.locator("button")
+        args = dict(control=button, pane="div", footer="footer")
+        check_focus_ring(self.page, **args)
+        self.page.locator("footer").evaluate("e => e.style.top = '63px'")
+        with self.assertRaisesRegex(AssertionError, "overlaps footer"):
+            check_focus_ring(self.page, **args)
+        button.evaluate("e => e.style.marginTop = '3px'")
+        with self.assertRaisesRegex(AssertionError, "clipped by pane"):
+            check_focus_ring(self.page, **args)
 
     def watch(self):
         return filter_update(self.page, results="#matches", search="#q")
