@@ -260,3 +260,53 @@ Tab to the input and test several,
 one, zero and restored matches. Check the entire focus ring, the gap
 above the first result and the position of the caret. A selected row's
 tint must end clear of the ring.
+
+## List and detail
+
+For a short list beside an editor, take [the layout](_records.html),
+[the rows](_record-rows.html) and the three stylesheets above from the same
+Label pin. In Gas, copy both HTML files from `brands.Files()` into
+`internal/web/templates/` at generation time. Keep both filenames.
+Keep the app layout and its scripts. Use the shared root on the body.
+
+Define the page content and the detail in the app. Here the page passes
+its data to the layout and the layout passes Detail to the form.
+
+```html
+{{define "content"}}{{template "bb-records" .Data}}{{end}}
+{{define "bb-record-content"}}{{template "edit-form" .}}{{end}}
+```
+
+Supply Rows in display order. Each row has URL, Title, Marker, Summary,
+Meta and Current. Current is a boolean. Use empty strings to omit the
+marker, summary or metadata. Supply Empty for zero rows. Use a nil Detail
+for the list alone. With Detail, supply BackURL and BackLabel to return to
+the same filtered list. Include a way to cancel inside the form at any width.
+
+The `bb-records` container measures the space available to `bb-record-layout`.
+At 46rem the `bb-record-list` and `bb-record-detail` sit side by side.
+In less space an open detail replaces the list and shows `bb-record-back`.
+Put the optional search form in the bb-record-tools template. For live
+filtering replace the `bb-record-rows` list with `_record-rows.html`. When a
+filter removes the current record, return the whole layout with no Detail.
+
+Each `bb-record` is one link. Use `bb-record-marker` for a short identifier,
+`bb-record-text` for the title and summary, and `bb-record-meta` for a
+supporting fact. The `bb-empty` row takes the place of the links.
+Keep the Alpine component outside the replaced region. After a phone
+return, focus the row that opened the editor.
+
+## Use the rows in Hugo
+
+In a Block site, keep the site's base layout. Copy the same
+`ui/_record-rows.html` to `layouts/_partials/_record-rows.html` and load
+the same stylesheets. Map the site's pages to the row fields above.
+For a section list, pass false for Detail and supply the site's empty
+message. Render inside the shared root.
+
+```go-html-template
+{{ partial "_record-rows.html" (dict "Rows" $rows "Detail" false "Empty" $empty) }}
+```
+
+A row links to an ordinary page. The site can build this list without
+an editor or any JavaScript.

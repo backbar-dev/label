@@ -11,7 +11,8 @@ The [Backbar charter](https://github.com/backbar-dev/machine/blob/main/docs/char
 [Writing for Backbar](https://github.com/backbar-dev/machine/blob/main/docs/writing.md) says how every document, rule and message is worded. Read it before writing prose that a person will read.
 
 For a list or form, [choose a record flow](design-docs/record-flows.md).
-Start with the layout and controls for one decision.
+For a list beside an editor, start with the [record partial](ui/FINDER.md#list-and-detail).
+Supply row data and the app’s form. Keep the shared layout intact.
 
 For interactive Backbar examples, use the app’s pinned HTMX and Alpine CSP.
 Start with ordinary links and forms. Use HTMX for server updates and Alpine

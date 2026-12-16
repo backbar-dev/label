@@ -1,0 +1,14 @@
+<ul class="bb-record-rows">
+  {{range .Rows}}
+  <li>
+    <a class="bb-record" href="{{.URL}}"{{if and $.Detail .Current}} aria-current="true"{{end}}>
+      {{if .Marker}}<span class="bb-record-marker">{{.Marker}}</span>{{end}}
+      <span class="bb-record-text"><strong>{{.Title}}</strong>{{if .Summary}}<span>{{.Summary}}</span>{{end}}
+        {{if .Meta}}<span class="bb-record-meta">{{.Meta}}</span>{{end}}
+      </span>
+    </a>
+  </li>
+  {{else}}
+  <li class="bb-empty">{{.Empty}}</li>
+  {{end}}
+</ul>
