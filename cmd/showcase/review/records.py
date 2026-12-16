@@ -211,12 +211,14 @@ def record_has_focus(page, record):
     )
 
 
-def check_rejection(page, *, field, error, value, active_edit=None):
+def check_rejection(page, *, field, error, value, active_edit=None, retained=()):
     """Check a short inline correction after the local server rejects a draft."""
     _require_local(page)
     expect(field).to_have_value(value)
     expect(field).to_have_attribute("aria-invalid", "true")
     expect(error).to_be_visible()
+    for control, submitted in retained:
+        expect(control).to_have_value(submitted)
     if active_edit is None:
         expect(field).to_be_focused()
     else:

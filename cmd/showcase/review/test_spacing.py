@@ -99,7 +99,13 @@ class SpacingTest(unittest.TestCase):
             args = dict(field=field, error=page.locator("#error"), value="A")
             check_rejection(page, **args)
             note = page.locator("textarea")
-            note.focus()
+            check_rejection(page, **args, retained=[(note, "Later edit")])
+            note.evaluate("e => e.value = ''")
+            check_rejection(page, **args, retained=[(note, "")])
+            note.evaluate("e => e.value = 'Original'")
+            with self.assertRaisesRegex(AssertionError, "Original"):
+                check_rejection(page, **args, retained=[(note, "")])
+            note.fill("Later edit")
             check_rejection(page, **args, active_edit=(note, "Later edit"))
             note.fill("")
             with self.assertRaisesRegex(AssertionError, "Later edit"):

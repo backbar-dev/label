@@ -537,6 +537,16 @@ from review.records import check_rejection
 check_rejection(page, field=field, error=page.locator("#email-error"), value=draft)
 ```
 
+With scripts off, submit a change to a second field alongside an invalid
+value. The server should render both submitted values on rejection.
+Repeat after clearing the second field. An empty string must survive even
+when the stored record has text. Check the record key and filter too.
+
+```python
+check_rejection(page, field=field, error=page.locator("#email-error"),
+                value=draft, retained=[(page.locator("#note"), submitted_note)])
+```
+
 Also try a delayed rejection while typing in another field. Hold the
 response until the new edit has focus. After the response settles, check
 that the person can keep typing and that the error describes the original
