@@ -152,6 +152,31 @@ async function render(pack, mode, view) {
         checkContrast(field, field.id || field.name || field.localName, fail);
       }
     }
+    if (view === 'workspace') {
+      const search = d.querySelector('#atlas-search');
+      const review = d.querySelector('#atlas-review-only');
+      const rows = '.atlas-catalogue tbody tr';
+      const geometry = () => [search, review, ...visible('.atlas-catalogue thead th')]
+        .map(e => [box(e).left, box(e).width, box(e).top].join('/')).join(',');
+      const initial = geometry();
+      if (box(search).width < Math.min(320, box(d.querySelector('.atlas-library-tools')).width) - 1 ||
+          box(search).height < 44) fail('small catalogue search');
+      function filter(text, count) {
+        search.value = text;
+        search.dispatchEvent(new win.Event('input', {bubbles:true}));
+        if (visible(rows).length !== count || parseInt(d.querySelector('#atlas-record-count').textContent) !== count)
+          fail('catalogue count for ' + text);
+        if (geometry() !== initial) fail('catalogue columns moved');
+      }
+      filter('chart', 1);
+      filter('absent', 0);
+      review.click();
+      filter('', 2);
+      if (visible(rows).some(row => row.dataset.review !== 'needed')) fail('wrong review state');
+      review.click();
+      filter('', 5);
+      continue;
+    }
     if (controlsPage) {
       checkForm(d, visible, box, style, fail);
       const sample = d.createElement('div');
@@ -218,6 +243,7 @@ async function render(pack, mode, view) {
     const light = {};
     for (const mode of ['light','dark']) {
       await render(pack,mode,'controls');
+      if (pack === 'atlas') await render(pack,mode,'workspace');
       if (pack === 'backbar') continue;
       const overview = await render(pack,mode,'overview');
       const detail = await render(pack,mode,'detail');
