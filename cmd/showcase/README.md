@@ -157,6 +157,28 @@ It compares the opener's identity, focus and rectangle. It also reopens the
 panel and tries Space on the same toggle. Use a fixture where these buttons
 only affect local display. The check leaves drafts untouched.
 
+## Check an in-place edit
+
+Use a local fixture where the edit link requests its own destination
+with HTMX and the form appears inside an existing Alpine component.
+Start with the editor closed and both app scripts loaded.
+
+```python
+from review.records import check_in_place_edit
+
+check_in_place_edit(
+    page,
+    link=page.locator('a[href="/edit/06"]'),
+    scope=page.locator('main[x-data="drafts"]'),
+    field=page.locator("#venue"),
+)
+```
+
+The check presses Enter and leaves the editor open. It checks the
+framework globals, the GET request and the identity of the container.
+Check the pinned files separately. To test draft behaviour, start the
+next check on a fresh page.
+
 ## Check an interrupted edit
 
 Use a disposable local page with two similarly named records. Edits and

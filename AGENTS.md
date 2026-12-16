@@ -18,7 +18,10 @@ Start with ordinary links and forms. Use HTMX for server updates and Alpine
 CSP for local state such as an open editor. Keep each value under one
 owner. Avoid a second framework or a custom renderer that replaces those
 flows. Keep scripts in the app. Test the [return path](design-docs/record-flows.md)
-after a real response and with scripts off.
+after a real response and with scripts off. Before presenting an interactive
+build, [verify the first edit](cmd/showcase/README.md#check-an-in-place-edit).
+Serve the pinned files and load them in the page. A working ordinary
+link can hide a missing script.
 
 For design work, start with [Creating and improving a design](design-docs/design-creation.md).
 Read the chosen pack's brief and existing project decisions, then use the relevant

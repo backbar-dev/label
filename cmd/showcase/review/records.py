@@ -13,6 +13,31 @@ def _require_local(page):
         raise ValueError("Use a disposable local fixture")
 
 
+def check_in_place_edit(page, *, link, scope, field):
+    """Open one local GET link inside a persistent Alpine component."""
+    _require_local(page)
+    if not page.evaluate("() => Boolean(window.htmx?.version && window.Alpine?.version)"):
+        raise AssertionError("Load the app's HTMX and Alpine assets before opening the editor")
+    expect(scope).to_be_visible()
+    expect(field).to_be_hidden()
+    target = link.evaluate("a => a.href")
+    if not target or urlsplit(target).scheme not in ("http", "https") or urlsplit(target)[:2] != urlsplit(page.url)[:2]:
+        raise ValueError("Choose an edit link on the fixture origin")
+    root = scope.element_handle()
+    try:
+        with page.expect_response(lambda r: r.url == target.split("#")[0]
+                                  and r.request.method == "GET") as response:
+            link.press("Enter")
+        reply = response.value
+        if not reply.ok or reply.request.headers.get("hx-request") != "true":
+            raise AssertionError("Expected an HTMX response from the edit link")
+        expect(field).to_be_visible()
+        if not field.evaluate("(input, prior) => prior.contains(input)", root):
+            raise AssertionError("Keep the Alpine component mounted across the swap")
+    finally:
+        root.dispose()
+
+
 def check_records(page, *, first, second, detail, field, search, edit=None,
                   back=None, missing=None):
     """Take live Playwright locators. Only use a fixture with local edits."""
