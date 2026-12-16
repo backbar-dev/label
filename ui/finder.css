@@ -476,3 +476,52 @@ body:is(.bb-ui, .bb-engineering):has(dialog.bb-task[open]) { overflow: hidden; }
   }
   :is(.bb-ui, .bb-engineering)[data-pack="atlas"] .bb-record-marker { flex-basis: 2rem; }
 }
+
+/* The host owns the GET form and the results target. */
+:is(.bb-ui, .bb-engineering) .bb-record-finder {
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--bb-space-4);
+  overflow-wrap: anywhere;
+}
+:is(.bb-ui, .bb-engineering) .bb-record-finder > .bb-field {
+  align-items: stretch; gap: var(--bb-space-2); margin: 0;
+}
+:is(.bb-ui, .bb-engineering) .bb-record-finder > label > span {
+  font-weight: 600; line-height: 1.3;
+}
+:is(.bb-ui, .bb-engineering) .bb-record-finder .bb-field input[type="search"] {
+  box-sizing: border-box; min-width: 0; width: 100%; max-width: none;
+  min-height: 48px; padding-inline: var(--bb-space-3); font-size: 1rem;
+}
+:is(.bb-ui, .bb-engineering) .bb-record-finder label.bb-facet {
+  min-height: 44px; font-weight: 600;
+}
+:is(.bb-ui, .bb-engineering) .bb-record-finder > .bb-button {
+  min-height: 44px; justify-self: start;
+}
+:is(.bb-ui, .bb-engineering)[data-pack="atlas"] .bb-record-finder {
+  padding-block: var(--bb-space-4); border-top: 4px double var(--brand-edge);
+}
+:is(.bb-ui, .bb-engineering)[data-pack="chartroom"] .bb-record-finder :is(.bb-facet, .bb-button),
+:is(.bb-ui, .bb-engineering)[data-pack="harbour-glass"] .bb-record-finder > .bb-button {
+  border-radius: 2rem; padding-inline: var(--bb-space-4);
+}
+:is(.bb-ui, .bb-engineering)[data-pack="chartroom"] .bb-record-finder .bb-facet:has(input:checked) {
+  padding-inline: calc(var(--bb-space-4) - 1px);
+}
+:is(.bb-ui, .bb-engineering)[data-pack="drydock"] .bb-record-finder :is(.bb-facet, .bb-button) {
+  border-radius: 0;
+}
+:is(.bb-ui, .bb-engineering)[data-pack="sailcloth"] .bb-record-finder > .bb-button {
+  padding-inline: var(--bb-space-5); min-height: 48px;
+}
+:is(.bb-ui, .bb-engineering)[data-pack="helm"] .bb-record-finder {
+  gap: var(--bb-space-3); border-inline-start: 3px solid var(--brand-primary);
+  padding-inline-start: var(--bb-space-3);
+}
+/* Reserve the available page height when a filtered list shrinks. */
+:is(.bb-ui, .bb-engineering) .bb-record-workspace {
+  display: flow-root; min-block-size: 100svh;
+}
+:is(.bb-ui, .bb-engineering) .bb-record-workspace > form:has(> .bb-record-finder) {
+  margin-block-end: var(--bb-space-4);
+}

@@ -62,3 +62,31 @@ func TestRecordEditor(t *testing.T) {
 		}
 	}
 }
+
+func TestRecordFinder(t *testing.T) {
+	page := template.Must(template.New("page").Parse(`{{define "bb-record-tools"}}<form method="get">{{template "_record-finder.html" .Finder}}</form>{{end}}{{define "bb-record-content"}}{{.}}{{end}}`))
+	template.Must(page.ParseFS(brands.Files(), "ui/_records.html", "ui/_record-rows.html", "ui/_record-finder.html"))
+	finder := map[string]any{"SearchLabel": "Find", "Query": `A & "B"`, "FilterLabel": "Group", "SubmitLabel": "Apply"}
+	data := map[string]any{"Finder": finder, "Empty": "None"}
+	for _, filtered := range []bool{false, true} {
+		if filtered {
+			finder["Filters"] = []any{
+				map[string]any{"Value": "", "Label": "All"},
+				map[string]any{"Value": "a", "Label": "<A>", "Selected": true},
+			}
+		}
+		var b bytes.Buffer
+		if err := page.ExecuteTemplate(&b, "bb-records", data); err != nil {
+			t.Fatal(err)
+		}
+		s := b.String()
+		for _, want := range []string{`name="q" value="A &amp; &#34;B&#34;"`, `>Apply</button>`, `class="bb-empty">None`} {
+			if !strings.Contains(s, want) {
+				t.Errorf("missing %q in %s", want, s)
+			}
+		}
+		if strings.Contains(s, "<fieldset") != filtered || filtered && (strings.Count(s, " checked") != 1 || !strings.Contains(s, `value="a" checked`) || !strings.Contains(s, "&lt;A&gt;")) {
+			t.Fatal(s)
+		}
+	}
+}
