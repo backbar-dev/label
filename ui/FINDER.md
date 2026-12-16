@@ -305,6 +305,15 @@ Give the app ownership of the result count and its live region. Keep any
 Alpine draft state on a persistent ancestor. If a save is pending, avoid
 cancelling it with a search. Use a separate form for the editor.
 
+Decide where to move focus from the action that requested the update.
+A click on Apply can leave the document body active in WebKit. Reading
+`document.activeElement` after the swap can mistake that click for a
+return from an editor. In an HTMX host, identify the initiating control
+from `event.detail.requestConfig.elt` during `htmx:beforeSwap`. Restore
+the row only for an explicit return. [Test filtering with a low submit
+button](../cmd/showcase/README.md#keep-focus-out-of-filtered-results)
+and with the first row already visible.
+
 In Hugo use `{{ partial "_record-finder.html" .Finder }}` only with a real
 GET endpoint. On a static site without search, use prebuilt category links
 and [the shared rows](_record-rows.html). Leave the unused controls out.
