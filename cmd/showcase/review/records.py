@@ -196,13 +196,19 @@ def record_has_focus(page, record):
     )
 
 
-def check_rejection(page, *, field, error, value):
+def check_rejection(page, *, field, error, value, active_edit=None):
     """Check a short inline correction after the local server rejects a draft."""
     _require_local(page)
     expect(field).to_have_value(value)
-    expect(field).to_be_focused()
     expect(field).to_have_attribute("aria-invalid", "true")
     expect(error).to_be_visible()
+    if active_edit is None:
+        expect(field).to_be_focused()
+    else:
+        control, draft = active_edit
+        expect(control).to_be_focused()
+        expect(control).to_have_value(draft)
+        expect(control).to_be_in_viewport(ratio=1)
     error_id = error.get_attribute("id")
     references = (field.get_attribute("aria-describedby") or "").split()
     if not error_id or references[:1] != [error_id]:

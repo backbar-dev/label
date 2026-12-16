@@ -89,6 +89,7 @@ class SpacingTest(unittest.TestCase):
             path.write_text("""
                 <input value="A" aria-invalid="true" aria-describedby="error hint">
                 <p id="error">Invalid</p><p id="hint">Hint</p>
+                <textarea>Later edit</textarea>
             """)
             browser = pw.chromium.launch()
             page = browser.new_page()
@@ -97,6 +98,16 @@ class SpacingTest(unittest.TestCase):
             field.focus()
             args = dict(field=field, error=page.locator("#error"), value="A")
             check_rejection(page, **args)
+            note = page.locator("textarea")
+            note.focus()
+            check_rejection(page, **args, active_edit=(note, "Later edit"))
+            note.fill("")
+            with self.assertRaisesRegex(AssertionError, "Later edit"):
+                check_rejection(page, **args, active_edit=(note, "Later edit"))
+            check_rejection(page, **args, active_edit=(note, ""))
+            field.focus()
+            with self.assertRaisesRegex(AssertionError, "focused"):
+                check_rejection(page, **args, active_edit=(note, ""))
             field.evaluate("e => e.setAttribute('aria-describedby', 'hint error')")
             with self.assertRaisesRegex(AssertionError, "before the hint"):
                 check_rejection(page, **args)

@@ -517,6 +517,17 @@ from review.records import check_rejection
 check_rejection(page, field=field, error=page.locator("#email-error"), value=draft)
 ```
 
+Also try a delayed rejection while typing in another field. Hold the
+response until the new edit has focus. After the response settles, check
+that the person can keep typing and that the error describes the original
+field. Pass the active control and its expected text together. Repeat with
+an empty string after deliberately clearing the control.
+
+```python
+check_rejection(page, field=field, error=page.locator("#email-error"),
+                value=draft, active_edit=(page.locator("#note"), later_text))
+```
+
 Keep the long hint in the example. Verify the correction appears before
 the hint on screen and in the accessible description. Check storage
 separately. Repeat with scripts off. Also try omitting the app script,
