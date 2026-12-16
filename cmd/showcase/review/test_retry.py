@@ -5,7 +5,7 @@ from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
-from .records import check_draft_retry, check_interrupted_decision, check_save_retry
+from .records import check_draft_retry, check_interrupted_decision, check_records, check_save_retry
 
 
 class RetryTest(unittest.TestCase):
@@ -123,3 +123,39 @@ class RetryTest(unittest.TestCase):
                 else:
                     with self.assertRaisesRegex(AssertionError, "original value"):
                         check_draft_retry(page, **args)
+
+    def test_second_draft_field(self):
+        page = self.browser.new_page()
+        self.addCleanup(page.close)
+        page.goto(self.url)
+        for fault in ("none", "lost", "copied"):
+            with self.subTest(fault=fault):
+                page.set_content("""
+                    <input id="search" oninput="document.querySelector('section').hidden=!!this.value">
+                    <section>
+                      <button id="first">First</button><button id="second">Second</button>
+                      <form><input id="name"><textarea id="note"></textarea></form>
+                    </section>
+                """)
+                page.evaluate("""fault => {
+                    const name = document.querySelector('#name')
+                    const note = document.querySelector('#note')
+                    let values = ['', '']
+                    document.querySelector('#second').onclick = () => {
+                        values = [name.value, note.value]
+                        name.value = fault === 'copied' ? note.value : ''
+                        note.value = ''
+                    }
+                    document.querySelector('#first').onclick = () => {
+                        name.value = values[0]
+                        note.value = fault === 'lost' ? '' : values[1]
+                    }
+                }""", fault)
+                args = dict(first=page.locator('#first'), second=page.locator('#second'),
+                            detail=page.locator('form'), search=page.locator('#search'),
+                            field=page.locator('#name'), extra_fields=(page.locator('#note'),))
+                if fault == "none":
+                    check_records(page, **args)
+                else:
+                    with self.assertRaisesRegex(AssertionError, "value"):
+                        check_records(page, **args)
