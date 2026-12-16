@@ -294,6 +294,9 @@ From this directory, adapt the locators to the fixture in a synchronous
 Playwright test. Pick a heading that identifies the open record for
 `detail`. An empty panel may stay visible. Supply `back` for a phone layout
 with a separate list. Omit `edit` when the field is already open.
+For a multi-field draft, pass the other free-text controls in `extra_fields`.
+Each receives a different marker. Check that all return with the first
+record and none follow the person to the second.
 
 ```python
 from review.records import check_records
@@ -305,6 +308,7 @@ check_records(
     detail=page.locator("#detail .eyebrow"),
     edit=page.locator("#edit"),
     field=page.locator("#name"),
+    extra_fields=(page.locator("#note"),),
     back=page.locator("#back"),
     search=page.locator("#search"),
 )

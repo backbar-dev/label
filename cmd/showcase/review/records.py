@@ -39,7 +39,7 @@ def check_in_place_edit(page, *, link, scope, field):
 
 
 def check_records(page, *, first, second, detail, field, search, edit=None,
-                  back=None, missing=None):
+                  back=None, missing=None, extra_fields=()):
     """Take live Playwright locators. Only use a fixture with local edits."""
     _require_local(page)
 
@@ -62,15 +62,21 @@ def check_records(page, *, first, second, detail, field, search, edit=None,
         if back is not None and back.is_visible():
             back.click()
 
-    marker = "draft-" + uuid4().hex
+    drafts = [(control, "draft-" + uuid4().hex) for control in (field, *extra_fields)]
     open_record(first)
-    field.fill(marker)
+    for control, marker in drafts:
+        control.fill(marker)
     leave()
     open_record(second)
-    expect(field).not_to_have_value(marker)
+    for control, _ in drafts:
+        expect(control).to_be_visible()
+        for _, marker in drafts:
+            expect(control).not_to_have_value(marker)
     leave()
     open_record(first)
-    expect(field).to_have_value(marker)
+    for control, marker in drafts:
+        expect(control).to_be_visible()
+        expect(control).to_have_value(marker)
     leave()
     search.fill("missing-" + uuid4().hex)
     expect(first).to_be_hidden()
