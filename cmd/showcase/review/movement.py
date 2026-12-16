@@ -22,7 +22,9 @@ def stationary(page, **selectors):
             const values = {scrollX, scrollY};
             for (const [name, selector] of Object.entries(selectors)) {
                 const nodes = document.querySelectorAll(selector);
-                if (nodes.length !== 1 || !nodes[0].getClientRects().length) {
+                if (nodes.length !== 1 || !nodes[0].checkVisibility({
+                    visibilityProperty: true, opacityProperty: true
+                })) {
                     missing.add(name);
                     continue;
                 }
