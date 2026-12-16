@@ -130,7 +130,10 @@ available when scripts are off. Reveal the controls once the app is ready.
       Open <span class="bb-facet-count">4</span>
     </button>
   </div>
-  <span role="status">6 of 6 on this page</span>
+  <div class="bb-refine-meta">
+    <span role="status">6 of 6 on this page</span>
+    <button type="button" class="bb-facet" hidden>Clear</button>
+  </div>
 </div>
 ```
 
@@ -140,3 +143,20 @@ search to the new rows, count each status, then apply the selected status.
 Update the pressed states and announce how many rows remain. Keep a way to
 clear both choices when no rows match. Keep detail links usable as ordinary
 links and return focus to the control or the chosen detail after a swap.
+
+Group the count and reset button in `bb-refine-meta`.
+Keep the reset button in the markup and toggle its hidden attribute.
+The count and button have their own space so choosing a filter leaves
+the search field in place.
+
+Use `bb-identity` around the account name and its `bb-identity-role` label.
+Give each result the `bb-result-row` class. Group its links in `bb-row-actions`.
+For a disclosure, connect the link to a `bb-row-detail` panel with
+`aria-controls` and update `aria-expanded` when the content arrives or closes.
+Keep the record status on the row. The panel shows the requested detail.
+Use `bb-reveal` for a newly selected preview. Reduced motion skips the entrance.
+
+Keep the same `bb-tabs` navigation on each destination with an ordinary link
+back to the list. Mark the current page with `aria-current="page"`. When
+replacing a section, preserve search, filter and drafts in the current page
+and keep the initiating control in view.

@@ -21,6 +21,7 @@ async function check(pack, width, dark) {
     <link rel="stylesheet" href="../brands/${pack}/brand.css">
     <link rel="stylesheet" href="../ui/common.css">
     <link rel="stylesheet" href="../ui/controls.css">
+    <link rel="stylesheet" href="../ui/finder.css">
     <body class="bb-ui" style="margin:0">
     <header class="bb-app-bar"><a href="#"><img src="../brands/${pack}/logo.svg" alt=""><span>Equipment Log</span></a></header>
     <div class="bb-workspace"><nav>
@@ -94,6 +95,27 @@ async function check(pack, width, dark) {
     assert(s.backgroundColor === 'rgba(0, 0, 0, 0)' && s.boxShadow === 'none' &&
       ['Top','Left','Bottom','Right'].some(side => s['border'+side+'Width'] === '0px'), 'second frame on ' + item.className);
   }
+  d.body.innerHTML = `<div class="bb-refine">
+    <label>Search <input type="search"></label>
+    <div class="bb-facets">
+      <button class="bb-facet" aria-pressed="true">All <span class="bb-facet-count">12</span></button>
+      <button class="bb-facet" aria-pressed="false">Open <span class="bb-facet-count">4</span></button>
+    </div>
+    <div class="bb-refine-meta"><span role="status">12 of 12</span><button hidden class="bb-facet">Clear</button></div>
+  </div>`;
+  await d.fonts.ready;
+  const search = one('input');
+  const before = rect(search);
+  const reset = one('[hidden]');
+  assert(style(reset).visibility === 'hidden', 'reset needs reserved space');
+  reset.hidden = false;
+  one('[role="status"]').textContent = 'No matches on this page';
+  for (const button of d.querySelectorAll('[aria-pressed]')) {
+    button.setAttribute('aria-pressed', String(button.getAttribute('aria-pressed') === 'false'));
+  }
+  const after = rect(search);
+  assert(before.width > 0 && before.width === after.width && before.x === after.x, 'filter moved search');
+  assert(d.documentElement.scrollWidth <= width, 'filter overflow');
   // Load the viewer styles only after the standalone app checks.
   const sheet = d.createElement('link');
   sheet.rel = 'stylesheet';
