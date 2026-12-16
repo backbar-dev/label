@@ -408,7 +408,7 @@ body:is(.bb-ui, .bb-engineering):has(dialog.bb-task[open]) { overflow: hidden; }
 
 :is(.bb-ui, .bb-engineering) .bb-editor-marker { font-family: var(--brand-font-figures, monospace); color: var(--brand-muted); }
 :is(.bb-ui, .bb-engineering) .bb-editor-saved { padding: var(--bb-space-3); border-inline-start: 4px solid var(--brand-primary); background: var(--brand-primary-tint); }
-:is(.bb-ui, .bb-engineering) .bb-save-actions { display: grid; gap: var(--bb-space-3); justify-items: start; }
+:is(.bb-ui, .bb-engineering) .bb-save-actions { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--bb-space-3); justify-items: start; }
 :is(.bb-ui, .bb-engineering) .bb-save-actions > [hidden] { display: none; }
 
 @media (prefers-reduced-motion: no-preference) {
