@@ -276,9 +276,14 @@ async function render(pack, mode, view) {
       if (sample.scrollWidth > sample.clientWidth) fail('record finder overflow');
       layout.setAttribute('data-open', '');
       const save = sample.querySelector('.bb-save-actions button');
+      // A host may reserve a fixed width for Save and Retry at large text sizes.
+      save.style.width = '32rem';
+      const actions = save.parentElement;
+      if (box(save).right > box(actions).right + 1) fail('save action exceeds editor');
       const top = box(save).top;
       sample.querySelector('[role=alert]').hidden = false;
       if (!box(save).width || box(save).top !== top || sample.scrollWidth > sample.clientWidth) fail('record retry layout');
+      save.style.removeProperty('width');
       layout.removeAttribute('data-open');
       const row = sample.querySelector('.bb-record');
       const ruled = style(row).borderTopWidth === '0px';
