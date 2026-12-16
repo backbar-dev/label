@@ -231,9 +231,9 @@ from review.records import check_live_search
 
 check_live_search(
     page,
-    search=page.locator("#search"),
-    results=page.locator("#records"),
-    rows=page.locator("#records a"),
+    search=page.locator("#people-search"),
+    results=page.locator("#people-results"),
+    rows=page.locator("#people-rows a"),
     query="East Harbour",
 )
 ```

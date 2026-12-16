@@ -23,11 +23,24 @@ reader to point to the next decision. A coordinator should be able to
 compare two requests. A maintainer should be able to match a check to
 a part. If both screens still read as a list of titles, revise the layout.
 
+For a Chartroom schedule, try covering the titles of two classes. Put
+the date in a fixed column and line up the places left at the other edge.
+Repeat the selected date and venue in the detail heading. A coordinator
+should be able to pick the right session and judge whether a group fits.
+Drop any badge that repeats a fact without helping that choice.
+
 ## Assemble one flow
 
 Use the pack stylesheet and the [shared scope](../ui/COMMON.md#tokens-and-scope).
 Copy the linked markup for the controls the app supports. The app supplies
-the routes, permissions, wording and storage.
+the routes, permissions, wording and storage. For live filtering, start
+with the [complete Finder example](../ui/FINDER.md#live-search-in-a-narrow-column).
+Check the field and empty state before adding filters or detail panes.
+
+Use the app’s own stack for interaction trials. In a Backbar app, exercise
+the server response through HTMX and keep local controls in Alpine CSP.
+Check focus and unsaved values after a real swap. A static study can show
+the layout. It cannot establish that a draft survives a server response.
 
 | Task | Start with | Show the result | Try the interruption |
 |---|---|---|---|
