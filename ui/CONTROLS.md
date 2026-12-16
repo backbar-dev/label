@@ -52,11 +52,15 @@ high, and 44px at widths up to 800px.
 <div class="bb-field">
   <label for="email">Email address</label>
   <input id="email" name="email" type="email" aria-invalid="true"
-         aria-describedby="email-hint email-error">
-  <p class="bb-hint" id="email-hint">The address that receives the invitation.</p>
+         aria-describedby="email-error email-hint">
   <p class="bb-error" id="email-error">Enter an email address that ends in a domain.</p>
+  <p class="bb-hint" id="email-hint">The address that receives the invitation.</p>
 </div>
 ```
+
+After a rejection, place the correction directly after the control.
+List its ID first in `aria-describedby` so the correction comes before
+a long hint. [Check the field at double text size](../cmd/showcase/README.md#check-a-rejected-draft).
 
 Each `bb-field` holds a real `<label for>`, one control, an optional `bb-hint`
 and an optional `bb-error`. The control names its hint and error in

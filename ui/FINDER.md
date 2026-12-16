@@ -385,6 +385,25 @@ scroll. When opening the editor, check both edges of the field before
 suppressing focus scroll. On a long list the field can be above the viewport.
 Test from a later row near the top of the screen as well as the first row.
 
+### Return with scripts off
+
+For a full page return, include the originating record key and the
+filters in the return URL. Match that key against the filtered rows.
+Two rows can share a title. In the app’s copy of `_record-rows.html`,
+add this condition inside the opening link tag if each row supplies
+a boolean `ReturnFocus`.
+
+```go-html-template
+{{if and (not $.Detail) .ReturnFocus}} autofocus{{end}}
+```
+
+Set ReturnFocus only on the matching row for that explicit return.
+Leave it false on initial loads, searches and fragment swaps. If the
+record has left the list, return focus to the search field instead.
+Keep only one autofocus target. A fragment link can scroll an already
+visible row to the top. [Check both focus and position](../cmd/showcase/README.md#check-a-native-return)
+on a list longer than the screen.
+
 ## Use the rows in Hugo
 
 In a Block site, keep the site's base layout. Copy the same

@@ -472,3 +472,44 @@ assert record_has_focus(page, record)
 Pass the live locator so the check can find a replacement after a swap.
 Check the saved value, write count and retained filters separately.
 Run `python3 -B -m unittest review.test_spacing` with Playwright and Chromium.
+
+## Check a native return
+
+Disable JavaScript. Filter a long list to two or more identically named
+records and enough other matches to scroll. Choose a visible record by
+key near the start of the list. Capture its position before opening it.
+Return through the app’s link and wait for the list and fonts to settle.
+
+```python
+from playwright.sync_api import expect
+from review.records import record_has_focus
+
+top = record.bounding_box()["y"]
+record.press("Enter")
+back.press("Enter")
+expect(record).to_be_focused()
+page.evaluate("document.fonts.ready")
+assert record_has_focus(page, record)
+assert abs(record.bounding_box()["y"] - top) <= 1
+```
+
+Use a fresh page at the top for this check. Verify the query and
+neighbouring records too. For a row initially outside the viewport,
+allow the browser to bring it into view.
+
+## Check a rejected draft
+
+Double the text size and use a short viewport. Enter a value the server
+rejects. Scroll down until the field is above the viewport. Submit with
+the keyboard. For a short correction that fits with the field, check
+both together after the response settles.
+
+```python
+from review.records import check_rejection
+
+check_rejection(page, field=field, error=page.locator("#email-error"), value=draft)
+```
+
+Keep the long hint in the example. Verify the correction appears before
+the hint on screen and in the accessible description. Check storage
+separately. Repeat with scripts off.
