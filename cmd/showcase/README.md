@@ -348,3 +348,34 @@ In separate disposable copies, write to the adjacent record and count a
 second commit on retry. Expect the stored record check to catch the first
 defect and the write count to catch the second. Restore the fixture and
 repeat the passing case.
+
+## Check the rendered Finder before opening a browser
+
+Run the host renderer on a list, an open editor and a confirmed save.
+Exercise both a full page and the response to an HTMX request.
+The example assumes the search form stays outside the results swap.
+Adapt the template names and field names to the host.
+
+```python
+from review.rendered import check_finder_render
+
+for full in (True, False):
+    name = "base.html" if full else "panel"
+    for state in ("list", "edit", "saved"):
+        html = render(name, state)
+        check_finder_render(html, template=name, full=full, editor="venue",
+                            editing=state == "edit")
+```
+
+Go can compile a program whose templates fail at execution. A file that
+only defines a template named `base` can return whitespace when the host
+executes `base.html`. Execute the name that holds the page. Give the
+results fragment one definition. A second search input in that response
+can duplicate the toolbar on every swap.
+
+The check counts named inputs, text areas and selects in the markup.
+It ignores hidden inputs that carry the filter through a save. Choose a
+single edit field. Radio groups can repeat a name. Check visibility,
+returned values, focus and movement separately in the browser.
+
+Run `python3 -B -m unittest review.test_rendered` from this directory.
