@@ -218,23 +218,45 @@ viewport. Test keyboard activation and Back separately.
 
 ## Live search in a narrow column
 
-Put the field and the results inside the same Finder. The field keeps the
-label close to the input. The Finder leaves a separate gap before the
-first result, including when that row is selected. Load common.css,
-controls.css and finder.css under a bb-ui root.
+Start with the whole example. Adjust the paths for your app. If the page
+already has a [shared root](COMMON.md#tokens-and-scope), keep it and copy
+only the Finder inside it. Without the root the browser draws its default
+search field even when all four stylesheets load.
 
 ```html
-<div class="bb-finder">
-  <div class="bb-field bb-live-search">
-    <label for="people-search">Find a person</label>
-    <input type="search" id="people-search" aria-controls="people-results">
+<link rel="stylesheet" href="brands/chartroom/brand.css">
+<link rel="stylesheet" href="ui/common.css">
+<link rel="stylesheet" href="ui/controls.css">
+<link rel="stylesheet" href="ui/finder.css">
+<body class="bb-ui">
+  <div class="bb-finder">
+    <div class="bb-field bb-live-search">
+      <label for="people-search">Find a person</label>
+      <input type="search" id="people-search" aria-controls="people-results">
+    </div>
+    <div id="people-results">
+      <div id="people-rows"></div>
+      <p id="people-empty" hidden><!-- App supplies the empty message --></p>
+    </div>
   </div>
-  <div id="people-results"></div>
-</div>
+</body>
 ```
 
-Keep the field mounted. Replace only the contents of people-results.
-Leave the empty state in that slot. Tab to the input and test several,
+Keep the field and people-results mounted. Replace the rows in people-rows
+and show people-empty when the last match disappears.
+
+For an app using HTMX and Alpine CSP, put bb-finder on the GET form.
+Give the input a name. Keep the Alpine component on the form and let the
+server render the results. Use `hx-target="#people-results"` and
+`hx-swap="innerHTML focus-scroll:false"` on the form. The response
+contains the rows or the empty message. Leave the outer container in
+place. Check that submitting the form still works without scripts.
+
+At the default 16px text size, check for a full-width field at least 48px
+high and a 16px gap before results. If the gap disappears at zero matches,
+check that the empty message is inside people-results.
+
+Tab to the input and test several,
 one, zero and restored matches. Check the entire focus ring, the gap
 above the first result and the position of the caret. A selected row's
 tint must end clear of the ring.

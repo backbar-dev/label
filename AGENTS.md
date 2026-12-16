@@ -13,6 +13,13 @@ The [Backbar charter](https://github.com/backbar-dev/machine/blob/main/docs/char
 For a list or form, [choose a record flow](design-docs/record-flows.md).
 Start with the layout and controls for one decision.
 
+For interactive Backbar examples, use the app’s pinned HTMX and Alpine CSP.
+Start with ordinary links and forms. Use HTMX for server updates and Alpine
+CSP for local state such as an open editor. Keep each value under one
+owner. Avoid a second framework or a custom renderer that replaces those
+flows. Keep scripts in the app. Test the [return path](design-docs/record-flows.md)
+after a real response and with scripts off.
+
 For design work, start with [Creating and improving a design](design-docs/design-creation.md).
 Read the chosen pack's brief and existing project decisions, then use the relevant
 review guidance linked there. For artwork, also use
