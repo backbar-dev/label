@@ -8,6 +8,7 @@
     {{with .Detail}}
     <div class="bb-record-detail">
       <a class="bb-record-back bb-button" href="{{$.BackURL}}">{{$.BackLabel}}</a>
+      {{block "bb-record-secondary" $}}{{end}}
       {{template "bb-record-content" .}}
     </div>
     {{end}}

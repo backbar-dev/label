@@ -65,7 +65,7 @@ capabilities:
     kind: capability
     summary: Finder supplies search, filters and a responsive table for long lists. Short lists can share a row template across Go and Hugo and show an editor beside the list in an app.
     aka: [list, table, search and filter, facets, pager]
-    code: [ui/_records.html, ui/_record-rows.html, ui/finder.css, ui/common.css, cmd/showcase/assets/controls.html]
+    code: [ui/_records.html, ui/_record-rows.html, ui/_record-editor.html, ui/finder.css, ui/common.css, cmd/showcase/assets/controls.html]
     tests: [brands_test.go, records_test.go]
     docs: [ui/FINDER.md]
 
