@@ -10,6 +10,8 @@ The [Backbar charter](https://github.com/backbar-dev/machine/blob/main/docs/char
 
 [Writing for Backbar](https://github.com/backbar-dev/machine/blob/main/docs/writing.md) says how every document, rule and message is worded. Read it before writing prose that a person will read.
 
+For repeat builds, follow the [assembly and comparison plan](design-docs/assembly-plan.md).
+
 For a list or form, [choose a record flow](design-docs/record-flows.md).
 For a list beside an editor, start with the [record partial](ui/FINDER.md#list-and-detail).
 Supply row data and the app’s form. Keep the shared layout intact.

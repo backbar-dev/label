@@ -261,6 +261,49 @@ one, zero and restored matches. Check the entire focus ring, the gap
 above the first result and the position of the caret. A selected row's
 tint must end clear of the ring.
 
+## Search and filter records
+
+Use [the record finder](_record-finder.html) when the task needs a search
+field and at most one group of mutually exclusive choices. The partial
+renders the controls inside your GET form. Omit Filters for search alone.
+Use the same pack, common, controls and finder styles as the list below.
+Set `data-pack` to the pack name on the `bb-ui` root.
+
+```html
+<div class="bb-record-workspace">
+  <form method="get" action="/records" hx-get="/records"
+        hx-target="#records" hx-sync="this:replace"
+        hx-swap="innerHTML show:none focus-scroll:false">
+    {{template "_record-finder.html" .Finder}}
+  </form>
+  <div id="records">{{template "bb-records" .}}</div>
+</div>
+```
+
+Give Finder these fields. Use the app's own labels.
+
+| Field | Meaning |
+| --- | --- |
+| SearchLabel, Query | Visible label and current value of the search input named `q` |
+| FilterLabel | Legend for the radio group named `filter` |
+| Filters | Entries with Label, Value and a boolean Selected. Select one, including an all-records choice when useful. |
+| SubmitLabel | Visible action for applying both values |
+
+Keep `bb-record-finder` outside the results swap. Use `bb-record-workspace`
+for a page where the list can shrink below the viewport and pull the search
+field down. It reserves a viewport of height from the start of the workspace.
+Omit it for embedded lists. The form above leaves 16px before results at the default text size.
+
+On a full GET render the page. On an HTMX GET return the content inside
+records. Include the active query and filter in row and return URLs.
+Give the app ownership of the result count and its live region. Keep any
+Alpine draft state on a persistent ancestor. If a save is pending, avoid
+cancelling it with a search. Use a separate form for the editor.
+
+In Hugo use `{{ partial "_record-finder.html" .Finder }}` only with a real
+GET endpoint. On a static site without search, use prebuilt category links
+and [the shared rows](_record-rows.html). Leave the unused controls out.
+
 ## List and detail
 
 For a short list beside an editor, take [the layout](_records.html),

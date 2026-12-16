@@ -1,0 +1,20 @@
+<div class="bb-record-finder">
+  <label class="bb-field">
+    <span>{{.SearchLabel}}</span>
+    <input type="search" name="q" value="{{.Query}}">
+  </label>
+  {{if .Filters}}
+  <fieldset class="bb-field">
+    <legend>{{.FilterLabel}}</legend>
+    <div class="bb-facets">
+      {{range .Filters}}
+      <label class="bb-facet">
+        <input type="radio" name="filter" value="{{.Value}}"{{if .Selected}} checked{{end}}>
+        <span class="bb-facet-label">{{.Label}}</span>
+      </label>
+      {{end}}
+    </div>
+  </fieldset>
+  {{end}}
+  <button type="submit" class="bb-button bb-button--primary">{{.SubmitLabel}}</button>
+</div>
