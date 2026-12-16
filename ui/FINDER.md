@@ -269,6 +269,20 @@ Label pin. In Gas, copy both HTML files from `brands.Files()` into
 `internal/web/templates/` at generation time. Keep both filenames.
 Keep the app layout and its scripts. Use the shared root on the body.
 
+For [Atlas](../design-docs/design-languages.md#atlas--reading-and-understanding),
+load the Atlas pack and put `data-pack="atlas"` on the `bb-ui` root. The same
+rows become a ruled index with numbered entries and underlined serif titles.
+The marker is optional. Wrap the page heading and an optional illustration
+in `bb-atlas-title` outside the swap target. A long title wraps beside the
+image or stacks above it. Omit the image when it adds nothing.
+
+```html
+<div class="bb-atlas-title">
+  <h1>{{.Title}}</h1>
+  {{with .Decoration}}<img src="{{.}}" alt="">{{end}}
+</div>
+```
+
 Define the page content and the detail in the app. Here the page passes
 its data to the layout and the layout passes Detail to the form.
 
@@ -297,8 +311,12 @@ filter removes the current record, return the whole layout with no Detail.
 Each `bb-record` is one link. Use `bb-record-marker` for a short identifier,
 `bb-record-text` for the title and summary, and `bb-record-meta` for a
 supporting fact. The `bb-empty` row takes the place of the links.
-Keep the Alpine component outside the replaced region. After a phone
-return, focus the row that opened the editor.
+Keep the Alpine component outside the replaced region. Before opening a record,
+remember its link and its top edge in the viewport. On return, restore
+that row to the same position if it still exists. Focus it without another
+scroll. When opening the editor, check both edges of the field before
+suppressing focus scroll. On a long list the field can be above the viewport.
+Test from a later row near the top of the screen as well as the first row.
 
 ## Use the rows in Hugo
 
