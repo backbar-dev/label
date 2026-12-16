@@ -3,6 +3,12 @@
 <title>Showcase layout</title>
 <output>Waiting for the showcase</output>
 {{define "bb-record-form"}}<form><label class="bb-field">Venue<input value="Pier Hall"></label>{{template "bb-save-actions" .}}</form>{{end}}
+<template id="decision-sample">
+  <div class="bb-button-pair">
+    <button class="bb-button bb-button--primary"><span>Accept</span><span class="bb-retry-label">Retry accepting donated packet</span></button>
+    <button class="bb-button"><span>Return</span><span class="bb-retry-label">Retry returning packet to donor</span></button>
+  </div>
+</template>
 <template id="record-sample">
   <div class="bb-atlas-title"><h1>Harbour practice and introductory sessions</h1><img alt="" width="480" height="140"></div>
   <div class="bb-record-workspace">
@@ -198,6 +204,30 @@ async function render(pack, mode, view) {
       sample.append(d.importNode(document.querySelector('#record-sample').content, true));
       if (pack !== 'atlas') sample.querySelector('.bb-atlas-title').remove();
       d.body.append(sample);
+      sample.append(d.importNode(document.querySelector('#decision-sample').content, true));
+      const pair = sample.querySelector('.bb-button-pair');
+      const buttons = [...pair.children];
+      const rectangles = () => buttons.map(button => {
+        const {x,y,width,height} = box(button);
+        return [x,y,width,height].join(',');
+      }).join('/');
+      for (const size of ['1rem','2rem']) {
+        for (const button of buttons) button.style.fontSize = size;
+        await d.fonts.ready;
+        const initial = rectangles();
+        for (const button of buttons) {
+          const other = buttons.find(b => b !== button);
+          const [normal, retry] = button.children;
+          if (style(normal).visibility !== 'visible' || style(retry).visibility !== 'hidden') fail('initial decision labels');
+          button.dataset.retry = '';
+          other.disabled = true;
+          if (style(normal).visibility !== 'hidden' || style(retry).visibility !== 'visible') fail('retry decision labels');
+          if (rectangles() !== initial || pair.scrollWidth > pair.clientWidth || button.scrollWidth > button.clientWidth) fail('decision geometry ' + size);
+          delete button.dataset.retry;
+          other.disabled = false;
+        }
+      }
+      pair.remove();
       const layout = sample.querySelector('.bb-record-layout');
       layout.removeAttribute('data-open');
       void sample.offsetWidth;
