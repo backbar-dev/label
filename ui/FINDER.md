@@ -285,7 +285,11 @@ the same filtered list. Include a way to cancel inside the form at any width.
 
 The `bb-records` container measures the space available to `bb-record-layout`.
 At 46rem the `bb-record-list` and `bb-record-detail` sit side by side.
-In less space an open detail replaces the list and shows `bb-record-back`.
+Reserve the same list width when the detail closes. Opening, selecting
+and closing should leave each row in place. In less space an open detail
+replaces the list. Use `bb-record-back` to return to the list. For a
+separate action such as closing an editor into a summary, define
+bb-record-secondary in the app and show the appropriate link at each width.
 Put the optional search form in the bb-record-tools template. For live
 filtering replace the `bb-record-rows` list with `_record-rows.html`. When a
 filter removes the current record, return the whole layout with no Detail.
@@ -310,3 +314,29 @@ message. Render inside the shared root.
 
 A row links to an ordinary page. The site can build this list without
 an editor or any JavaScript.
+
+## Use the standard editor
+
+For one form with a confirmation, copy `ui/_record-editor.html` alongside
+the two record files. It defines bb-record-content. The app supplies
+bb-record-form with its own route, fields and validation. Reuse the row's
+Marker, Title, Summary and Meta on Detail so the person can confirm the
+record before saving. The `bb-editor-marker` shows its short reference.
+
+```html
+{{define "bb-record-form"}}
+<form method="post" action="{{.Action}}" hx-disabled-elt="find button">
+  {{template "fields" .}}
+  {{template "bb-save-actions" .}}
+</form>
+{{end}}
+```
+
+Supply SubmitLabel and Unconfirmed. The `bb-save-actions` group places
+the alert after the button so the action stays put when the message
+appears. If Unconfirmed is empty the template omits the alert. The app
+handles lost replies and retries. On confirmed success set Saved and
+provide Confirmation. Focus the `bb-editor-saved` status when it replaces
+the form. Keep a way back available at every width. The field leaves 12px between
+label and control, including space for the focus ring, and 24px before
+the next action.

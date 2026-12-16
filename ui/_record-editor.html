@@ -1,0 +1,18 @@
+{{define "bb-record-content"}}
+  {{if .Marker}}<span class="bb-editor-marker">{{.Marker}}</span>{{end}}
+  <h2>{{.Title}}</h2>
+  {{if .Summary}}<p>{{.Summary}}</p>{{end}}
+  {{if .Meta}}<p class="bb-record-meta">{{.Meta}}</p>{{end}}
+  {{if .Saved}}
+    <p class="bb-editor-saved" role="status" tabindex="-1">{{.Confirmation}}</p>
+  {{else}}
+    {{template "bb-record-form" .}}
+  {{end}}
+{{end}}
+
+{{define "bb-save-actions"}}
+<div class="bb-save-actions">
+  <button type="submit" class="bb-button bb-button--primary">{{.SubmitLabel}}</button>
+  {{if .Unconfirmed}}<p class="bb-error" role="alert" hidden>{{.Unconfirmed}}</p>{{end}}
+</div>
+{{end}}
