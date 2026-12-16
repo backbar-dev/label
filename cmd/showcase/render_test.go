@@ -51,11 +51,30 @@ func TestShowcaseLayout(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	if _, err := runner.ParseFS(brands.Files(), "ui/_record*.html"); err != nil {
+		t.Fatal(err)
+	}
+	fixture := map[string]any{
+		"Limits": limits,
+		"Finder": map[string]any{
+			"SearchLabel": "Find a class", "Query": "", "FilterLabel": "Venue", "SubmitLabel": "Apply",
+			"Filters": []any{
+				map[string]any{"Value": "", "Label": "All", "Selected": true},
+				map[string]any{"Value": "pier", "Label": "Pier Hall"},
+				map[string]any{"Value": "east", "Label": "East Harbour"},
+			},
+		},
+		"Rows": []any{map[string]any{
+			"URL": "/classes/04", "Marker": "04", "Title": "East Harbour practice", "Meta": "Pier Hall · 3 places available",
+		}},
+		"Detail":  map[string]any{"Title": "East Harbour practice", "SubmitLabel": "Save", "Unconfirmed": "Retry"},
+		"BackURL": "/classes", "BackLabel": "Classes",
+	}
 	mux := http.NewServeMux()
 	mux.Handle("/", viewer)
 	mux.HandleFunc("/layout", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		if err := runner.Execute(w, limits); err != nil {
+		if err := runner.Execute(w, fixture); err != nil {
 			t.Error(err)
 		}
 	})

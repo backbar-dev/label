@@ -2,10 +2,18 @@
 <meta charset="utf-8">
 <title>Showcase layout</title>
 <output>Waiting for the showcase</output>
+{{define "bb-record-form"}}<form><label class="bb-field">Venue<input value="Pier Hall"></label>{{template "bb-save-actions" .}}</form>{{end}}
+<template id="record-sample">
+  <div class="bb-atlas-title"><h1>Harbour practice and introductory sessions</h1><img alt="" width="480" height="140"></div>
+  <div class="bb-record-workspace">
+    <form method="get">{{template "_record-finder.html" .Finder}}</form>
+    {{template "bb-records" .}}
+  </div>
+</template>
 <script>
 const output = document.querySelector('output');
 const issues = new Set();
-const mutedLimits = {{.}};
+const mutedLimits = {{.Limits}};
 // Composite solid and translucent fills in the browser's own colour space.
 const pixel = document.createElement('canvas').getContext('2d', {willReadFrequently:true});
 function luminance() {
@@ -187,12 +195,33 @@ async function render(pack, mode, view) {
       checkForm(d, visible, box, style, fail);
       const sample = d.createElement('div');
       sample.style.maxWidth = '272px';
-      sample.innerHTML = `<div class="bb-atlas-title"><h1>Harbour practice and introductory sessions</h1><img alt="" width="480" height="140"></div>
-        <div class="bb-records"><ul class="bb-record-rows"><li>
-        <a class="bb-record" href="#"><span class="bb-record-marker">04</span>
-        <span class="bb-record-text"><strong>East Harbour practice</strong><span class="bb-record-meta">Pier Hall · 3 places available</span></span></a>
-        </li></ul></div>`;
+      sample.append(d.importNode(document.querySelector('#record-sample').content, true));
+      if (pack !== 'atlas') sample.querySelector('.bb-atlas-title').remove();
       d.body.append(sample);
+      const layout = sample.querySelector('.bb-record-layout');
+      layout.removeAttribute('data-open');
+      void sample.offsetWidth;
+      await d.fonts.ready;
+      const finder = sample.querySelector('.bb-record-finder');
+      const input = finder.querySelector('input[type=search]');
+      const geometry = () => [...finder.querySelectorAll('input, label, button')].map(el => {
+        const r = box(el);
+        return [r.x, r.y, r.width, r.height].join('/');
+      }).join(',');
+      if (box(input).width < input.parentElement.clientWidth - 1 || box(input).height < 48) fail('record search size');
+      if (box(layout).top - box(finder).bottom < 16) fail('record search gap');
+      const baseline = geometry();
+      for (const filter of finder.querySelectorAll('input[type=radio]')) {
+        filter.click();
+        if (!filter.checked || geometry() !== baseline) fail('record filter moved');
+      }
+      if (sample.scrollWidth > sample.clientWidth) fail('record finder overflow');
+      layout.setAttribute('data-open', '');
+      const save = sample.querySelector('.bb-save-actions button');
+      const top = box(save).top;
+      sample.querySelector('[role=alert]').hidden = false;
+      if (!box(save).width || box(save).top !== top || sample.scrollWidth > sample.clientWidth) fail('record retry layout');
+      layout.removeAttribute('data-open');
       const row = sample.querySelector('.bb-record');
       const ruled = style(row).borderTopWidth === '0px';
       if (ruled !== (pack === 'atlas')) fail('Atlas row scope');
