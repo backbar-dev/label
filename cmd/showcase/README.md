@@ -344,8 +344,14 @@ The check looks for the whole Back control and room for the start of
 the heading. It allows a heading longer than the screen. Check separately
 for overlays and a clipped focus outline. If focusing the first field
 would hide the record title, try focusing the heading with `tabindex="-1"`.
-Verify that Tab reaches the first field and Back restores the original
-row and its position. Keep the ordinary focus path when everything fits.
+If the return control, heading and field fit together, move only as far
+as needed to show them. Leave the page still when all three are visible.
+
+Press Tab from the heading. Before interacting again, check the field
+label and the full focus outline. A browser can leave a partially visible
+input at the edge even with scroll margins. Press Shift+Tab to reach
+Back, check its outline too, then press Enter. Verify that the original
+row regains focus at its previous position with the query still applied.
 
 ## Cancel a new record
 
