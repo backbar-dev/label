@@ -420,6 +420,10 @@ body:is(.bb-ui, .bb-engineering):has(dialog.bb-task[open]) { overflow: hidden; }
   padding: .75rem 1rem;
   font-size: 1rem;
 }
+/* Keep the text and the following action still when the error border gains a pixel. */
+:is(.bb-ui, .bb-engineering) .bb-record-detail .bb-field :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"]), select, textarea)[aria-invalid="true"] {
+  padding: calc(.75rem - 1px) calc(1rem - 1px);
+}
 
 /* Atlas AT1–5. Keep the illustration in flow so a long heading can wrap. */
 :is(.bb-ui, .bb-engineering)[data-pack="atlas"] .bb-atlas-title {
