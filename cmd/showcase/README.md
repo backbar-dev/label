@@ -132,3 +132,18 @@ move the whole row down. The colour check covers solid and translucent
 fills. Inspect SVG text, images, gradients and overlapping layers by eye. The
 paragraph exercise tests layout only. Apps still need to check real form
 submissions and updates with their own server.
+
+## Check single-choice Finder buttons
+
+Run `python3 review/facets.py http://127.0.0.1:8080/requests` from this
+directory with Playwright installed. Substitute the disposable local page
+that uses the [Finder](../../ui/FINDER.md) markup. A local HTML path also
+works. Supply `--browser webkit` to repeat in WebKit.
+
+Use one visible toolbar with local filters. The check clicks each inactive
+filter in order and returns to the initial selection. It dispatches window
+focus during each press. Each JSON line
+records the search field, trigger, selection and scroll position at three
+instants. A changed rectangle or missed selection fails the run.
+The synthetic event covers focus listeners. Also try real window switching,
+keyboard operation, slow responses and the [task review](../../design-docs/task-review.md).

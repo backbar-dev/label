@@ -79,6 +79,9 @@ reliable, with an opaque fallback; engineering data panels remain opaque.
 
 ## A whitespace and UX pass
 
+[Build and score a task](task-review.md) gives authors a short brief.
+Reviewers can score the result from a task alone.
+
 For engineering interfaces, stable placement is part of readability. At a fixed
 viewport, pre-size the expected value, status and message regions so a wider
 reading or a new error does not resize its enclosing panel or displace adjacent

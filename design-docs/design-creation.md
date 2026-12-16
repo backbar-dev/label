@@ -11,6 +11,9 @@ Use this guide when adopting a design, creating one, changing shared guidance or
 reporting a difficulty. It is a maintainer workflow for the current design trial.
 It does not add an app wizard, a new pack schema or automatic issue submission.
 
+[Build and score a task](task-review.md) gives authors a short brief.
+Reviewers can score the result from a task alone.
+
 Start from the person's task and the records already available. An agent should
 recommend a suitable route, prepare a concrete example and ask only for missing
 information that changes the outcome. Do not make the person complete a design
