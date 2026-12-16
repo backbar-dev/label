@@ -184,3 +184,20 @@ def record_has_focus(page, record):
         """element => element.matches('a[href],button,[role=link],[role=button]') &&
                       element === element.ownerDocument.activeElement"""
     )
+
+
+def check_rejection(page, *, field, error, value):
+    """Check a short inline correction after the local server rejects a draft."""
+    _require_local(page)
+    expect(field).to_have_value(value)
+    expect(field).to_be_focused()
+    expect(field).to_have_attribute("aria-invalid", "true")
+    expect(error).to_be_visible()
+    error_id = error.get_attribute("id")
+    references = (field.get_attribute("aria-describedby") or "").split()
+    if not error_id or references[:1] != [error_id]:
+        raise AssertionError("Describe the error before the hint")
+    if not error.evaluate("e => e.ownerDocument.getElementById(e.id) === e && !!e.innerText.trim()"):
+        raise AssertionError("Reference the visible correction")
+    for control in (field, error):
+        expect(control).to_be_in_viewport(ratio=1)

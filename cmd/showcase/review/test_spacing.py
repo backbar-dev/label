@@ -5,7 +5,7 @@ from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
-from .records import record_has_focus
+from .records import check_rejection, record_has_focus
 from .spacing import measure_spacing, spacing_findings
 
 
@@ -81,4 +81,23 @@ class SpacingTest(unittest.TestCase):
                 self.assertEqual((field.bounding_box(), action.bounding_box()), before)
                 field.evaluate("e => e.removeAttribute('aria-invalid')")
                 self.assertEqual((field.bounding_box(), action.bounding_box()), before)
+            browser.close()
+
+    def test_rejected_draft(self):
+        with tempfile.TemporaryDirectory() as directory, sync_playwright() as pw:
+            path = Path(directory) / "index.html"
+            path.write_text("""
+                <input value="A" aria-invalid="true" aria-describedby="error hint">
+                <p id="error">Invalid</p><p id="hint">Hint</p>
+            """)
+            browser = pw.chromium.launch()
+            page = browser.new_page()
+            page.goto(path.as_uri())
+            field = page.locator("input")
+            field.focus()
+            args = dict(field=field, error=page.locator("#error"), value="A")
+            check_rejection(page, **args)
+            field.evaluate("e => e.setAttribute('aria-describedby', 'hint error')")
+            with self.assertRaisesRegex(AssertionError, "before the hint"):
+                check_rejection(page, **args)
             browser.close()
