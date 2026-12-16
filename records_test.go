@@ -113,3 +113,56 @@ func TestRecordDecisions(t *testing.T) {
 		}
 	}
 }
+
+func TestRecordReturnFocus(t *testing.T) {
+	type row struct {
+		URL, Marker, Title, Summary, Meta string
+		Current                           bool
+	}
+	type finder struct {
+		SearchLabel, Query, SubmitLabel string
+		Filters                         []string
+	}
+	type focusRow struct {
+		row
+		ReturnFocus bool
+	}
+	type focusFinder struct {
+		finder
+		ReturnSearch bool
+	}
+	const hooks = `{{define "bb-record-row-focus"}}{{if .ReturnFocus}} autofocus{{end}}{{end}}
+{{define "bb-record-search-focus"}}{{if .ReturnSearch}} autofocus{{end}}{{end}}`
+	first := row{URL: "/first", Title: "Tide"}
+	second := row{URL: "/second", Title: "Tide"}
+	render := func(defs string, rows any, search any, detail bool) string {
+		t.Helper()
+		page := template.Must(template.New("test").Parse(defs))
+		template.Must(page.ParseFS(brands.Files(), "ui/_record-rows.html", "ui/_record-finder.html"))
+		var b bytes.Buffer
+		if err := page.ExecuteTemplate(&b, "_record-finder.html", search); err != nil {
+			t.Fatal(err)
+		}
+		if err := page.ExecuteTemplate(&b, "_record-rows.html", map[string]any{"Rows": rows, "Detail": detail}); err != nil {
+			t.Fatal(err)
+		}
+		return b.String()
+	}
+	original := render("", []row{first, second}, finder{}, false)
+	rows := []focusRow{{first, false}, {second, false}}
+	if got := render(hooks, rows, focusFinder{}, false); got != original || strings.Contains(got, "autofocus") {
+		t.Fatal(got)
+	}
+	rows[1].ReturnFocus = true
+	got := render(hooks, rows, focusFinder{}, false)
+	if strings.Count(got, "autofocus") != 1 || !strings.Contains(got, `href="/second" autofocus`) {
+		t.Fatal(got)
+	}
+	if got := render(hooks, rows, focusFinder{}, true); strings.Contains(got, "autofocus") {
+		t.Fatal(got)
+	}
+	got = render(hooks, rows[:1], focusFinder{ReturnSearch: true}, false)
+	if strings.Count(got, "autofocus") != 1 || !strings.Contains(got, `name="q" value="" autofocus`) {
+		t.Fatal(got)
+	}
+}
