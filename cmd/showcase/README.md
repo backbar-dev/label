@@ -537,3 +537,29 @@ reason and retry with the keyboard. Count one write to the correct
 record. Return to the empty queue and reopen the saved decision from
 history. Check that the reason is still there and the count is unchanged.
 Repeat with a long unbroken title at phone width and reduced motion.
+
+## Retry while a later draft exists
+
+Use an isolated local server. Take a copy of the saved values and write
+count before submitting. Hold the first request. Type a second value
+into the same field while the request is pending. Drop the connection
+before the write in one run and after it in another.
+
+For an editor with a separate retry button, check that retrying resolves
+the earlier submission and leaves the later text ready to save.
+
+```python
+from review.records import check_draft_retry
+
+check_draft_retry(
+    page, field=field, retry=retry, save=save, original=first_value,
+    draft=second_value, record_id=key, before=initial_snapshot,
+    snapshot=fixture.snapshot,
+)
+```
+
+Use the same snapshot format as the [lost reply check](#check-a-save-after-a-lost-reply).
+Check the requests at the fixture too. The retry must carry the original
+record key, value and submission token. Explicitly save the later draft
+with a fresh token. Expect two writes in total and unchanged neighbours.
+Repeat after filtering the record out of the list and opening it again.

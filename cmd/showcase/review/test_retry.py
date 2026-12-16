@@ -5,7 +5,7 @@ from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
-from .records import check_interrupted_decision, check_save_retry
+from .records import check_draft_retry, check_interrupted_decision, check_save_retry
 
 
 class RetryTest(unittest.TestCase):
@@ -93,3 +93,24 @@ class RetryTest(unittest.TestCase):
                 page.locator(selector).evaluate("node => node.hidden = false")
                 check_interrupted_decision(page, **args)
             page.locator(selector).evaluate("node => node.hidden = true")
+
+    def test_retry_preserves_later_draft(self):
+        page = self.browser.new_page()
+        self.addCleanup(page.close)
+        page.goto(self.url)
+        for value, count in (("B", 1), ("C", 1), ("B", 2)):
+            with self.subTest(value=value, count=count):
+                page.set_content("""
+                    <input value="C">
+                    <button id="retry" onclick="this.hidden=true; document.querySelector('#save').disabled=false">Retry</button>
+                    <button id="save" disabled>Save</button>
+                """)
+                args = dict(field=page.locator("input"), retry=page.locator("#retry"),
+                            save=page.locator("#save"), original="B", draft="C",
+                            record_id="one", before=({"one": "A"}, 0),
+                            snapshot=lambda: ({"one": value}, count))
+                if value == "B" and count == 1:
+                    check_draft_retry(page, **args)
+                else:
+                    with self.assertRaisesRegex(AssertionError, "original value"):
+                        check_draft_retry(page, **args)
