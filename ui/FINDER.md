@@ -280,6 +280,11 @@ Set `data-pack` to the pack name on the `bb-ui` root.
 </div>
 ```
 
+[Check the rendered page and fragment](../cmd/showcase/README.md#check-the-rendered-finder-before-opening-a-browser)
+before testing interactions. Give any illustration above the form explicit
+width and height in the markup. Verify the first result remains in reach
+when a host stylesheet changes.
+
 Give Finder these fields. Use the app's own labels.
 
 | Field | Meaning |
