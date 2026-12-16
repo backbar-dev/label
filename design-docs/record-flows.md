@@ -59,12 +59,18 @@ outside the swap. Use ordinary links and a POST form inside it.
 ```html
 <main x-data="drafts" x-on:input="remember"
       hx-boost="true" hx-target="this" hx-push-url="false"
-      hx-swap="innerHTML show:none focus-scroll:false">
+      hx-swap="innerHTML settle:0ms show:none focus-scroll:false">
   <section x-init="mount" data-record="06">
     <!-- The server renders the current form here. -->
   </section>
 </main>
 ```
+
+Here the form needs no transition. With a delay, Alpine can focus a new
+field before HTMX has attached the submit handler. Try pressing Enter as
+soon as focus arrives. Check that the server receives an HTMX request and
+the other record’s draft survives. If a transition needs time to settle,
+move focus after `htmx:afterSettle`.
 
 The app registers drafts with Alpine CSP. Its remember method keeps input
 by record ID and field name for this page. Each response includes a fresh
@@ -83,6 +89,25 @@ correct it. Save, then change the saved value in the fixture. Reopen 06.
 The later correction should appear and 04 should still have its draft.
 Repeat using Enter. With scripts off, check the ordinary edit, rejection,
 correction and return without assuming in-memory drafts survive navigation.
+
+## Recover an interrupted save
+
+Keep the form in place while saving. Mark it busy and use
+`hx-disabled-elt="find button"` on a form with one submit button. If the
+connection drops, clear the busy state, restore the controls and keep the
+draft. Tell the person when the outcome is unknown. The server may have
+saved the change before the reply was lost.
+
+Offer a retry when the app can recognise the same submission. Otherwise
+let the person check the saved record alongside the draft first. Test
+these cases against a disposable server and count writes.
+
+| Interruption | What to check |
+|---|---|
+| Press Enter twice during a slow save | One submission reaches the server. |
+| Disconnect before the write | The draft stays visible and a retry saves it once. |
+| Lose the reply after the write | Retrying the same submission leaves one write in total. |
+| Someone else corrects the record before retry | Show the current value and preserve the correction. |
 
 ## Keep a new draft separate
 
