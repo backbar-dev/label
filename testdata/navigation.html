@@ -95,6 +95,22 @@ async function check(pack, width, dark) {
     assert(s.backgroundColor === 'rgba(0, 0, 0, 0)' && s.boxShadow === 'none' &&
       ['Top','Left','Bottom','Right'].some(side => s['border'+side+'Width'] === '0px'), 'second frame on ' + item.className);
   }
+  d.body.innerHTML = `<ul class="bb-choices">
+    <li><label class="bb-choice"><input type="radio" name="list" checked>One</label></li>
+    <li><label class="bb-choice"><input type="radio" name="list">Two</label></li>
+  </ul><div class="bb-choices">
+    <label class="bb-choice"><input type="checkbox">Three</label>
+  </div>`;
+  const choices = [...d.querySelectorAll('.bb-choices input')];
+  const positions = () => choices.map(input => {
+    const {x, y, width, height} = rect(input);
+    return [x, y, width, height].join('/');
+  }).join(',');
+  const initialPositions = positions();
+  for (const input of choices.slice(1)) {
+    input.click();
+    assert(input.checked && positions() === initialPositions, 'selection moved or resized a choice');
+  }
   d.body.innerHTML = `<div class="bb-refine">
     <label>Search <input type="search"></label>
     <div class="bb-facets">
