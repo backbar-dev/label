@@ -338,3 +338,9 @@ body:is(.bb-ui, .bb-engineering):has(dialog.bb-task[open]) { overflow: hidden; }
   min-block-size: 100lvh;
   overflow-anchor: none;
 }
+
+/* Restore both lower corners when the adjoining rows disappear. */
+:is(.bb-ui, .bb-engineering) .bb-filter-view[data-empty] > .bb-refine {
+  border-end-start-radius: var(--bb-refine-radius, var(--bb-control-radius));
+  border-end-end-radius: var(--bb-refine-radius, var(--bb-control-radius));
+}
