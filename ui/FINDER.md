@@ -375,6 +375,14 @@ form with `hx-sync="this:drop"`. Preserve the draft until the app confirms
 the write. [Test the delayed response](../cmd/showcase/README.md#catch-a-late-editor)
 with the actual app scripts.
 
+A delayed search leaves a gap between typing and sending the GET.
+An earlier editor response can still arrive in that gap. In the app,
+count changes to the search as soon as the input event fires. Remember
+the count for each panel GET at `htmx:beforeRequest`. If it has changed
+by `htmx:beforeSwap`, set `event.detail.shouldSwap = false` for that
+outdated read. Test by releasing the editor response immediately after
+typing and again after the results arrive. Keep writes separate.
+
 Each `bb-record` is one link. Use `bb-record-marker` for a short identifier,
 `bb-record-text` for the title and summary, and `bb-record-meta` for a
 supporting fact. The `bb-empty` row takes the place of the links.
@@ -400,6 +408,11 @@ a boolean `ReturnFocus`.
 Set ReturnFocus only on the matching row for that explicit return.
 Leave it false on initial loads, searches and fragment swaps. If the
 record has left the list, return focus to the search field instead.
+For example, set `Finder.ReturnSearch` only on a full return with an
+origin key, no open detail and no matching row. In the app’s copy of
+`_record-finder.html`, put `{{if .ReturnSearch}} autofocus{{end}}`
+inside the search input tag. Check that a remaining row with the same
+title stays unselected. Repeat with scripts off.
 Keep only one autofocus target. A fragment link can scroll an already
 visible row to the top. [Check both focus and position](../cmd/showcase/README.md#check-a-native-return)
 on a list longer than the screen.

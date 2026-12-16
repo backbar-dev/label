@@ -213,3 +213,24 @@ def check_interrupted_decision(page, *, alert, retry, alternative, empty, confir
     expect(confirmation).to_be_hidden()
     if alternative.is_visible() and alternative.is_enabled():
         raise AssertionError("A competing decision is still available during retry")
+
+
+def check_draft_retry(page, *, field, retry, save, original, draft, record_id,
+                      before, snapshot):
+    """Resolve an earlier submission without committing a later edit."""
+    _require_local(page)
+    records, writes = before
+    if record_id not in records or len({records[record_id], original, draft}) != 3:
+        raise ValueError("Use three distinct values for the same record")
+    expected = dict(records)
+    expected[record_id] = original
+    expect(field).to_have_value(draft)
+    expect(save).to_be_disabled()
+    expect(retry).to_be_enabled()
+    retry.press("Enter")
+    expect(retry).to_be_hidden()
+    expect(save).to_be_enabled()
+    expect(field).to_have_value(draft)
+    actual, count = snapshot()
+    if actual != expected or count != writes + 1:
+        raise AssertionError("Retry must commit only the original value exactly once")

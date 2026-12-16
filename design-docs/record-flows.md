@@ -123,6 +123,18 @@ to catch a stale confirmation even if the newer results soon hide it.
 Repeat with a lost save reply. Reopen the record and check that retrying
 the original action cannot add another write.
 
+### When typing continues during a save
+
+Keep the submitted value and its token separate from the editable draft.
+After a lost reply, show which value the retry will send. Keep the later
+draft visible. Enable its save only when the first outcome is known.
+A successful retry confirms the first value. Leave the newer text alone
+until the person saves it with a fresh token.
+
+Keep track of outstanding requests outside the replaceable editor.
+An editor can leave the page before its request finishes. Check recovery
+both in place and [after reopening](../cmd/showcase/README.md#retry-while-a-later-draft-exists).
+
 ### When the queue runs out
 
 A missing reply leaves the final decision unresolved for the person who
