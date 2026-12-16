@@ -323,3 +323,28 @@ check_live_search(
 
 This checks focus, field size, position and clearance after filtering.
 Inspect the focus outline against the selected row as well.
+
+## Check a save after a lost reply
+
+Open the editor on a disposable local fixture. Keep every write in memory.
+Supply a function that returns a fresh mapping of record keys to field
+values and a cumulative count of committed writes. Count every write,
+including a second write of the same value. The fixture drops the first
+reply after committing the change. The check inspects storage after each
+attempt and checks that the draft survives until the retry.
+
+```python
+from review.records import check_save_retry
+
+check_save_retry(
+    page, field=page.get_by_label("Venue"), submit=page.locator("button[type=submit]"),
+    alert=page.get_by_role("alert"), confirmation=page.locator(".bb-editor-saved"),
+    record_id="04", value="New hall", snapshot=fixture.snapshot,
+    drop_reply=fixture.drop_next_reply,
+)
+```
+
+In separate disposable copies, write to the adjacent record and count a
+second commit on retry. Expect the stored record check to catch the first
+defect and the write count to catch the second. Restore the fixture and
+repeat the passing case.

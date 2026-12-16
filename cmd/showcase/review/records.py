@@ -126,3 +126,35 @@ def check_live_search(page, *, search, results, rows, query):
             start = box
         if any(abs(box[key] - start[key]) > 1 for key in start):
             raise AssertionError("Live filtering moved or resized the search field")
+
+
+def check_save_retry(page, *, field, submit, alert, confirmation, record_id,
+                     value, snapshot, drop_reply):
+    """Retry one committed edit on an isolated, in-memory local fixture."""
+    _require_local(page)
+    before, writes = snapshot()
+    if len(before) < 2 or record_id not in before or before[record_id] == value:
+        raise ValueError("Choose a changed value and include a neighbouring record")
+    expected = dict(before)
+    expected[record_id] = value
+
+    def verify(stage):
+        actual, count = snapshot()
+        if actual != expected:
+            raise AssertionError(f"Unexpected stored records after {stage}")
+        if count != writes + 1:
+            raise AssertionError(f"Expected exactly one write after {stage}")
+
+    expect(alert).to_be_hidden()
+    expect(confirmation).to_be_hidden()
+    field.fill(value)
+    drop_reply()
+    submit.click()
+    expect(alert).to_be_visible()
+    expect(confirmation).to_be_hidden()
+    expect(field).to_have_value(value)
+    verify("lost reply")
+    submit.click()
+    expect(confirmation).to_be_visible()
+    expect(alert).to_be_hidden()
+    verify("retry")
