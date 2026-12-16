@@ -366,6 +366,13 @@ check_save_retry(
 )
 ```
 
+To start with a rejected edit, also pass `rejected=""` and
+`error=page.locator("#venue-error")`. Choose a value the server rejects.
+Use a separate locator for the missing reply, such as
+`alert=page.locator(".bb-save-actions [role=alert]")`. The check verifies
+that rejection leaves storage unchanged. After the correction, the field
+error and its invalid state must be gone when the retry appears.
+
 In separate disposable copies, write to the adjacent record and count a
 second commit on retry. Expect the stored record check to catch the first
 defect and the write count to catch the second. Restore the fixture and

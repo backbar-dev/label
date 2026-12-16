@@ -129,10 +129,13 @@ def check_live_search(page, *, search, results, rows, query):
 
 
 def check_save_retry(page, *, field, submit, alert, confirmation, record_id,
-                     value, snapshot, drop_reply):
+                     value, snapshot, drop_reply, rejected=None, error=None):
     """Retry one committed edit on an isolated, in-memory local fixture."""
     _require_local(page)
+    if (rejected is None) != (error is None):
+        raise ValueError("Supply both the rejected value and its field error")
     before, writes = snapshot()
+    before = dict(before)
     if len(before) < 2 or record_id not in before or before[record_id] == value:
         raise ValueError("Choose a changed value and include a neighbouring record")
     expected = dict(before)
@@ -147,12 +150,24 @@ def check_save_retry(page, *, field, submit, alert, confirmation, record_id,
 
     expect(alert).to_be_hidden()
     expect(confirmation).to_be_hidden()
+    if error is not None:
+        expect(error).to_be_hidden()
+        field.fill(rejected)
+        submit.click()
+        expect(error).to_be_visible()
+        expect(field).to_have_value(rejected)
+        expect(alert).to_be_hidden()
+        if snapshot() != (before, writes):
+            raise AssertionError("A rejected edit changed storage")
     field.fill(value)
     drop_reply()
     submit.click()
     expect(alert).to_be_visible()
     expect(confirmation).to_be_hidden()
     expect(field).to_have_value(value)
+    if error is not None:
+        expect(error).to_be_hidden()
+        expect(field).not_to_have_attribute("aria-invalid", "true")
     verify("lost reply")
     submit.click()
     expect(confirmation).to_be_visible()

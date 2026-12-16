@@ -415,3 +415,12 @@ provide Confirmation. Focus the `bb-editor-saved` status when it replaces
 the form. Keep a way back available at every width. The field leaves 12px between
 label and control, including space for the focus ring, and 24px before
 the next action.
+
+Test a correction after a rejected save. When the person changes the
+rejected value, clear that value’s error and its `aria-invalid` state.
+Keep the hint and errors for other fields. If the next reply goes missing,
+show only the retry message for this field. Keep the corrected value and
+the same submission token. A form control named `id` can mask `form.id`.
+Use `form.matches()` to identify the form in the app’s HTMX handlers.
+[Check the retry](../cmd/showcase/README.md#check-a-save-after-a-lost-reply)
+with both errors in sequence.
