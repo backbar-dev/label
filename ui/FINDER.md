@@ -365,6 +365,16 @@ Put the optional search form in the bb-record-tools template. For live
 filtering replace the `bb-record-rows` list with `_record-rows.html`. When a
 filter removes the current record, return the whole layout with no Detail.
 
+When search and edit links both replace the same panel, coordinate their
+GET requests. For example, give the search form above `id="find"` and
+keep its `hx-sync="this:replace"`. Use `hx-sync="#find:replace"` on the
+links that fetch the editor. A later search can then cancel a slow read
+before it reopens the editor and takes focus. Keep saves outside this
+group. If a parent supplies the link behaviour, override it on the save
+form with `hx-sync="this:drop"`. Preserve the draft until the app confirms
+the write. [Test the delayed response](../cmd/showcase/README.md#catch-a-late-editor)
+with the actual app scripts.
+
 Each `bb-record` is one link. Use `bb-record-marker` for a short identifier,
 `bb-record-text` for the title and summary, and `bb-record-meta` for a
 supporting fact. The `bb-empty` row takes the place of the links.

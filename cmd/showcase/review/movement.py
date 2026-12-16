@@ -73,16 +73,31 @@ def stationary(page, **selectors):
 
 
 @contextmanager
-def filter_update(page, *, results, **controls):
+def filter_update(page, *, results, absent=None, **controls):
     """Watch for unwanted focus in the results during a local toolbar action."""
     _require_local(page)
-    observer = page.evaluate_handle("""selector => {
+    observer = page.evaluate_handle("""([selector, absent]) => {
         function region() {
             const matches = document.querySelectorAll(selector);
             if (matches.length !== 1) throw Error("Choose one results container");
             return matches[0];
         }
-        region();
+        const root = region();
+        let appeared = false;
+        let observer;
+        if (absent) {
+            if (root.querySelector(absent)) throw Error("Start without the excluded result");
+            observer = new MutationObserver(records => {
+                for (const record of records) {
+                    for (const node of record.addedNodes) {
+                        if (node.nodeType === 1 && (node.matches(absent) || node.querySelector(absent))) {
+                            appeared = true;
+                        }
+                    }
+                }
+            });
+            observer.observe(root, {subtree: true, childList: true});
+        }
         let entered = false;
         function record(event) {
             if (event.target.closest(selector)) entered = true;
@@ -90,20 +105,24 @@ def filter_update(page, *, results, **controls):
         document.addEventListener("focusin", record, true);
         return () => {
             document.removeEventListener("focusin", record, true);
+            observer?.disconnect();
             const current = region();
-            return entered || current.contains(document.activeElement);
+            if (absent && current !== root) throw Error("Keep the observed container in place");
+            return [entered || current.contains(document.activeElement), appeared];
         };
-    }""", results)
+    }""", [results, absent])
     try:
         with stationary(page, **controls):
             yield
     finally:
         try:
-            entered = observer.evaluate("stop => stop()")
+            entered, appeared = observer.evaluate("stop => stop()")
         except Error as exc:
             raise AssertionError("Expected the same page and one results container") from exc
         finally:
             observer.dispose()
+    if appeared:
+        raise AssertionError(f"Filtering inserted an excluded result: {absent}")
     if entered:
         raise AssertionError("Filtering moved focus into the results")
 
