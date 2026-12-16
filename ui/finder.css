@@ -181,6 +181,19 @@
   :is(.bb-ui, .bb-engineering) .bb-refine-meta { justify-content: space-between; }
 }
 
+/* Explicit for/id labels need the input before the facets as well. */
+:is(.bb-ui, .bb-engineering) .bb-refine:has(> input[type="search"]):has(.bb-refine-meta) {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+@media (max-width: 42rem) {
+  :is(.bb-ui, .bb-engineering) .bb-refine:has(> input[type="search"]):has(.bb-refine-meta) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  :is(.bb-ui, .bb-engineering) .bb-refine:has(> input[type="search"]) .bb-facets {
+    grid-row: auto;
+  }
+}
+
 /* Optional list context and inline actions. */
 :is(.bb-ui, .bb-engineering) .bb-identity {
   display: inline-flex;
@@ -213,7 +226,14 @@
   padding-inline: .5rem;
   margin-block-start: .25rem;
 }
-:is(.bb-ui, .bb-engineering) .bb-row-actions > a {
+:is(.bb-ui, .bb-engineering) .bb-row-actions > button {
+  border: 0;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+}
+:is(.bb-ui, .bb-engineering) .bb-row-actions > :is(a, button)[hidden] { display: none; }
+:is(.bb-ui, .bb-engineering) .bb-row-actions > :is(a, button) {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
@@ -223,13 +243,13 @@
   text-decoration: none;
   color: var(--brand-link, var(--brand-primary));
 }
-:is(.bb-ui, .bb-engineering) .bb-row-actions > a:is(:hover, :focus-visible, [aria-expanded="true"], [aria-current="true"]) {
+:is(.bb-ui, .bb-engineering) .bb-row-actions > :is(a, button):is(:hover, :focus-visible, [aria-expanded="true"], [aria-current="true"]) {
   background: var(--brand-primary-tint);
   text-decoration: underline;
   text-underline-offset: .2em;
 }
-:is(.bb-ui, .bb-engineering) .bb-row-detail:empty { display: none; }
-:is(.bb-ui, .bb-engineering) .bb-row-detail:not(:empty) {
+:is(.bb-ui, .bb-engineering) .bb-row-detail:is(:empty, [hidden]) { display: none; }
+:is(.bb-ui, .bb-engineering) .bb-row-detail:not(:empty, [hidden]) {
   display: grid;
   gap: .5rem;
   margin: .375rem .625rem .625rem;
@@ -241,7 +261,7 @@
 }
 :is(.bb-ui, .bb-engineering) .bb-row-detail > * { margin: 0; }
 :is(.bb-ui, .bb-engineering) .bb-row-detail > a { justify-self: start; padding-block: .375rem; }
-:is(.bb-ui, .bb-engineering) .bb-row-actions a[aria-controls]::after {
+:is(.bb-ui, .bb-engineering) .bb-row-actions :is(a, button)[aria-expanded]::after {
   content: "";
   width: .45em;
   height: .45em;
@@ -250,18 +270,18 @@
   rotate: 45deg;
   margin: 0 .2rem .2rem .25rem;
 }
-:is(.bb-ui, .bb-engineering) .bb-row-actions a[aria-expanded="true"]::after { rotate: 225deg; margin-block: .2rem 0; }
+:is(.bb-ui, .bb-engineering) .bb-row-actions :is(a, button)[aria-expanded="true"]::after { rotate: 225deg; margin-block: .2rem 0; }
 @media (prefers-reduced-motion: no-preference) {
-  :is(.bb-ui, .bb-engineering) :is(.bb-refine .bb-facet, .bb-row-actions a, .bb-tabs a) {
+  :is(.bb-ui, .bb-engineering) :is(.bb-refine .bb-facet, .bb-row-actions :is(a, button), .bb-tabs a) {
     transition: background-color 140ms, color 140ms, border-color 140ms, box-shadow 140ms;
   }
   :is(.bb-ui, .bb-engineering) .bb-result-row > a { transition: background-color 150ms ease-out; }
-  :is(.bb-ui, .bb-engineering) .bb-row-actions a::after { transition: rotate 160ms ease-out; }
-  :is(.bb-ui, .bb-engineering) :is(.bb-row-detail:not(:empty), .bb-reveal) {
+  :is(.bb-ui, .bb-engineering) .bb-row-actions :is(a, button)::after { transition: rotate 160ms ease-out; }
+  :is(.bb-ui, .bb-engineering) :is(.bb-row-detail:not(:empty, [hidden]), .bb-reveal) {
     transition: opacity 170ms ease-out, translate 170ms ease-out;
   }
   @starting-style {
-    :is(.bb-ui, .bb-engineering) :is(.bb-row-detail:not(:empty), .bb-reveal) {
+    :is(.bb-ui, .bb-engineering) :is(.bb-row-detail:not(:empty, [hidden]), .bb-reveal) {
       opacity: .55;
       translate: 0 -.25rem;
     }

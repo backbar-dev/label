@@ -11,6 +11,9 @@ platform's own identity pack (`backbar`, once added), the self-hosted fonts and 
 in a repository of its own, which meets the contract in
 [CONTRACT.md](CONTRACT.md).
 
+[Build and score a task](design-docs/task-review.md) gives authors a short brief.
+Reviewers can score the result from a task alone.
+
 Shared [design principles and review](design-docs/design-principles.md) guide
 [common elements](ui/COMMON.md), interface patterns and brand packs.
 [The structure decision](design-docs/label-structure.md) defines their boundaries;

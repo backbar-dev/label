@@ -150,8 +150,27 @@ The count and button have their own space so choosing a filter leaves
 the search field in place.
 
 Use `bb-identity` around the account name and its `bb-identity-role` label.
-Give each result the `bb-result-row` class. Group its links in `bb-row-actions`.
-For a disclosure, connect the link to a `bb-row-detail` panel with
+Give each result the `bb-result-row` class. Group its controls in `bb-row-actions`.
+Use a button for a local disclosure. A link can open a real page when
+scripts are unavailable. Keep each disclosure beside the record it affects.
+
+```html
+<li class="bb-result-row">
+  <h3>Trolley wheel · REQ-024</h3>
+  <div class="bb-row-actions">
+    <button type="button" aria-expanded="false" aria-controls="detail-024">Description</button>
+  </div>
+  <div class="bb-row-detail" id="detail-024" hidden>
+    <p>The front wheel needs a tyre.</p>
+  </div>
+</li>
+```
+
+The app toggles `hidden` and `aria-expanded` together. For private text
+load the detail only on demand. Hide the detail when filtering out its row.
+Keep the action label stable while the indicator turns.
+
+For a disclosure, connect the control to a `bb-row-detail` panel with
 `aria-controls` and update `aria-expanded` when the content arrives or closes.
 Keep the record status on the row. The panel shows the requested detail.
 Use `bb-reveal` for a newly selected preview. Reduced motion skips the entrance.
@@ -161,8 +180,8 @@ back to the list. Mark the current page with `aria-current="page"`. When
 replacing a section, preserve search, filter and drafts in the current page
 and keep the initiating control in view.
 
-Use `bb-results` on the changing list and `bb-list-option` on a disclosure
-above the rows. Describe which rows it affects. Keep filters outside the
+Use `bb-results` on the changing list. Reserve `bb-list-option` for an
+action that applies to the whole list. Keep filters outside the
 replaced list and retain focus without scrolling.
 
 For a short task opened from a row, call `showModal()` on a native
