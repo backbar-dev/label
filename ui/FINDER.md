@@ -392,6 +392,19 @@ Put the optional search form in the bb-record-tools template. For live
 filtering replace the `bb-record-rows` list with `_record-rows.html`. When a
 filter removes the current record, return the whole layout with no Detail.
 
+For a persistent search form with radio filters, scope each HTMX trigger
+to its own control. Wrap selectors containing spaces in parentheses.
+For example, on a form with `id="find"` use
+
+```html
+hx-trigger="submit, input changed delay:180ms from:(#find input[type=search]), change from:(#find input[type=radio])"
+```
+
+Type a query, wait for the results and Tab to a row. Count the requests.
+Leaving the search field should not send the query again. A second swap
+can replace the row while the person is moving focus to it. Change a
+radio filter and check that it sends one request with the current query.
+
 When search and edit links both replace the same panel, coordinate their
 GET requests. For example, give the search form above `id="find"` and
 keep its `hx-sync="this:replace"`. Use `hx-sync="#find:replace"` on the
