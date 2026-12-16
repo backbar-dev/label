@@ -15,9 +15,16 @@ def check_records(page, *, first, second, detail, field, search, edit=None,
         raise ValueError("Use a disposable local fixture")
 
     def open_record(row):
+        # Playwright may move the page to reach the row before the click.
+        row.scroll_into_view_if_needed()
+        start = page.evaluate("scrollY")
         row.click()
         # Inspect the result before another Playwright action scrolls it into view.
         expect(detail).to_be_in_viewport()
+        page.evaluate("new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))")
+        delta = page.evaluate("scrollY") - start
+        if abs(delta) > 1:
+            raise AssertionError(f"Opening the record moved the page by {delta}px")
         if edit is not None and edit.is_visible():
             edit.click()
         expect(field).to_be_visible()
