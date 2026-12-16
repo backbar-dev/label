@@ -159,3 +159,41 @@ class RetryTest(unittest.TestCase):
                 else:
                     with self.assertRaisesRegex(AssertionError, "value"):
                         check_records(page, **args)
+
+    def test_back_replaces_hidden_rows(self):
+        page = self.browser.new_page(viewport={"width": 390, "height": 844})
+        self.addCleanup(page.close)
+        page.goto(self.url)
+        page.set_content("""
+            <input id="search">
+            <section><button id="one">One</button><button id="two">Two</button></section>
+            <article hidden><input id="name"><button id="back">Back</button></article>
+        """)
+        page.evaluate("""() => {
+            let list = document.querySelector('section')
+            const editor = document.querySelector('article')
+            const field = document.querySelector('#name')
+            const drafts = new Map()
+            let current
+            document.addEventListener('click', ({target}) => {
+                if (list.contains(target)) {
+                    current = target.id
+                    field.value = drafts.get(current) || ''
+                    list.hidden = true
+                    editor.hidden = false
+                } else if (target.id === 'back') {
+                    drafts.set(current, field.value)
+                    setTimeout(() => {
+                        const fresh = list.cloneNode(true)
+                        list.replaceWith(fresh)
+                        list = fresh
+                        list.hidden = false
+                        editor.hidden = true
+                    }, 100)
+                }
+            })
+            document.querySelector('#search').oninput = e => list.hidden = !!e.target.value
+        }""")
+        check_records(page, first=page.locator('#one'), second=page.locator('#two'),
+                      detail=page.locator('article'), field=page.locator('#name'),
+                      back=page.locator('#back'), search=page.locator('#search'))
