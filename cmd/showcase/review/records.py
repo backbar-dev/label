@@ -206,6 +206,28 @@ def check_save_retry(page, *, field, submit, alert, confirmation, record_id,
     verify("retry")
 
 
+def check_save_conflict(page, *, alert, message, submit, retry, retained,
+                        snapshot, before):
+    """Inspect a stale editor after a confirmed conflict in a local fixture."""
+    _require_local(page)
+    if not message.strip() or not retained:
+        raise ValueError("Supply the conflict message and the later draft")
+    expect(alert).to_be_visible()
+    expect(alert).to_have_text(message)
+    expect(alert).to_be_in_viewport()
+    if retry.is_visible():
+        raise AssertionError("A confirmed conflict still offers a retry")
+    if submit.is_visible() and submit.is_enabled():
+        raise AssertionError("The stale submission is still available")
+    for field, value in retained:
+        expect(field).to_be_visible()
+        expect(field).to_have_value(value)
+        if field.evaluate("e => !!e.closest('[inert]') || e.matches(':disabled')"):
+            raise AssertionError("The later draft is inaccessible")
+    if snapshot() != before:
+        raise AssertionError("The conflicting submission changed storage")
+
+
 def record_has_focus(page, record):
     """Check the exact visible control, including after a results swap."""
     _require_local(page)
