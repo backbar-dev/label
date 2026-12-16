@@ -5,7 +5,7 @@ from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
-from .records import check_rejection, record_has_focus
+from .records import check_record_context, check_rejection, record_has_focus
 from .spacing import measure_spacing, spacing_findings
 
 
@@ -111,4 +111,27 @@ class SpacingTest(unittest.TestCase):
             field.evaluate("e => e.setAttribute('aria-describedby', 'hint error')")
             with self.assertRaisesRegex(AssertionError, "before the hint"):
                 check_rejection(page, **args)
+            browser.close()
+
+    def test_phone_record_context(self):
+        with tempfile.TemporaryDirectory() as directory, sync_playwright() as pw:
+            path = Path(directory) / "index.html"
+            path.write_text("""
+                <button>Back</button><h2>Practice</h2>
+                <style>h2 { height: 700px; line-height: 32px }</style>
+            """)
+            browser = pw.chromium.launch()
+            page = browser.new_page(viewport={"width": 320, "height": 568})
+            page.goto(path.as_uri())
+            back, heading = page.locator("button"), page.locator("h2")
+            check_record_context(page, back=back, heading=heading)
+            for top in ("-8px", "550px"):
+                heading.evaluate("(e, top) => e.style.cssText = 'position:fixed;margin:0;top:' + top", top)
+                with self.assertRaisesRegex(AssertionError, "start of the record"):
+                    check_record_context(page, back=back, heading=heading)
+            heading.evaluate("e => e.removeAttribute('style')")
+            back.evaluate("e => e.style.cssText = 'position:fixed;top:-5px'")
+            self.assertTrue(back.is_visible())
+            with self.assertRaisesRegex(AssertionError, "viewport"):
+                check_record_context(page, back=back, heading=heading)
             browser.close()

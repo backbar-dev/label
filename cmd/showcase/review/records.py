@@ -38,6 +38,21 @@ def check_in_place_edit(page, *, link, scope, field):
         root.dispose()
 
 
+def check_record_context(page, *, back, heading):
+    """Check a phone editor immediately after opening, before typing or scrolling."""
+    _require_local(page)
+    expect(back).to_be_in_viewport(ratio=1)
+    expect(heading).to_be_visible()
+    if not heading.evaluate("""element => {
+        const box = element.getBoundingClientRect()
+        const style = getComputedStyle(element)
+        const line = parseFloat(style.lineHeight) || parseFloat(style.fontSize) * 1.2
+        return box.top >= 0 && box.top + Math.min(line, box.height) <= innerHeight &&
+               box.left >= 0 && box.right <= innerWidth
+    }"""):
+        raise AssertionError("Keep the start of the record heading in view")
+
+
 def check_records(page, *, first, second, detail, field, search, edit=None,
                   back=None, missing=None, extra_fields=()):
     """Take live Playwright locators. Only use a fixture with local edits."""
