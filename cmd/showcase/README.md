@@ -216,6 +216,27 @@ the swap, even when the row fits and the page stays still. Repeat with
 the keyboard and a pointer in Chromium and WebKit. Check an explicit
 return separately. That action should focus the originating row.
 
+### Catch a late editor
+
+Start with the list alone. In a disposable fixture, hold the response to
+an edit link. Focus the search field. Run the check below with a query
+that matches nothing. Release the older response inside the check and
+wait for the fixture to finish. The editor must never appear, even if
+another update removes it before the final assertion.
+
+```python
+with filter_update(page, results="#records", absent=".bb-record-detail", search="#q"):
+    page.locator("#q").fill(missing)
+    expect(page.locator("#records .bb-empty")).to_be_visible()
+    fixture.release_editor()
+    fixture.wait_for_idle()
+expect(page.locator("#q")).to_be_focused()
+```
+
+Keep the same results container throughout. Use a selector that matches
+the inserted element itself. The check observes inserted nodes inside
+the container. It does not detect a class change on an existing node.
+
 ## Check single-choice Finder buttons
 
 Run `python3 review/facets.py http://127.0.0.1:8080/requests` from this

@@ -57,3 +57,15 @@ class FilterUpdateTest(unittest.TestCase):
                 document.querySelector('button').focus();
                 document.querySelector('#q').focus();
             }""")
+
+    def test_late_editor_without_focus(self):
+        def watch():
+            return filter_update(self.page, results="#matches", absent=".editor", search="#q")
+
+        with watch():
+            self.page.locator("#matches").evaluate("el => el.innerHTML = '<p>Empty</p>'")
+        with self.assertRaisesRegex(AssertionError, "excluded result"), watch():
+            self.page.locator("#matches").evaluate("""el => {
+                el.innerHTML = '<section><input class="editor"></section>';
+                el.replaceChildren();
+            }""")
