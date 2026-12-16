@@ -327,6 +327,26 @@ Scrolling down to a panel can hide the way back. If opening the editor
 moves the page, measure the focused field against the viewport before
 changing the layout. Keep the focus indicator in view.
 
+## Open a record on a short phone screen
+
+Try a long record title at larger text sizes. Open a row with the keyboard.
+After the swap settles, check the return control and heading before any
+action that might scroll them into view.
+
+```python
+from review.records import check_record_context
+
+check_record_context(page, back=page.locator(".bb-record-back"),
+                     heading=page.locator(".bb-record-detail h2"))
+```
+
+The check looks for the whole Back control and room for the start of
+the heading. It allows a heading longer than the screen. Check separately
+for overlays and a clipped focus outline. If focusing the first field
+would hide the record title, try focusing the heading with `tabindex="-1"`.
+Verify that Tab reaches the first field and Back restores the original
+row and its position. Keep the ordinary focus path when everything fits.
+
 ## Cancel a new record
 
 Use a fresh copy of the local fixture with a short, nonempty list. Choose
