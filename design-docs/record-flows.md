@@ -150,6 +150,12 @@ original form has left the document. On confirmation, give any later
 draft a fresh token. On a missing reply, keep the original submission
 available for recovery. The server still owns duplicate detection.
 
+On validation failure, check whether the current draft still matches
+the rejected value. If it does, restore the field error even when the
+original form has been replaced. If the person already corrected it,
+leave their text and focus alone. A validation failure with a known
+outcome needs no retry of the rejected value.
+
 [Try reopening while the save is held](../cmd/showcase/README.md#reopen-during-a-save).
 
 ### When the queue runs out
@@ -157,6 +163,13 @@ available for recovery. The server still owns duplicate detection.
 A missing reply leaves the final decision unresolved for the person who
 sent it. Keep the reason and offer the same action for retry when safe.
 Wait for confirmation before showing that the queue is empty.
+
+Keep the retry explanation and action in view together. Check both
+choices at double text size on a short screen. If an editing hint no
+longer applies while the field is read-only, its space can hold the
+explanation. Reserve room for the longer message. A tall stack of
+buttons can still push the message above the viewport. Check for
+unnecessary padding that makes a label wrap again.
 [Check the final decision](../cmd/showcase/README.md#check-an-interrupted-decision)
 and reopen the saved result from history.
 

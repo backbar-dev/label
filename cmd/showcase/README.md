@@ -512,7 +512,11 @@ check_rejection(page, field=field, error=page.locator("#email-error"), value=dra
 
 Keep the long hint in the example. Verify the correction appears before
 the hint on screen and in the accessible description. Check storage
-separately. Repeat with scripts off.
+separately. Repeat with scripts off. Also try omitting the app script,
+Alpine and HTMX one at a time. Use a non-empty value that passes native
+validation and fails on the server. Check that the response preserves
+the filter and submitted value. Correct it, submit once and reopen the
+record. Expect one write in total and no change to its neighbour.
 
 ## Check an interrupted decision
 
@@ -530,6 +534,12 @@ check_interrupted_decision(
     confirmation=page.locator(".bb-editor-saved"),
 )
 ```
+
+Run both choices in a short viewport with enlarged button text.
+The check expects at least 99.5% of each of the retry action and its
+short alert inside the viewport, allowing for fractional pixel rounding.
+Check before scrolling or clicking again. Playwright can scroll a target
+into view during activation and hide the problem.
 
 Use stable locators for the two actions even when their labels change.
 The alternative can be absent, hidden or disabled. Verify the original
@@ -583,3 +593,7 @@ the same record again while the first request is still held.
 - Between filtering and reopening, edit a neighbouring record without
   saving it. Its Save action should remain available and its draft should
   survive confirmation of the first record.
+- Reject the held submission on the server. Try this once with the
+  original value still in the reopened field and once with a correction
+  already typed. Only the unchanged value should carry the error and its
+  description. Expect zero writes until the person submits a valid edit.

@@ -71,7 +71,7 @@ class RetryTest(unittest.TestCase):
                 self.exercise(fault)
 
     def test_interrupted_decision(self):
-        page = self.browser.new_page()
+        page = self.browser.new_page(viewport={"width": 320, "height": 420})
         self.addCleanup(page.close)
         page.goto(self.url)
         page.set_content("""
@@ -83,6 +83,15 @@ class RetryTest(unittest.TestCase):
                     alternative=page.locator("#other"), empty=page.locator("aside"),
                     confirmation=page.locator("strong"))
         check_interrupted_decision(page, **args)
+        for key in ("alert", "retry"):
+            with self.subTest(control=key):
+                control = args[key]
+                control.evaluate("e => e.style.cssText = 'position:fixed;top:-8px;margin:0'")
+                self.assertTrue(control.is_visible())
+                with self.assertRaisesRegex(AssertionError, "viewport"):
+                    check_interrupted_decision(page, **args)
+                control.evaluate("e => e.removeAttribute('style')")
+
         page.locator("#other").evaluate("button => button.disabled = false")
         with self.assertRaisesRegex(AssertionError, "competing decision"):
             check_interrupted_decision(page, **args)

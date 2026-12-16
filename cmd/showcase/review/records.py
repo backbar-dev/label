@@ -209,6 +209,9 @@ def check_interrupted_decision(page, *, alert, retry, alternative, empty, confir
     expect(alert).to_be_visible()
     expect(retry).to_be_visible()
     expect(retry).to_be_enabled()
+    # Allow fractional pixel rounding at the viewport edge.
+    for control in (alert, retry):
+        expect(control).to_be_in_viewport(ratio=0.995)
     expect(empty).to_be_hidden()
     expect(confirmation).to_be_hidden()
     if alternative.is_visible() and alternative.is_enabled():
