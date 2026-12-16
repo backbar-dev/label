@@ -156,6 +156,40 @@ fills. Inspect SVG text, images, gradients and overlapping layers by eye. The
 paragraph exercise tests layout only. Apps still need to check real form
 submissions and updates with their own server.
 
+## Catch movement between clicks
+
+With the local showcase running, use the Playwright environment from
+`cmd/showcase`. Run both commands. Supply `--port` for a different loopback port.
+
+```sh
+python3 -m review.movement
+python3 -m review.movement --browser webkit
+```
+
+The check selects and clears a Finder checkbox in each pack at 320, 390
+and 1280 pixels. It measures the search field, checkbox, submit button and
+window scroll on each sampled animation frame. A control that jumps and
+returns before the action ends still fails if a frame catches it.
+
+For a disposable local task, bring the control into view first. Use a
+unique CSS selector for each element that should stay put. Include the
+wait for the resulting state inside the check.
+
+```python
+from playwright.sync_api import expect
+from review.movement import stationary
+
+with stationary(page, search="#q", trigger="#review-only"):
+    page.locator("#review-only").check()
+    expect(page.locator("#results > li")).to_have_count(2)
+```
+
+The helper looks up each selector again after swaps. It fails on a missing
+or ambiguous target, a change in its viewport rectangle or a page scroll.
+Leave expanding content out of the measured set. Check its intended result
+and focus separately. For a full navigation, compare the return position
+instead. This check only covers frames sampled during a same-page action.
+
 ## Check single-choice Finder buttons
 
 Run `python3 review/facets.py http://127.0.0.1:8080/requests` from this
