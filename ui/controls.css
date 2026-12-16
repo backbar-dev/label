@@ -19,6 +19,8 @@
   margin-block-start: var(--bb-space-4);
 }
 :is(.bb-ui, .bb-engineering) .bb-button-pair > .bb-button {
+  /* Keep the 3px outline and its 3px offset inside the scrollport. */
+  scroll-margin: 8px;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-items: center;

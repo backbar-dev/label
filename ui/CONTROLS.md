@@ -71,7 +71,10 @@ chosen button and disable the other one. Keep both spans and the original
 submit value. Remove the attribute to restore the ordinary label.
 Keep the explanation close to the buttons and associate it with the
 retry using `aria-describedby`. Check that the message fits on screen
-at double text size. The app owns the submission token and recovery.
+at double text size. Tab through both choices on a short screen. The
+pair leaves 8px of scroll margin for the 3px focus outline and its 3px
+offset. Check the outside edge of the ring as well as the button itself.
+The app owns the submission token and recovery.
 
 ## Fields
 
