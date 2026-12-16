@@ -322,7 +322,10 @@ Use a short fixture where opening a record should leave the page still.
 The check measures vertical page movement after bringing the row into view.
 It allows one pixel for rounding. Check longer lists and scrolling panels
 separately. A phone can replace the list with the record and offer a return
-to the same row. Scrolling down to a panel can hide the way back.
+to the same row. After Back, the check waits for both rows to reappear.
+Scrolling down to a panel can hide the way back. If opening the editor
+moves the page, measure the focused field against the viewport before
+changing the layout. Keep the focus indicator in view.
 
 ## Cancel a new record
 
@@ -614,7 +617,13 @@ the same record again while the first request is still held.
   Save it explicitly. Expect the original value followed by the later
   value, each written once with different tokens.
 - Repeat with a lost reply on either side of the write. Resolve the
-  original submission before saving the later text.
+  original submission before saving the later text. Compare every saved
+  field in the retry with the first request. An omitted note can erase
+  text when the first request never reached storage.
+- Stay in the editor and change only a second field while the first
+  request is pending. Try clearing it too. After confirmation, check
+  its value and focus before interacting again. Save explicitly and
+  verify that only the second write contains the later edit.
 - Between filtering and reopening, edit a neighbouring record without
   saving it. Its Save action should remain available and its draft should
   survive confirmation of the first record.

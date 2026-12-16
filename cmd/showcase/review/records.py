@@ -61,6 +61,10 @@ def check_records(page, *, first, second, detail, field, search, edit=None,
     def leave():
         if back is not None and back.is_visible():
             back.click()
+            # A phone layout may replace a hidden list asynchronously.
+            # Wait before scrolling to another row or starting a search.
+            expect(first).to_be_visible()
+            expect(second).to_be_visible()
 
     drafts = [(control, "draft-" + uuid4().hex) for control in (field, *extra_fields)]
     open_record(first)
