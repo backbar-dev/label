@@ -4,7 +4,7 @@
 <output>Waiting for the showcase</output>
 {{define "bb-record-form"}}<form><label class="bb-field">Venue<input value="Pier Hall"></label>{{template "bb-save-actions" .}}</form>{{end}}
 <template id="decision-sample">
-  {{template "_record-decisions.html" .Decisions}}
+  <form>{{template "_record-decisions.html" .Decisions}}</form>
 </template>
 <template id="record-sample">
   <div class="bb-atlas-title"><h1>Harbour practice and introductory sessions</h1><img alt="" width="480" height="140"></div>
@@ -204,6 +204,12 @@ async function render(pack, mode, view) {
       sample.append(d.importNode(document.querySelector('#decision-sample').content, true));
       const pair = sample.querySelector('.bb-button-pair');
       const buttons = [...pair.children];
+      const checkDecision = button => {
+        const data = new FormData(button.form, button);
+        const expected = button === buttons[0] ? 'accept' : 'return';
+        if ([...data].length !== 1 || data.get('résultat') !== expected) fail('decision submission ' + expected);
+      };
+      if (buttons.length !== 2) fail('missing decision');
       const rectangles = () => buttons.map(button => {
         const {x,y,width,height} = box(button);
         return [x,y,width,height].join(',');
@@ -216,8 +222,10 @@ async function render(pack, mode, view) {
           const other = buttons.find(b => b !== button);
           const [normal, retry] = button.children;
           if (style(normal).visibility !== 'visible' || style(retry).visibility !== 'hidden') fail('initial decision labels');
+          checkDecision(button);
           button.dataset.retry = '';
           other.disabled = true;
+          checkDecision(button);
           if (style(normal).visibility !== 'hidden' || style(retry).visibility !== 'visible') fail('retry decision labels');
           if (rectangles() !== initial || pair.scrollWidth > pair.clientWidth || button.scrollWidth > button.clientWidth) fail('decision geometry ' + size);
           delete button.dataset.retry;
