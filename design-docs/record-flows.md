@@ -161,13 +161,17 @@ Test by retyping the rejected text before the old reply arrives. Matching
 the text and record alone can attach the old error to the new draft.
 Discarding local text cannot cancel a write already sent to the server.
 If it commits after reopening, refresh untouched fields from the saved
-record. Preserve any newer input and its submission token. Test by
-discarding the newer draft too. Reopening should show the confirmed
+record. Test with an input the server reformats so that copying the
+submitted text back into the field would fail. Preserve any newer input
+and its submission token. Discard the newer draft too. Reopening should show the confirmed
 value and the server should have recorded just one write.
 
 [Try reopening while the save is held](../cmd/showcase/README.md#reopen-during-a-save).
 
 ### When the queue runs out
+
+For a form with two outcomes, use the [decision pair](../ui/CONTROLS.md#two-decisions-with-a-retry).
+Keep the action values stable when the labels change.
 
 A missing reply leaves the final decision unresolved for the person who
 sent it. Keep the reason and offer the same action for retry when safe.

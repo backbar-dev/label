@@ -4,10 +4,7 @@
 <output>Waiting for the showcase</output>
 {{define "bb-record-form"}}<form><label class="bb-field">Venue<input value="Pier Hall"></label>{{template "bb-save-actions" .}}</form>{{end}}
 <template id="decision-sample">
-  <div class="bb-button-pair">
-    <button class="bb-button bb-button--primary"><span>Accept</span><span class="bb-retry-label">Retry accepting donated packet</span></button>
-    <button class="bb-button"><span>Return</span><span class="bb-retry-label">Retry returning packet to donor</span></button>
-  </div>
+  {{template "_record-decisions.html" .Decisions}}
 </template>
 <template id="record-sample">
   <div class="bb-atlas-title"><h1>Harbour practice and introductory sessions</h1><img alt="" width="480" height="140"></div>
