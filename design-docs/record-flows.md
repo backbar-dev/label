@@ -171,11 +171,19 @@ value and the server should have recorded just one write.
 ### When the queue runs out
 
 For a form with two outcomes, use the [decision pair](../ui/CONTROLS.md#two-decisions-with-a-retry).
-Keep the action values stable when the labels change.
+Keep the action values stable when the labels change. Try the longest
+translation for each action. Check the accessible name before and after
+a lost reply and compare the submitted field name and value on both attempts.
 
 A missing reply leaves the final decision unresolved for the person who
 sent it. Keep the reason and offer the same action for retry when safe.
 Wait for confirmation before showing that the queue is empty.
+
+Open the same item in two tabs. Lose the first reply after the server
+records the decision. Try the other action in the second tab. On a
+confirmed conflict, keep the reason visible, remove any retry label,
+disable both actions and focus the explanation. A safe retry in the
+first tab should recover the recorded decision without a second write.
 
 Keep the retry explanation and action in view together. Check both
 choices at double text size on a short screen. If an editing hint no
