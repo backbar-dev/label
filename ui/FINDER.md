@@ -173,3 +173,25 @@ and keep unsent text with its original record.
 
 Wrap the toolbar and results together in `bb-filter-view` to keep a
 viewport of space available when a filter hides the last row.
+
+For a toolbar joined to the results, set `--bb-refine-radius` to its top
+corner radius. Toggle `data-empty` on `bb-filter-view` when no rows match
+so the toolbar closes at both bottom corners.
+
+### Keep the control under the pointer
+
+Let Alpine own the toolbar and filter state. Give HTMX a separate results
+target. Reapply the filters after the results swap. Refresh after a confirmed
+write or a relevant server event. A window focus event can arrive between
+pointer down and pointer up. Replacing content then can move the control
+before the click lands.
+
+Keep row fragments out of subsequent swap URLs. A fragment can scroll the
+document even with `focus-scroll:false`. Use explicit selection state for
+a preview and preserve keyboard focus indicators. Avoid global scroll resets.
+When a dialog closes, return focus with `preventScroll`.
+
+Test by returning from a record, pressing a facet, restoring window focus
+and releasing the pointer. Check that the facet toggles once, the toolbar
+stays put and no list request fires. Repeat with zero matches and a narrow
+viewport. Test keyboard activation and Back separately.
