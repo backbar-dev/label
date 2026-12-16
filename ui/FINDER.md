@@ -160,3 +160,16 @@ Keep the same `bb-tabs` navigation on each destination with an ordinary link
 back to the list. Mark the current page with `aria-current="page"`. When
 replacing a section, preserve search, filter and drafts in the current page
 and keep the initiating control in view.
+
+Use `bb-results` on the changing list and `bb-list-option` on a disclosure
+above the rows. Describe which rows it affects. Keep filters outside the
+replaced list and retain focus without scrolling.
+
+For a short task opened from a row, call `showModal()` on a native
+`dialog` with class `bb-task`. Put a labelled heading and close button in a direct
+`header`, followed by a `div` with class `bb-task-body`. Only the body scrolls as
+entries arrive. Restore focus to the initiating row with `preventScroll`
+and keep unsent text with its original record.
+
+Wrap the toolbar and results together in `bb-filter-view` to keep a
+viewport of space available when a filter hides the last row.
