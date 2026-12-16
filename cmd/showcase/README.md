@@ -156,3 +156,34 @@ The check opens it with Enter, brings Close into view, then activates it.
 It compares the opener's identity, focus and rectangle. It also reopens the
 panel and tries Space on the same toggle. Use a fixture where these buttons
 only affect local display. The check leaves drafts untouched.
+
+## Check an interrupted edit
+
+Use a disposable local page with two similarly named records. Edits and
+searches must stay in memory. The check types a temporary value, changes
+records, returns to the draft and clears an empty search. Close the browser
+context after each run. Use a fresh page at 320, 390 and 1280 pixels.
+
+From this directory, adapt the locators to the fixture in a synchronous
+Playwright test. Pick a heading that identifies the open record for
+`detail`. An empty panel may stay visible. Supply `back` for a phone layout
+with a separate list. Omit `edit` when the field is already open.
+
+```python
+from review.records import check_records
+
+check_records(
+    page,
+    first=page.locator('[data-id="06"]'),
+    second=page.locator('[data-id="04"]'),
+    detail=page.locator("#detail .eyebrow"),
+    edit=page.locator("#edit"),
+    field=page.locator("#name"),
+    back=page.locator("#back"),
+    search=page.locator("#search"),
+)
+```
+
+Playwright can scroll a field into view before typing. The check looks
+for the record heading in the viewport before that happens. A person
+still needs to judge whether the result is easy to recognise.

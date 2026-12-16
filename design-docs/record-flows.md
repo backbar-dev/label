@@ -61,3 +61,10 @@ an unchanged screen. Check the visible result immediately after activation.
 show how selection changes the available actions.
 [GOV.UK check answers](https://design-system.service.gov.uk/patterns/check-answers/)
 shows how to return to an earlier answer with the value filled in.
+
+## Check the first build
+
+Run the [interrupted edit check](../cmd/showcase/README.md#check-an-interrupted-edit)
+on a disposable local list. Save the result before coaching the author.
+Try the same two records with a keyboard. Check where focus lands after
+a change. Ask a fresh reader to recover the draft without naming a control.
