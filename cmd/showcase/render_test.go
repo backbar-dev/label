@@ -56,6 +56,11 @@ func TestShowcaseLayout(t *testing.T) {
 	}
 	fixture := map[string]any{
 		"Limits": limits,
+		"Decisions": map[string]any{
+			"Name":      "decision",
+			"Primary":   map[string]string{"Value": "accept", "Label": "Accept", "RetryLabel": "Retry accepting donated packet"},
+			"Secondary": map[string]string{"Value": "return", "Label": "Return", "RetryLabel": "Retry returning packet to donor"},
+		},
 		"Finder": map[string]any{
 			"SearchLabel": "Find a class", "Query": "", "FilterLabel": "Venue", "SubmitLabel": "Apply",
 			"Filters": []any{

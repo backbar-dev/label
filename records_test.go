@@ -90,3 +90,26 @@ func TestRecordFinder(t *testing.T) {
 		}
 	}
 }
+
+func TestRecordDecisions(t *testing.T) {
+	page := template.Must(template.ParseFS(brands.Files(), "ui/_record-decisions.html"))
+	type action struct{ Value, Label, RetryLabel string }
+	data := struct {
+		Name               string
+		Primary, Secondary action
+	}{"outcome", action{"yes", "A & B", "Retry A & B"}, action{"no", "<other>", "Retry <other>"}}
+	var b bytes.Buffer
+	if err := page.Execute(&b, data); err != nil {
+		t.Fatal(err)
+	}
+	html := b.String()
+	for _, want := range []string{
+		`name="outcome" value="yes"`, `name="outcome" value="no"`,
+		`<span>A &amp; B</span>`, `<span>&lt;other&gt;</span>`,
+		`class="bb-retry-label">Retry A &amp; B</span>`, `class="bb-retry-label">Retry &lt;other&gt;</span>`,
+	} {
+		if strings.Count(html, want) != 1 {
+			t.Errorf("expected one %q in %s", want, html)
+		}
+	}
+}

@@ -53,18 +53,30 @@ and a missing reply can change one label. Put the retry text in `bb-retry-label`
 Each button reserves space for the longer label even when the pair stacks.
 Only the visible span contributes to the button’s accessible name.
 
+For Go templates, parse [the decision pair](_record-decisions.html)
+alongside the app’s templates and call it inside the existing form.
+The `ui/_record*.html` glob includes it.
+
 ```html
-<div class="bb-button-pair">
-  <button type="submit" class="bb-button bb-button--primary" name="decision" value="accept">
-    <span>{{.Accept}}</span>
-    <span class="bb-retry-label">{{.RetryAccept}}</span>
-  </button>
-  <button type="submit" class="bb-button" name="decision" value="return">
-    <span>{{.Return}}</span>
-    <span class="bb-retry-label">{{.RetryReturn}}</span>
-  </button>
-</div>
+{{template "_record-decisions.html" .Decisions}}
 ```
+
+Supply a shared field name and two actions. For example, the following
+view data uses the app’s existing labels.
+
+```go
+type Action struct{ Value, Label, RetryLabel string }
+type Decisions struct {
+    Name string
+    Primary, Secondary Action
+}
+```
+
+Use distinct, stable values. The browser sends the activated button’s
+value under `Name`. The app supplies the form action, record key, token,
+validation and feedback. For hand-written HTML, copy the same two spans
+per button from the partial. Start with the shared padding. Extra inline
+padding can wrap long labels and push the feedback out of view.
 
 When the outcome is unknown and replay is safe, set `data-retry` on the
 chosen button and disable the other one. Keep both spans and the original
