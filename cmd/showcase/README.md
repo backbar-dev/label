@@ -553,6 +553,13 @@ check_rejection(page, field=field, error=page.locator("#email-error"),
                 value=draft, retained=[(page.locator("#note"), submitted_note)])
 ```
 
+Make each field the only invalid one in turn. Verify focus on the
+invalid field, correct it and submit once. Check the final URL for a
+stray field fragment and verify focus on the originating row. Use Back
+and count POSTs separately from writes. A browser may offer to resubmit
+a previous error page even when the app wrote only once. For a correction
+served by GET, expect two POSTs total and one write through Back.
+
 Also try a delayed rejection while typing in another field. Hold the
 response until the new edit has focus. After the response settles, check
 that the person can keep typing and that the error describes the original

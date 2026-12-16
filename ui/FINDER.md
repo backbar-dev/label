@@ -457,6 +457,14 @@ Keep only one autofocus target. A fragment link can scroll an already
 visible row to the top. [Check both focus and position](../cmd/showcase/README.md#check-a-native-return)
 on a list longer than the screen.
 
+For a multi-field editor, leave the fragment off the form action.
+A fixed target such as `/save#venue` can take focus from another
+invalid field and follow a redirect back to the list. Choose the
+first invalid field after validation. On a full error page give
+that field autofocus. If the app redirects to a correction page,
+target the field on that GET and keep submitted values out of the URL.
+Return to the filtered list after success with no field fragment.
+
 ## Use the rows in Hugo
 
 In a Block site, keep the site's base layout. Copy the same
