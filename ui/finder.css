@@ -531,6 +531,9 @@ body:is(.bb-ui, .bb-engineering):has(dialog.bb-task[open]) { overflow: hidden; }
 :is(.bb-ui, .bb-engineering) .bb-record-workspace {
   display: flow-root; min-block-size: 100svh;
 }
+:is(.bb-ui, .bb-engineering) .bb-record-workspace > h1 {
+  overflow-wrap: anywhere;
+}
 :is(.bb-ui, .bb-engineering) .bb-record-workspace > form:has(> .bb-record-finder) {
   margin-block-end: var(--bb-space-4);
 }

@@ -298,6 +298,12 @@ async function render(pack, mode, view) {
         row.querySelector('.bb-record-meta').textContent = 'North Pier · 3 places available';
         if (box(row).height !== before.height) fail('Atlas row moved');
       }
+      const heading = d.createElement('h1');
+      heading.textContent = 'Sommerferienprogrammverwaltung';
+      heading.style.fontSize = '200%';
+      sample.querySelector('.bb-record-workspace').prepend(heading);
+      if (heading.scrollWidth > heading.clientWidth || sample.scrollWidth > sample.clientWidth)
+        fail('record workspace heading overflow');
       sample.remove();
       continue;
     }
