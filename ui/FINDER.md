@@ -532,12 +532,32 @@ record before saving. The `bb-editor-marker` shows its short reference.
 
 ```html
 {{define "bb-record-form"}}
-<form method="post" action="{{.Action}}" hx-disabled-elt="find button">
+<form{{template "bb-record-save" .Action}}>
   {{template "fields" .}}
   {{template "bb-save-actions" .}}
 </form>
 {{end}}
 ```
+
+Pass a nonempty, same-origin application route in Action. The optional
+`bb-record-save` attributes send a normal POST without scripts. With HTMX
+the same route must return one complete `bb-records` root, including the
+list, for both validation and success. HTMX replaces the nearest such root.
+Keep any outer page wrapper outside the response. If the app returns a
+different fragment, keep the app’s own target and swap.
+
+The form uses `hx-sync="this:drop"` to discard a second activation while
+the first request is pending. Try pressing Enter twice, then double-clicking
+in a separate test. Delay a failed reply and count requests before offering
+a retry. A busy style alone can leave a second request in the queue.
+
+The app owns recovery. For a conflict, keep the draft accessible and
+explain how to reconcile it. For invalid input, return the corrected form
+with field errors. If the app uses HTTP 422, its handler must explicitly
+allow the expected validation fragment to swap. After a timeout or a
+server error the write may already have happened. Offer an explicit
+replay only when the server can recognise the same token and payload
+and prevent a second write. Otherwise check the saved state first.
 
 ### Put the error on the control
 

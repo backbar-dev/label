@@ -189,3 +189,18 @@ func TestRecordCorrection(t *testing.T) {
 		}
 	}
 }
+
+func TestRecordSave(t *testing.T) {
+	page := template.Must(template.New("save").Parse(`<form{{template "bb-record-save" .}}><input name="id"></form>`))
+	template.Must(page.ParseFS(brands.Files(), "ui/_record-editor.html"))
+	var b bytes.Buffer
+	if err := page.Execute(&b, "/save?view=list&tab=1"); err != nil {
+		t.Fatal(err)
+	}
+	const route = "/save?view=list&amp;tab=1"
+	for _, attr := range []string{`method="post"`, `action="` + route + `"`, `hx-post="` + route + `"`, `hx-target="closest .bb-records"`, `hx-swap="outerHTML"`, `hx-sync="this:drop"`} {
+		if !strings.Contains(b.String(), attr) {
+			t.Errorf("missing %s in %s", attr, b.String())
+		}
+	}
+}
