@@ -193,7 +193,7 @@
 .history dd { margin: 0; color: var(--trace); font-weight: 600; }
 .history :is(.plot, dl) { min-height: calc(var(--height) + 2rem); }
 .history [open] + .plot { display: none; }
-.record-screen .record-evidence { padding: 0; background: none; margin-top: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.record-screen .record-evidence { display: grid; padding: 0; background: none; margin-top: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .record-screen .record-evidence dd { font-weight: 500; font-size: clamp(1.15rem, 2vw, 1.45rem); }
 .record-screen .bb-record-detail .record-evidence + form[data-record] { border-top: 1px solid var(--brand-rule); padding-top: 1rem; }
 .record-screen .record-fields { display: grid; gap: 1rem; }
@@ -208,18 +208,10 @@
 
 @container desk (min-width: 46rem) {
   .record-screen[data-pack="helm"] .record-desk {
-    display: grid;
     grid-template-columns: minmax(0, 2fr) minmax(0, 3.2fr);
-    grid-template-rows: max-content max-content max-content minmax(0, 1fr);
+    grid-template-areas: "intro detail" "find detail" "error detail" "list detail";
     column-gap: clamp(1.6rem, 4vw, 4rem);
-    align-items: start;
   }
-  .record-screen[data-pack="helm"] :is(.bb-records, .bb-record-layout) { display: contents; }
-  .record-screen .record-desk > .record-introduction { grid-area: 1 / 1; }
-  .record-screen .record-find { grid-area: 2 / 1; }
-  .record-screen [data-read-error] { grid-area: 3 / 1; }
-  .record-screen .bb-record-list { grid-area: 4 / 1; }
-  .record-screen :is(.record-overview, .bb-record-detail) { grid-area: 1 / 2 / -1; }
 }
 .record-screen[data-pack="helm"] .record-find[data-live] .bb-record-finder:has(fieldset) { grid-template-columns: 1fr; }
 .record-screen .bb-record-detail { container: reading / inline-size; }

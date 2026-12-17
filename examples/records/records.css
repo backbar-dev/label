@@ -17,7 +17,7 @@ html:has(.records-example) { scroll-padding-block-start: var(--record-inset, 0px
   container: desk / inline-size;
   max-width: 72rem;
   margin-inline: auto;
-  padding-bottom: 3rem;
+  padding-bottom: clamp(1.5rem, 4svh, 3rem);
 }
 .record-masthead, .record-introduction, .record-results-heading, .record-actions, .record-choices {
   display: flex;
@@ -63,12 +63,6 @@ html:has(.records-example) { scroll-padding-block-start: var(--record-inset, 0px
   .record-find:not([data-live]) fieldset { grid-column: 1 / -1; }
   .record-find:not([data-live]) button { grid-column: 2; grid-row: 1; }
 }
-@container desk (min-width: 56rem) {
-  .record-screen:is([data-pack="sailcloth"], [data-pack="helm"], [data-pack="atlas"]) .record-find[data-live] .bb-record-finder:has(fieldset) {
-    grid-template-columns: minmax(0, 1fr) fit-content(43%);
-    align-items: end;
-  }
-}
 @container desk (width < 46rem) {
   .record-desk:has([data-open]) > :is(.record-introduction, .record-find) { display: none; }
   .record-desk:has([data-open]) { padding-top: 1rem; }
@@ -100,6 +94,16 @@ html:has(.records-example) { scroll-padding-block-start: var(--record-inset, 0px
 /* A return to search should leave room for the label above the field. */
 .record-find input[type="search"] { scroll-margin-block: 3rem 1rem; }
 .record-screen .bb-record-detail .bb-record-back { margin-bottom: .75rem; }
+/* The short reference can share a row with the return link. Project headers
+   with their own structure keep their own layout. */
+.record-screen .bb-record-detail:has(> .bb-record-back + .bb-editor-marker) {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.record-screen .bb-record-detail > :is(.bb-record-back, .bb-editor-marker) { max-width: 100%; }
+.record-screen .bb-record-detail:has(> .bb-record-back + .bb-editor-marker) > .bb-record-back { margin: 0; }
+.record-screen .bb-record-detail:has(> .bb-record-back + .bb-editor-marker) > :not(.bb-record-back, .bb-editor-marker) { width: 100%; }
 .bb-editor-marker { color: var(--brand-primary); font-weight: 700; font-variant-numeric: tabular-nums; }
 .bb-record-detail form, .record-facts { padding-top: .75rem; }
 .record-screen .bb-record-detail form[data-record] { margin-top: .5rem; border-top: 1px solid var(--brand-rule); padding-top: 1.25rem; }
@@ -108,20 +112,22 @@ html:has(.records-example) { scroll-padding-block-start: var(--record-inset, 0px
 .record-facts dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; white-space: pre-wrap; }
 /* Keep the facts being compared in reading order when they need to stack. */
 .record-evidence {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: .75rem 1rem;
   margin: .25rem 0 0;
   padding: 1rem;
   background: var(--brand-surface-2);
   border-radius: var(--bb-control-radius);
 }
+.record-evidence > div { flex: 1 1 max-content; max-width: 100%; }
 .record-evidence dt { color: var(--brand-muted); font-size: .94rem; }
 .record-evidence dd { margin: .15rem 0 0; font-size: 1.15rem; font-weight: 650; font-variant-numeric: tabular-nums; }
 .record-screen .bb-record-detail .record-evidence + form[data-record] { margin-top: 0; padding-top: .5rem; border: none; }
 .record-choices { width: 100%; align-items: stretch; }
 .record-screen .record-choices .bb-choice {
-  flex: 1 1 8rem;
+  flex: 1 1 max-content;
+  max-width: 100%;
   min-height: 48px;
   align-items: center;
   padding: .65rem .85rem;
@@ -146,6 +152,10 @@ html:has(.records-example) { scroll-padding-block-start: var(--record-inset, 0px
 .record-actions { align-items: flex-start; margin-top: .75rem; }
 .record-screen .record-actions > .bb-save-actions { flex: 1 1 11rem; }
 .record-screen .bb-save-actions button { width: 100%; }
+@container desk (width < 31rem) {
+  .record-screen .record-actions > .bb-save-actions { flex-basis: 9.25rem; }
+  .record-screen .record-actions .bb-button { padding-inline: .65rem; }
+}
 .record-screen .bb-error:not([hidden]), .record-previous:not([hidden]) { margin-bottom: 1rem; }
 .record-screen .bb-editor-saved:empty, .record-actions:not(:has(*)) { display: none; }
 .record-screen [inert] { opacity: .65; }
@@ -158,22 +168,41 @@ html:has(.records-example) { scroll-padding-block-start: var(--record-inset, 0px
   @keyframes appear { from { opacity: .6; } }
 }
 
-/* A queue or planner keeps the work alongside the search, even before selection. */
+/* Keep the list in its own column, even before a record opens.
+   On a short screen, start the work beside the search and heading. */
 @container desk (min-width: 46rem) {
-  .record-screen:is([data-pack="chartroom"], [data-pack="harbour-glass"], [data-pack="drydock"]) .record-desk {
+  .record-desk {
     display: grid;
     grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
     grid-template-rows: max-content max-content max-content minmax(0, 1fr);
+    grid-template-areas: "intro detail" "find detail" "error detail" "list detail";
     column-gap: clamp(1.2rem, 3vw, 2.5rem);
     align-items: start;
-    padding-top: 2rem;
+    padding-top: 1.5rem;
   }
-  .record-screen:is([data-pack="chartroom"], [data-pack="harbour-glass"], [data-pack="drydock"]) .record-desk :is(.bb-records, .bb-record-layout) { display: contents; }
-  .record-screen:is([data-pack="chartroom"], [data-pack="harbour-glass"], [data-pack="drydock"]) .record-desk > .record-introduction { grid-area: 1 / 1; padding-top: 0; padding-bottom: 1.5rem; }
-  .record-screen:is([data-pack="chartroom"], [data-pack="harbour-glass"], [data-pack="drydock"]) .record-find { grid-area: 2 / 1; }
-  .record-screen:is([data-pack="chartroom"], [data-pack="harbour-glass"], [data-pack="drydock"]) [data-read-error] { grid-area: 3 / 1; }
-  .record-screen:is([data-pack="chartroom"], [data-pack="harbour-glass"], [data-pack="drydock"]) .bb-record-list { grid-area: 4 / 1; }
-  .record-screen:is([data-pack="chartroom"], [data-pack="harbour-glass"], [data-pack="drydock"]) :is(.record-overview, .bb-record-detail) { grid-area: 1 / 2 / -1; }
+  .record-screen :is(.bb-records, .bb-record-layout) { display: contents; }
+  .record-introduction { grid-area: intro; padding-block: 0 1.5rem; }
+  .record-find { grid-area: find; }
+  .record-desk > [data-read-error] { grid-area: error; }
+  .record-screen .bb-record-list { grid-area: list; }
+  .record-screen :is(.record-overview, .bb-record-detail) { grid-area: detail; }
+  .record-screen .bb-record-detail:has(> .bb-editor-marker) { padding-block: 1.45rem; }
+  .record-screen[data-pack="atlas"] .record-desk { grid-template-columns: minmax(0, .9fr) minmax(0, 1.3fr); }
+}
+
+/* Give a full-width introduction back to a tall reading or instrument view. */
+@media (min-height: 68rem) {
+  @container desk (min-width: 46rem) {
+    .record-screen:is([data-pack="sailcloth"], [data-pack="helm"], [data-pack="atlas"]) .record-desk {
+      grid-template-areas: "intro intro" "find find" "error error" "list detail";
+    }
+  }
+  @container desk (min-width: 56rem) {
+    .record-screen:is([data-pack="sailcloth"], [data-pack="helm"], [data-pack="atlas"]) .record-find[data-live] .bb-record-finder:has(fieldset) {
+      grid-template-columns: minmax(0, 1fr) fit-content(43%);
+      align-items: end;
+    }
+  }
 }
 
 /* Chartroom. Align references and decisions in a compact queue. */
@@ -185,8 +214,12 @@ html:has(.records-example) { scroll-padding-block-start: var(--record-inset, 0px
 .record-screen[data-pack="chartroom"] .bb-record[aria-current] { position: relative; }
 .record-screen[data-pack="chartroom"] .bb-record-text { flex: 1; }
 .record-screen[data-pack="chartroom"] .bb-record-meta { border-inline-start: 3px solid var(--brand-accent-1); padding-inline-start: .65rem; }
-.record-screen[data-pack="chartroom"] .bb-record-detail .bb-editor-marker { display: flex; align-items: center; gap: .75rem; color: var(--brand-primary); }
-.record-screen[data-pack="chartroom"] .bb-editor-marker::after { content: ""; flex: 1; height: 1px; background: var(--brand-rule); }
+.record-screen[data-pack="chartroom"] .bb-editor-marker {
+  padding: .5rem .65rem;
+  color: var(--brand-primary);
+  background: var(--brand-primary-tint);
+  border-radius: var(--bb-control-radius);
+}
 @container desk (min-width: 31rem) {
   .record-screen[data-pack="chartroom"] .bb-record-text { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1rem; }
   .record-screen[data-pack="chartroom"] .bb-record-text .bb-record-meta { grid-column: 1 / -1; }
@@ -223,6 +256,18 @@ html:has(.records-example) { scroll-padding-block-start: var(--record-inset, 0px
 .record-screen[data-pack="sailcloth"] .bb-record[aria-current] { background: var(--brand-surface); }
 .record-screen[data-pack="sailcloth"] .bb-record-detail { border-top: .45rem solid var(--brand-highlight); }
 
+.record-screen[data-pack="sailcloth"] .bb-editor-marker { border-top: .25rem solid var(--brand-highlight); padding-block: .25rem; }
+@container desk (min-width: 46rem) {
+  .record-screen[data-pack="sailcloth"] .record-introduction { margin-top: 0; }
+}
+@media (height < 68rem) {
+  @container desk (min-width: 46rem) {
+    .record-screen[data-pack="sailcloth"] .record-introduction { padding: 1.4rem; }
+    .record-screen[data-pack="sailcloth"] h1 { font-size: clamp(2.2rem, 4vw, 3rem); }
+    .record-screen[data-pack="atlas"] h1 { font-size: clamp(2.25rem, 4vw, 3.25rem); }
+  }
+}
+
 /* Helm. Left labels, right-aligned tabular readings and a dark instrument strip. */
 .record-screen[data-pack="helm"] .record-masthead {
   background: var(--brand-band);
@@ -230,7 +275,7 @@ html:has(.records-example) { scroll-padding-block-start: var(--record-inset, 0px
   padding: .8rem 1.1rem;
   border-bottom: .26rem solid var(--brand-highlight);
 }
-.record-screen[data-pack="helm"] .record-introduction { padding-block: 1.25rem; }
+.record-screen[data-pack="helm"] .record-introduction { padding-bottom: 1.25rem; }
 .record-screen[data-pack="helm"] h1 { font-size: clamp(1.8rem, 3.3vw, 2.6rem); letter-spacing: 0; }
 .record-screen[data-pack="helm"] .bb-record-rows { gap: 0; border-top: 2px solid var(--brand-edge); }
 .record-screen[data-pack="helm"] .bb-record { padding: .8rem; border: none; border-bottom: 1px solid var(--brand-rule); border-radius: 0; }
@@ -239,6 +284,22 @@ html:has(.records-example) { scroll-padding-block-start: var(--record-inset, 0px
 .record-screen[data-pack="helm"] .bb-record-text { flex: 1; }
 .record-screen[data-pack="helm"] .bb-record-meta { color: var(--brand-ink); font-weight: 600; }
 .record-screen[data-pack="helm"] .bb-record-detail { border-radius: 0; border-top: 3px solid var(--brand-primary); }
+.record-screen[data-pack="helm"] .bb-record-detail:has(> .bb-editor-marker) .record-evidence {
+  background: transparent;
+  padding: 0;
+  flex-direction: column;
+  gap: 0;
+}
+.record-screen[data-pack="helm"] .bb-record-detail:has(> .bb-editor-marker) .record-evidence > div {
+  display: flex;
+  flex-basis: auto;
+  flex-wrap: wrap;
+  gap: .2rem 1rem;
+  justify-content: space-between;
+  align-items: baseline;
+  border-block-end: 1px solid var(--brand-rule);
+  padding-block: .4rem;
+}
 .record-screen[data-pack="helm"] .record-evidence dd { font-family: var(--brand-font-figures); }
 .record-screen[data-pack="helm"] .record-facts > div { padding-block: .55rem; }
 @container desk (min-width: 30rem) {
@@ -254,6 +315,7 @@ html:has(.records-example) { scroll-padding-block-start: var(--record-inset, 0px
 .record-screen[data-pack="harbour-glass"] .bb-record-text strong { font: 600 1.24rem/1.28 var(--brand-font-heading); }
 .record-screen[data-pack="harbour-glass"] .bb-record[aria-current] { box-shadow: inset 0 0 0 2px var(--brand-primary); }
 .record-screen[data-pack="harbour-glass"] :is(.record-overview, .bb-record-detail) { padding: clamp(1.25rem, 3vw, 2.4rem); border-radius: 1.8rem; border: 1px solid var(--brand-edge); }
+.record-screen[data-pack="harbour-glass"] .bb-editor-marker { padding: .25rem .75rem; background: var(--brand-primary-tint); border-radius: 2rem; }
 .record-screen[data-pack="harbour-glass"] .record-facts > div { flex-direction: column; }
 .record-screen[data-pack="harbour-glass"] .record-facts dd { font-size: 1.2rem; }
 
@@ -282,10 +344,10 @@ html:has(.records-example) { scroll-padding-block-start: var(--record-inset, 0px
 .record-screen[data-pack="drydock"] .bb-record:not(:has(.bb-record-marker)) { padding-left: 1rem; }
 .record-screen[data-pack="drydock"] .bb-record[aria-current] { box-shadow: inset -6px 0 var(--brand-highlight); }
 .record-screen[data-pack="drydock"] .bb-record-detail { border-top: .45rem solid var(--brand-ink); }
-.record-screen[data-pack="drydock"] .bb-editor-marker { border-bottom: 2px dashed var(--brand-edge); padding-bottom: .6rem; }
+.record-screen[data-pack="drydock"] .bb-editor-marker { padding: .4rem .7rem; background: var(--brand-band); color: var(--brand-on-band); font-size: 1.15rem; }
 .record-screen[data-pack="drydock"] .record-evidence { border-radius: 0; border-inline-start: .3rem solid var(--brand-band); }
-.record-screen[data-pack="drydock"] .record-choices { flex-direction: column; }
-.record-screen[data-pack="drydock"] .record-choices .bb-choice { flex-basis: auto; }
+.record-screen[data-pack="drydock"] .record-choices:has(> :nth-child(3)) { flex-direction: column; }
+.record-screen[data-pack="drydock"] .record-choices:has(> :nth-child(3)) .bb-choice { flex-basis: auto; }
 
 /* Atlas. A ruled index and a reading column. */
 .record-screen[data-pack="atlas"] .record-masthead { border-bottom: 4px double var(--brand-edge); }
@@ -297,8 +359,12 @@ html:has(.records-example) { scroll-padding-block-start: var(--record-inset, 0px
 .record-screen[data-pack="atlas"] .record-actions .bb-button { border-radius: 0; }
 .record-screen[data-pack="atlas"] .record-choices .bb-choice { border-radius: 0; }
 .record-screen[data-pack="atlas"] .record-facts dd { font: 500 1.2rem/1.4 var(--brand-font-heading); }
-@container bb-records (min-width: 46rem) {
-  .record-screen[data-pack="atlas"] .bb-record-layout { grid-template-columns: minmax(0, .9fr) minmax(0, 1.3fr); }
+.record-screen[data-pack="atlas"] .bb-record-detail > h2 { font-size: 1.55rem; }
+.record-screen[data-pack="atlas"] .record-evidence {
+  border-block: 1px solid var(--brand-rule);
+  background: transparent;
+  border-radius: 0;
+  padding: .8rem 0;
 }
 
 /* At high text zoom give the title and record name their own lines. */

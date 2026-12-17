@@ -59,6 +59,16 @@ unchanged. Use a normal link outside this workspace for a new destination.
 
 ## Decide what stays in view
 
+Start by opening a record on a small phone and on a short laptop screen.
+Look for the facts, the primary action and the return link before clicking
+anything. A browser test can scroll a hidden target into view when it
+clicks. Use [check_clear](testdata/viewport.py) to look first.
+
+The example puts short comparisons side by side and gives longer facts
+their own lines. A wide screen can start the detail beside the search
+field. A tall screen can leave room for a broader introduction. Keep the
+list in the same place as records open. Let longer forms grow down the page.
+
 The ordinary page scrolls as one document. Pin a short bar when a person
 needs something in it during the task. For example, the [gallery](../collection)
 keeps a review sheet within reach and the [studio](../readings) identifies

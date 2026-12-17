@@ -41,7 +41,11 @@ def check_size(browser, vendor, pack, screens):
     with fixture(vendor, records) as url:
         page = browser.new_page(viewport=dict(width=320, height=740), color_scheme="dark", reduced_motion="reduce")
         page.set_default_timeout(3000)
-        page.goto(url)
+        page.goto(url + "?id=86")
+        # Let long comparisons stack before a unit breaks inside a word.
+        check_single_line(page, page.locator(".record-evidence dd").first)
+        page.locator(".bb-record-back").click()
+        expect(page.locator(".bb-record-list")).to_be_visible()
         if pack == "drydock":
             marker = page.locator('.bb-record[href*="id=C-12"] .bb-record-marker')
             check_single_line(page, marker)
