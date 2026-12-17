@@ -46,7 +46,7 @@ the layout. It cannot establish that a draft survives a server response.
 |---|---|---|---|
 | Find and read | [Live search](../ui/FINDER.md#live-search-in-a-narrow-column) or [Finder filters](../ui/FINDER.md#narrow-the-current-page) and a stable record reference | Keep the toolbar in place. Clear the detail when its row leaves the results. | Search to zero, clear the query and reopen the same record. |
 | Create | [Fields](../ui/CONTROLS.md#fields) in an empty form | Show the saved reference. Explain when the active filter hides the new row. | Submit an invalid value. Keep the other values. Cancel and check that no row appeared. |
-| Edit | Prefilled fields and a [button row](../ui/CONTROLS.md#buttons) | Update the matching row after the save succeeds. Return focus to its edit action. | Edit two records in turn. Keep each draft with its own reference. Show a conflicting change alongside the draft. |
+| Edit | [Standard editor](../ui/FINDER.md#use-the-standard-editor) with prefilled fields | Update the matching row after the save succeeds. Return focus to its edit action. | Edit two records in turn. Keep each draft with its own reference. Show a conflicting change alongside the draft. |
 | Remove | [Danger action](../ui/CONTROLS.md#buttons) beside the named record | Show the consequence before commitment. Focus the next row after removal, or the list heading when empty. | Cancel once. Check that the same record stays selected. Then remove the last result. |
 | Change several | [Choices](../ui/CONTROLS.md#fields) and a selection count | Identify the affected set before applying the change. Show which rows still need attention. | Change the filter. Check that hidden records cannot enter the action unnoticed. |
 
@@ -94,13 +94,19 @@ correction and return without assuming in-memory drafts survive navigation.
 
 Keep the form in place while saving. Mark it busy and use
 `hx-disabled-elt="find button"` on a form with one submit button. If the
-connection drops, clear the busy state, restore the controls and keep the
-draft. Tell the person when the outcome is unknown. The server may have
-saved the change before the reply was lost.
+connection drops, clear the busy state and keep the draft. Tell the person
+when the outcome is unknown. The server may have saved the change before the reply was lost.
 
-Offer a retry when the app can recognise the same submission. Otherwise
-let the person check the saved record alongside the draft first. Test
-these cases against a disposable server and count writes.
+Offer a retry only if the server recognises the original token and payload
+and prevents a second write. Otherwise let the person check the saved
+record alongside the draft first.
+
+If the submitted choices stay locked until confirmation, include their
+labels in the locked region. A click on a label can still change a radio
+button when only the input is inert. Keep the retry action outside that
+region. If editing can continue, [keep later edits separate](#when-typing-continues-during-a-save).
+
+Test these cases against a disposable server and count writes.
 
 | Interruption | What to check |
 |---|---|
