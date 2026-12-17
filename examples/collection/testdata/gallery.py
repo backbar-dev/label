@@ -115,7 +115,8 @@ def gallery(vendor, model, port=0):
         shutil.copy(HERE / "collection.css", page / "records.css")
         scripts = [RECORDS / "records.js", HERE / "collection.js"]
         (page / "records.js").write_bytes(b"\n".join(p.read_bytes() for p in scripts))
-        with fixture(vendor, model, page, port, extra_assets=assets, templates=[HERE / "collection.html"]) as url:
+        with fixture(vendor, model, page, port, extra_assets=assets,
+                     templates=[HERE / "collection.html"], partial="collection-response") as url:
             yield url
 
 

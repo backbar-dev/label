@@ -5,11 +5,15 @@
   --trace: #87d6ff;
   --stripe: #ffd15b;
   --number: var(--brand-font-figures);
-  --pad: clamp(1.2rem, 3vw, 2.1rem);
+  --pad: clamp(1.2rem, min(3vw, 6svh - 1.2rem), 2.1rem);
 }
-.record-screen[data-pack="helm"] .bb-record-workspace { max-width: 81rem; width: min(81rem, 100% - 8vw); }
+.record-screen[data-pack="helm"] .bb-record-workspace {
+  max-width: 81rem;
+  width: min(81rem, 100% - 8vw);
+  padding-bottom: clamp(.75rem, 6svh - 2.4rem, 2rem);
+}
 .record-screen[data-pack="helm"] .record-masthead {
-  padding: 1rem 0;
+  padding: clamp(.6rem, 3svh - .75rem, 1rem) 0;
   font: 650 1.28rem/1.1 var(--brand-font-body);
   letter-spacing: -.02em;
   text-transform: none;
@@ -33,7 +37,7 @@
 .record-screen[data-pack="helm"] .record-introduction { padding: 0 0 1.5rem; }
 .record-screen[data-pack="helm"] h1 { letter-spacing: -.045em; font-size: clamp(2rem, 4.4vw, 3.4rem); }
 .record-introduction .session { margin: 0 0 .45rem; font-weight: 600; letter-spacing: .1em; }
-.record-desk { padding-top: clamp(1.25rem, 3.5vw, 3.2rem); }
+.record-desk { padding-top: clamp(1.15rem, 9svh - 2.8rem, 3.2rem); }
 .record-screen .record-find { margin-bottom: 1.5rem; }
 .record-screen[data-pack="helm"] .record-find .bb-record-finder { gap: .85rem; }
 .record-screen .record-find .bb-record-finder :is(label, fieldset) { margin: 0; }
@@ -66,9 +70,9 @@
 .record-screen .bb-record-list { gap: .85rem; }
 .record-screen[data-pack="helm"] .bb-record-rows { border-top: 1px solid var(--brand-edge); }
 .record-screen[data-pack="helm"] .bb-record {
-  min-height: 5.2rem;
+  min-height: clamp(3.75rem, 9svh - .375rem, 5.2rem);
   gap: 1rem;
-  padding: .8rem 1rem;
+  padding: .42rem 1rem;
   background: transparent;
   border-bottom: 1px solid var(--brand-rule);
 }
@@ -219,13 +223,14 @@
 }
 .record-screen[data-pack="helm"] .record-find[data-live] .bb-record-finder:has(fieldset) { grid-template-columns: 1fr; }
 .record-screen .bb-record-detail { container: reading / inline-size; }
-@container reading (min-width: 27rem) {
+@container reading (min-width: 25.25rem) {
   .reading-heading { grid-area: 1 / 1; margin-inline-end: 10rem; }
   .record-screen .bb-record-detail .bb-record-back { grid-area: 1 / 1; justify-self: end; max-width: 9.5rem; }
   .record-screen .record-fields { grid-template-columns: repeat(2, minmax(0,1fr)); align-items: start; }
   .record-fields .bb-field:has(textarea), .record-fields .bb-field:only-child { grid-column: 1/-1; }
 }
 @container desk (width < 46rem) {
+  .record-screen[data-pack="helm"] .bb-record-detail { padding: 1rem; }
   .record-screen[data-pack="helm"] .record-masthead { flex-wrap: wrap; gap: .7rem; }
   .record-masthead .studio-name { margin-left: auto; padding: 0; border: 0; }
   .record-masthead .studio-date { display: none; }
@@ -234,7 +239,7 @@
   .record-screen[data-pack="helm"] .bb-record-layout[data-open] > .bb-record-list { display: none; }
   .record-screen[data-pack="helm"] .bb-record-layout:not([data-open]) .record-overview { display:none; }
 }
-@container reading (width < 27rem) {
+@container reading (width < 25.25rem) {
   .history { --height: 7.5rem; padding: .25rem .85rem 1rem; }
   .history dl { grid-template-columns: 1fr 1fr; font-size: .8rem; column-gap: 1rem; }
   .history dl > div { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .25rem; }
@@ -272,4 +277,19 @@
   .plot polyline, .plot .point, .plot .middle { stroke: CanvasText; }
   .record-screen[data-pack="helm"] .bb-record[aria-current] { border-inline-start: .35rem solid Highlight; }
   .record-screen .record-find .bb-record-finder label.bb-facet:has(:checked) { border-bottom-color: Highlight; }
+}
+
+/* Fit short channel lists without capping longer names or adding a second scrollbar. */
+@media (max-height: 54rem) {
+  .record-screen[data-pack="helm"] h1 { font-size: clamp(2rem, 5.5svh, 3rem); }
+  .record-screen[data-pack="helm"] .record-introduction { padding-bottom: .8rem; }
+  .record-introduction .session { margin-bottom: .25rem; }
+  .record-screen .record-find { margin-bottom: .8rem; }
+  .record-screen[data-pack="helm"] .record-find .bb-record-finder { gap: .45rem; }
+  .record-screen .bb-record-list { gap: .5rem; }
+}
+@media (max-height: 50rem) {
+  .record-screen[data-pack="helm"] .bb-record-detail { gap: .75rem; }
+  .record-screen .record-actions { margin-top: .85rem; }
+  .record-screen .bb-record-detail .record-evidence + form[data-record] { padding-top: .75rem; }
 }

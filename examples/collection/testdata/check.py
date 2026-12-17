@@ -9,6 +9,7 @@ from gallery import Collection, RECORDS, gallery
 
 sys.path.insert(0, str(RECORDS.parents[1] / "cmd/showcase"))
 from review.movement import stationary
+from viewport import check_clear, check_masthead
 
 
 def check(browser, vendor, width, height, js, screens, large=False):
@@ -56,6 +57,8 @@ def check(browser, vendor, width, height, js, screens, large=False):
             control.tap() if touch else control.click()
 
         view("open")
+        if not touch and js:
+            check_masthead(page, field)
         assert {p for p in pictures if not p.endswith("-small.webp")} == {"east-wing.webp"}
         if not touch:
             rect = submit.bounding_box()
@@ -98,6 +101,8 @@ def check(browser, vendor, width, height, js, screens, large=False):
         activate(submit)
         expect(find("#error-note")).to_be_visible()
         expect(field).to_be_focused()
+        if js and not large:
+            check_clear(page, field)
         assert not model.writes
         view("error")
         field.fill("Awaiting a wider frame.")
@@ -119,6 +124,12 @@ def check(browser, vendor, width, height, js, screens, large=False):
         expect(find(".saved-note")).to_have_text("Awaiting a wider frame.")
         assert model.writes == [("save", "86")]
         view("saved")
+        if js:
+            expect(find(".tally")).to_contain_text("3 of 4 reviewed")
+            activate(sheet)
+            expect(find(".sheet li").nth(1)).to_contain_text("Awaiting a wider frame.")
+            page.keyboard.press("Escape")
+            expect(sheet).to_be_focused()
         activate(find('a[href*="mode=edit"]'))
         expect(field).to_have_value("Awaiting a wider frame.")
         field.fill("Discard this change.")
@@ -147,10 +158,37 @@ def check(browser, vendor, width, height, js, screens, large=False):
                 activate(facet)
                 expect(find(".bb-empty")).to_be_visible()
             view("empty")
+            # An outstanding search must not dismiss the sheet or move its opener.
+            q.fill("Orchard")
+            activate(sheet)
+            expect(find("dialog.sheet")).to_be_visible()
+            expect(find(".bb-record")).to_have_count(1)
+            expect(find("dialog.sheet")).to_be_visible()
+            expect(find(".sheet li")).to_have_count(4)
+            expect(find(".sheet li").nth(1)).to_contain_text("Display")
+            page.keyboard.press("Escape")
+            expect(sheet).to_be_focused()
         assert model.writes == [("save", "86")] * 2 and len(model.posts) == 3, model.posts
         assert not failures, failures
         page.close()
         print("passed", browser.browser_type.name, name, flush=True)
+
+
+def check_tabbing(browser, vendor):
+    with gallery(vendor, Collection()) as url:
+        page = browser.new_page(viewport={"width": 360, "height": 568})
+        page.goto(url)
+        page.evaluate("document.fonts.ready")
+        note = page.locator("textarea")
+        # Some browsers move to the caret alone, leaving the field partly hidden.
+        for key in ("Tab", "Shift+Tab"):
+            for _ in range(12):
+                page.keyboard.press(key)
+                if note.evaluate("el => el === document.activeElement"):
+                    break
+            expect(note).to_be_focused()
+            check_clear(page, note)
+        page.close()
 
 
 def main():
@@ -162,6 +200,7 @@ def main():
     vendor = args.gas.resolve() / "internal/web/static/js/vendor"
     with sync_playwright() as pw:
         browser = getattr(pw, args.browser).launch()
+        check_tabbing(browser, vendor)
         for width, height, scripts in [(1280, 720, True), (1360, 900, True), (390, 800, True), (320, 648, False)]:
             check(browser, vendor, width, height, scripts, args.screens)
         check(browser, vendor, 320, 740, True, args.screens, large=True)

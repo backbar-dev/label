@@ -2,6 +2,9 @@
 /* Load on this task page only. A snapshot can intercept the first press on a new page. */
 @view-transition { navigation: none; }
 html:has(.record-screen) { scrollbar-gutter: stable; }
+html:has(.records-example) { scroll-padding-block-start: var(--record-inset, 0px); }
+.records-example .record-screen :is(textarea, select, button, input, label) { scroll-margin-block: .5rem; }
+.record-masthead[data-pinned] { position: sticky; top: 0; z-index: 3; }
 .records-example { color-scheme: light dark; margin: 0; background: var(--brand-ground); }
 .record-screen.bb-ui {
   background: var(--brand-ground);
@@ -22,6 +25,7 @@ html:has(.record-screen) { scrollbar-gutter: stable; }
   gap: 1rem;
 }
 .record-masthead {
+  background: var(--brand-ground);
   padding-block: 1rem;
   font-size: .85rem;
   font-weight: 700;

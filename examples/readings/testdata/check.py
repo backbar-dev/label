@@ -10,6 +10,7 @@ from studio import HERE, Studio, studio
 
 sys.path.insert(0, str(HERE.parents[1] / "cmd/showcase"))
 from review.movement import check_hit_area, stationary
+from viewport import check_clear, check_masthead
 
 
 def check(browser, vendor, width, height, scripts, large, screens):
@@ -64,6 +65,8 @@ def check(browser, vendor, width, height, scripts, large, screens):
         expect(previous).to_have_text("−8.4 dBFS")
         expect(field).to_have_value("")
         view("open")
+        if not touch and scripts:
+            check_masthead(page, save)
         check_hit_area(page, back)
         if not large:
             check_hit_area(page, exact)
@@ -104,6 +107,8 @@ def check(browser, vendor, width, height, scripts, large, screens):
         press(find('label:has([value="Adjust"])'))
         submit(422)
         expect(field).to_be_focused()
+        if scripts and not large:
+            check_clear(page, field)
         expect(find("#error-peak")).to_be_visible()
         expect(find('[value="Adjust"]')).to_be_checked()
         expect(previous).to_have_text("−8.4 dBFS")
@@ -135,7 +140,10 @@ def check(browser, vendor, width, height, scripts, large, screens):
         expect(previous).to_have_text("No reading")
         expect(find(".history")).to_have_count(0)
         press(back)
-        expect(find('.bb-record[href*="id=96"]')).to_be_focused()
+        last = find('.bb-record[href*="id=96"]')
+        expect(last).to_be_focused()
+        if scripts and not large:
+            check_clear(page, last)
         if scripts and not touch:
             with stationary(page, search="input[type=search]", filter=".record-find fieldset"):
                 search.fill("nothing")

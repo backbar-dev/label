@@ -24,6 +24,8 @@ def check(browser, vendor, pack, width, scripts, output):
         page.set_default_timeout(5000)
         find = page.locator
         search = find('input[type="search"]')
+        # A generic records page gives all the space back as it scrolls.
+        expect(find(".record-masthead")).to_have_css("position", "static")
         rows, detail = find(".bb-record"), find(".bb-record-detail")
         first, second = [find(f'.bb-record[href*="id={key}"]') for key in ("83", "86")]
         create, cancel = find(".record-results-heading a"), find("[data-cancel]")

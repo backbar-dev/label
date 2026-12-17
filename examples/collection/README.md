@@ -72,7 +72,10 @@ collection that the reader can see in full.
   image and the facts needed to distinguish it. Supply the decision and
   its tone from storage. Supply Next only when there is another undecided
   item in the current results. Keep the full sheet and filtered rows
-  distinct. Serve full pages and HTMX responses from the same model.
+  distinct. Serve `page` for a full request. For HTMX render
+  `collection-response` from the same model. It returns `bb-records` and
+  updates the tally and sheet contents out of band. The bar, opener and
+  dialog stay in place during a search. The [bar is optional](../records/host.md#decide-what-stays-in-view).
 
 ## Check the handover
 

@@ -29,6 +29,27 @@ and confirmed values after success. Keep a real GET route for every link
 and a native POST for each write. The enhanced page keeps the location
 unchanged. Use a normal link outside this workspace for a new destination.
 
+## Decide what stays in view
+
+The ordinary page scrolls as one document. Pin a short bar when a person
+needs something in it during the task. For example, the [gallery](../collection)
+keeps a review sheet within reach and the [studio](../readings) identifies
+the session. An organisation name alone can scroll offscreen.
+
+For a standalone page, put this in the project template after `page.html`.
+
+```html
+{{define "record-header-options"}}data-pin-if-room{{end}}
+```
+
+With Alpine, the bar stays at the top if it fits in one sixth of the visible
+height and the window has at least 560 CSS pixels of height. These are
+example choices. A wrapped title or an onscreen keyboard can change the
+space available. The script measures the bar, gives focus targets that
+much clearance and leaves ordinary clicks alone. Without scripts it
+scrolls with the page. When a host already provides navigation, let the
+host own its position and clearance.
+
 ## Use the existing Gas layout
 
 1. Pin Label in the app and [copy the chosen pack](../../README.md).

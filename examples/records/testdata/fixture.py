@@ -123,7 +123,8 @@ class Exhibits:
 
 
 @contextmanager
-def fixture(vendor, model, directory=HERE, port=0, *, updates=None, extra_assets=None, templates=()):
+def fixture(vendor, model, directory=HERE, port=0, *, updates=None, extra_assets=None, templates=(),
+            partial="bb-records"):
     """Serve only the test files and the app's two local libraries."""
     assets = {"/vendor/"+name: vendor / name for name in ("htmx.min.js", "alpine-csp.min.js")}
     assets.update({"/"+name: directory / name for name in ("records.css", "records.js")})
@@ -166,7 +167,7 @@ def fixture(vendor, model, directory=HERE, port=0, *, updates=None, extra_assets
                 model.drop = False
                 self.close_connection = True
                 return
-            name = "bb-records" if self.headers.get("HX-Request") == "true" else "page"
+            name = partial if self.headers.get("HX-Request") == "true" else "page"
             invalid = post and data["Detail"] and not (data["Detail"]["Saved"] or data["Detail"]["Confirmation"])
             self.send_template(name, data, 422 if invalid else 200)
 

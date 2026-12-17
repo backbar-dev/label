@@ -2,6 +2,9 @@
    pack, common, controls, finder and symbols first. */
 @view-transition { navigation: none; }
 html { scrollbar-gutter: stable; color-scheme: light dark; }
+html:has(.records-example) { scroll-padding-block-start: var(--record-inset, 0px); }
+.records-example .record-screen :is(textarea, select, button, input, label) { scroll-margin-block: .5rem; }
+.record-masthead[data-pinned] { position: sticky; top: 0; z-index: 3; }
 :root {
   --paper: color-mix(in srgb, var(--brand-ground), #f4efde 27%);
   --print: var(--brand-primary);
@@ -37,7 +40,7 @@ body.records-example { margin: 0; background: var(--paper); color: var(--brand-i
   position: relative;
   width: min(89rem, 100% - clamp(2rem, 8vw, 9.5rem));
   margin-inline: auto;
-  padding-bottom: 3rem;
+  padding-bottom: clamp(.6rem, 5svh - 1.875rem, 1.5rem);
   container: pages / inline-size;
 }
 
@@ -55,9 +58,16 @@ body.records-example { margin: 0; background: var(--paper); color: var(--brand-i
 .sheet-title,
 .sheet li a,
 .table-view small { display: flex; align-items: center; }
-.record-masthead { gap: .8rem; min-height: 5.6rem; border-bottom: 1px solid var(--hair); }
-.record-masthead span { font: 610 1.85rem/1 var(--title); letter-spacing: -.055em; }
-.record-masthead small {
+.record-masthead {
+  background: var(--paper);
+  flex-wrap: wrap;
+  gap: .8rem;
+  min-height: clamp(4.25rem, 10svh, 5.6rem);
+  padding-block: .6rem;
+  border-bottom: 1px solid var(--hair);
+}
+.record-masthead > span { font: 610 1.85rem/1 var(--title); letter-spacing: -.055em; }
+.record-masthead > small {
   color: var(--small);
   font-size: .975rem;
   display: inline-block;
@@ -65,7 +75,7 @@ body.records-example { margin: 0; background: var(--paper); color: var(--brand-i
   padding-left: 1rem;
   margin-left: .25rem;
 }
-.folio { position: absolute; right: 0; top: 0; height: 5.6rem; gap: 2.2rem; }
+.folio { margin-inline-start: auto; gap: 2.2rem; }
 .tally { gap: .8rem; color: var(--small); font-size: .96rem; font-variant-numeric: tabular-nums; }
 .swatches { gap: .23rem; }
 .swatches i { width: 1.25rem; height: 5px; border-radius: 1px; background: var(--hair); }
@@ -86,7 +96,7 @@ body.records-example { margin: 0; background: var(--paper); color: var(--brand-i
 }
 .record-screen .icon-button { width: 44px; border: 1px solid var(--hair); border-radius: 100%; }
 :is(.sheet-link, .icon-button):hover { background: var(--wash); }
-.record-desk { overflow-anchor: none; padding-top: clamp(1.4rem, 3.25vw, 3.25rem); }
+.record-desk { overflow-anchor: none; padding-top: clamp(1rem, 9svh - 3rem, 3.25rem); }
 .record-introduction .season, .caps {
   font: 650 .78rem/1.3 var(--body);
   letter-spacing: .16em;
@@ -406,7 +416,7 @@ dialog::backdrop { background: #211a16a8; }
 .viewer>p { color: #eee4db; font-size: 1rem; margin-top: .6rem; }
 .record-screen .caption .dimensions { display: inline-block; white-space: nowrap; }
 .record-screen dialog[open] { animation: none; }
-.record-screen .record-masthead img { width: 44px; height: 44px; }
+.record-screen .record-masthead > img { width: 44px; height: 44px; }
 .record-screen .bb-record-detail .record-fields > .bb-field:has(textarea) .bb-error { grid-column: 1 / -1; }
 .record-screen .record-fields > .bb-field:has(textarea) .bb-hint { max-width: 100%; }
 .record-screen .bb-record-detail .record-fields > .bb-field:has(textarea) textarea[aria-invalid] {
@@ -450,6 +460,9 @@ dialog::backdrop { background: #211a16a8; }
     align-self: start;
     margin-top: .5rem;
   }
+}
+
+@container pages (min-width: 32rem) {
   .plate a {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -458,7 +471,7 @@ dialog::backdrop { background: #211a16a8; }
     overflow: hidden;
   }
   .plate a img {
-    max-height: clamp(16rem, 100svh - 22rem, 44rem);
+    max-height: clamp(14rem, max(48svh, 100svh - 30rem), 44rem);
     max-width: 100%;
     width: auto;
     object-fit: contain;
@@ -468,6 +481,7 @@ dialog::backdrop { background: #211a16a8; }
 
 @container pages (width < 58rem) {
   .collection-work { min-width: 0; }
+  .plate a img { max-height: clamp(14rem, max(46svh, 100svh - 30rem), 39rem); }
   .record-screen .record-desk .bb-record-layout { grid-template-columns: minmax(0, 1fr); }
   .record-desk:has([data-open]) :is(.record-find, .record-introduction, .bb-record-list) { display: none; }
   .record-desk .table-view { display: none; }
@@ -476,12 +490,11 @@ dialog::backdrop { background: #211a16a8; }
 }
 
 @container pages (width < 47rem) {
-  .record-masthead small, .tally { display: none; }
-  .record-masthead, .folio { min-height: 4.6rem; height: 4.6rem; }
-  .record-masthead span { font-size: 1.48rem; }
+  .record-masthead > small, .tally { display: none; }
+  .record-masthead > span { font-size: 1.48rem; }
   .record-masthead { gap: .5rem; }
   .folio .sheet-link { font-size: .93rem; padding: .5rem; }
-  .record-screen .record-masthead img { width: 34px; height: 34px; }
+  .record-screen .record-masthead > img { width: 34px; height: 34px; }
 }
 
 @container pages (width < 32rem) {
@@ -517,18 +530,18 @@ dialog::backdrop { background: #211a16a8; }
   .record-find fieldset label { font-size: .93rem; }
 }
 
-@media (min-width: 64rem) and (max-height: 49rem) {
-  .record-masthead, .folio { height: 4.65rem; min-height: 4.65rem; }
-  .record-desk { padding-top: 1.6rem; }
-  .record-screen .record-find { margin-top: 1.35rem; }
-  .record-screen[data-pack] .bb-record-rows .bb-record { padding-block: .85rem; }
-  .caption { padding-block: 1rem; }
-  .plate a img { max-height: clamp(16rem, 100svh - 18rem, 37rem); }
+/* Spend available height on the evidence. Allow wrapped text and longer
+   queues to extend the page, with one scrollbar for the whole task. */
+@media (max-height: 55rem) {
+  .record-screen .record-find { margin-top: 1.15rem; }
+  .record-screen[data-pack] .bb-record-rows .bb-record { padding-block: clamp(.5rem, 4svh - 1.3rem, .95rem); }
+  .caption { padding-block: .75rem; }
+  .record-screen[data-pack] .bb-record-detail form, .outcome { padding-top: .85rem; gap: .75rem; }
+  .record-screen .bb-record-detail .record-fields > .bb-field:has(textarea) textarea { height: 3.75rem; }
 }
 
 @container pages (width < 18rem) {
-  .record-masthead { height: auto; min-height: 4.6rem; padding-block: .55rem; }
-  .record-screen .folio { display: flex; position: static; height: auto; min-height: 0; margin-bottom: .7rem; }
+  .record-screen .folio { width: 100%; }
   .record-screen .folio .sheet-link { width: 100%; }
   .record-screen[data-pack] .bb-record-rows .bb-record {
     display: grid;
