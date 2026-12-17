@@ -219,7 +219,14 @@ document.addEventListener("alpine:init", () => {
         root.addEventListener("htmx:beforeSwap", event => {
           const {xhr, target} = event.detail
           if (!target.matches(".bb-records")) return
-          if (xhr !== latest || (!saving && requested !== params())) {
+          if (xhr !== latest) {
+            event.preventDefault()
+            return
+          }
+          if (!saving && requested !== params()) {
+            // This result never reached the list. A quick undo must be able
+            // to ask for the same query again before the input delay expires.
+            requested = null
             event.preventDefault()
             return
           }
