@@ -47,11 +47,16 @@ help choosing a record, the detail for help acting on it.
 ## Add a form to a prepared page
 
 Use a [prepared folder](host.md#prepare-one-edit) if the app has one.
-It contains a working page and a fictional example of the data.
+It contains the page layout and fictional data in `data.json`.
 
-1. Read the job and the names the app supplies under `Detail.Fields`.
+1. Read the job. Match each label to its key under `Detail.Fields`.
+   For example, if the key is `Route` and its `Name` is `way`, pass `.Route`.
+   The control uses `way` when posting the form.
 2. Edit [fields.html](fields.html) alone. Keep one definition of
-   `record-fields`. Put one template call per field in reading order.
+   `record-fields`. Replace the field comments with one template call per
+   field in reading order. Keep the expression inside each comment.
+   For example, `{{/* .Route */}}` becomes `{{template "record-choice" .Route}}`
+   to show both routes together.
    Each call gets the field object, including its label, current value,
    hint, options and any error.
 3. Check how people choose. For two or three visible alternatives, use

@@ -23,9 +23,15 @@ It includes a test renderer built for this computer.
 
 For a new task, use `--data sample.json` with a fresh folder. Supply
 a fictional open editor in the [page format](#supply-the-data) below.
-Give it the fields the author should use. Keep real records and tokens
-out of the sample. Copy in any extra project template and give its name
-to `sh check.sh`. Edit only [fields.html](fields.html) to fit the job.
+Keep real records and tokens out of the sample. With `--data` the new
+`fields.html` starts with a comment per field. Even when two tasks use
+the same controls, each needs the keys from its own app. A key such as
+`handling-notes` gets an `(index . "handling-notes")` expression.
+
+Copy in any extra project template. Give the author the
+[one-file instructions](README.md#add-a-form-to-a-prepared-page) and
+the extra template name for `sh check.sh`. The check will report
+missing fields until the author replaces the comments with controls.
 
 The check compares the rendered record ID, editable field names, choices
 and initial selections with the sample. It assumes the six standard
