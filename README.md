@@ -1,19 +1,20 @@
 # Site and app brand packs
 
-Label is the component of Backbar that holds appearance only.
+Label supplies Backbar’s brand packs, shared styles and page templates.
+Each app owns its data, actions and permissions.
 Backbar is a platform that lets small organisations run small, secure and inexpensive apps built largely with AI help;
 [How it fits together](https://github.com/backbar-dev/machine/blob/main/design-docs/how-it-fits-together.md) describes the whole platform.
 
 A brand pack holds an organisation's colours, heading font, header motif,
 logo and icon, shared by its static sites (Block) and
 its apps (Gas). This repository holds the kit's starter and demonstration packs, the
-platform's own identity pack (`backbar`, once added), the self-hosted fonts and the status colours. An organisation keeps its own pack
+platform's own identity pack (`backbar`), the self-hosted fonts and the status colours. An organisation keeps its own pack
 in a repository of its own, which meets the contract in
 [CONTRACT.md](CONTRACT.md).
 
 **Building an app?** [Run the records example](examples/records/README.md).
 Try live search, a rejected edit and a return to the same row. Start a
-new form by choosing the fields in one short file.
+new form by choosing the fields in [one short file](examples/records/README.md#add-a-form-to-a-prepared-page).
 For a complete project, inspect a print in the [Atlas gallery](examples/collection/README.md)
 or compare measurements in the [Helm sound check](examples/readings/README.md).
 For other tasks, [choose a record flow](design-docs/record-flows.md).

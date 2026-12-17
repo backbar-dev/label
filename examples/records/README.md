@@ -46,6 +46,9 @@ help choosing a record, the detail for help acting on it.
 
 ## Add a form to a prepared page
 
+Use a [prepared folder](host.md#prepare-one-edit) if the app has one.
+It contains a working page and a fictional example of the data.
+
 1. Read the job and the names the app supplies under `Detail.Fields`.
 2. Edit [fields.html](fields.html) alone. Keep one definition of
    `record-fields`. Put one template call per field in reading order.
@@ -55,7 +58,10 @@ help choosing a record, the detail for help acting on it.
    `record-choice`. Each option has its own label. For a longer list in a
    dropdown use `record-select`. A choice the app left blank must stay
    blank until the person selects it.
-4. Run the app. Test the second of two records with the same title.
+4. In a prepared folder, run `sh check.sh`. Compare the printed control
+   types and order with the job. Use the extra template name if the
+   project supplies one, for example `sh check.sh readings.html`.
+5. Run the app. Test the second of two records with the same title.
    Interrupt the edit, correct a rejected entry and check the saved
    values in the detail and the outcome in the list.
 
@@ -106,7 +112,11 @@ That example reuses this page and replaces the fields file.
 ## Check the result
 
 From the Label root, use the [showcase browser setup](../../cmd/showcase/README.md)
-and the Gas checkout above.
+and the Gas checkout above. Run all four examples in Chromium and WebKit
+with `make check-examples`. Set `GAS` to the path of the Gas checkout if it
+is elsewhere. For one browser, use `make check-examples BROWSERS=chromium`.
+
+To check just the records page, run
 
 ```sh
 go test ./...

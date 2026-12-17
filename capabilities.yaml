@@ -69,6 +69,15 @@ capabilities:
     tests: [brands_test.go, records_test.go]
     docs: [ui/FINDER.md]
 
+  - id: label.records-example
+    name: Assemble and check a records page
+    kind: capability
+    summary: A working list and editor take fields from the app. Local examples show a reply thread, an illustrated gallery and a history of readings.
+    aka: [first form, edit a record, task review, check-examples]
+    code: [examples/records/page.html, examples/records/controls.html, examples/records/fields.html, examples/records/records.css, examples/records/records.js, examples/replies/fields.html, examples/collection/collection.html, examples/readings/readings.html]
+    tests: [examples/records/records_test.go, examples/records/testdata/prepare.py, examples/records/testdata/check.sh, cmd/showcase/review/test_rendered.py, examples/records/testdata/check.py, examples/records/testdata/edges.py, examples/replies/testdata/check.py, examples/collection/testdata/check.py, examples/readings/testdata/check.py]
+    docs: [examples/records/README.md, examples/records/host.md, examples/replies/README.md, examples/collection/README.md, examples/readings/README.md, design-docs/task-review.md, design-docs/assembly-plan.md]
+
   - id: label.collection-trial
     name: Local six-language design comparison
     kind: capability
