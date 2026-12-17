@@ -524,8 +524,8 @@ an editor or any JavaScript.
 
 ## Use the standard editor
 
-For one form with a confirmation, copy `ui/_record-editor.html` alongside
-the two record files. It defines bb-record-content. The app supplies
+Start with [the list and detail files](#list-and-detail) and
+`ui/_record-editor.html`. It defines bb-record-content. The app supplies
 bb-record-form with its own route, fields and validation. Reuse the row's
 Marker, Title, Summary and Meta on Detail so the person can confirm the
 record before saving. The `bb-editor-marker` shows its short reference.
@@ -556,13 +556,13 @@ the first request is pending. Try pressing Enter twice, then double-clicking
 in a separate test. Delay a failed reply and count requests before offering
 a retry. A busy style alone can leave a second request in the queue.
 
-The app owns recovery. For a conflict, keep the draft accessible and
-explain how to reconcile it. For invalid input, return the corrected form
-with field errors. If the app uses HTTP 422, its handler must explicitly
-allow the expected validation fragment to swap. After a timeout or a
-server error the write may already have happened. Offer an explicit
-replay only when the server can recognise the same token and payload
-and prevent a second write. Otherwise check the saved state first.
+Check the first save in this order.
+
+| Try | Verify |
+|---|---|
+| [Reject one field](../cmd/showcase/README.md#check-a-rejected-draft) | Focus the invalid control. Keep other values and choices. For HTTP 422, explicitly allow the expected validation fragment to swap. |
+| [Correct it and lose the reply](../cmd/showcase/README.md#check-a-save-after-a-lost-reply) | Keep the submitted token and values. Clear the corrected error. Show the missing reply alert. [Check whether retry is safe](../design-docs/record-flows.md#recover-an-interrupted-save). |
+| [Save from a stale tab](../cmd/showcase/README.md#check-a-conflicting-save-in-a-second-tab) | Keep the draft accessible and explain how to reconcile it. |
 
 ### Put the error on the control
 
@@ -596,14 +596,8 @@ the form. Keep a way back available at every width. The field leaves 12px betwee
 label and control, including space for the focus ring, and 24px before
 the next action.
 
-Test a correction after a rejected save. When the person changes the
-rejected value, clear that value’s error and its `aria-invalid` state.
-Keep the hint and errors for other fields. If the next reply goes missing,
-show only the retry message for this field. Keep the corrected value and
-the same submission token. A form control named `id` can mask `form.id`.
-Use `form.matches()` to identify the form in the app’s HTMX handlers.
-[Check the retry](../cmd/showcase/README.md#check-a-save-after-a-lost-reply)
-with both errors in sequence.
+A form control named `id` can mask `form.id`. Use `form.matches()` to
+identify the form in the app’s HTMX handlers.
 
 Try the longest translated error at double text on a narrow phone.
 If reserving it leaves a large empty gap before the buttons, try the

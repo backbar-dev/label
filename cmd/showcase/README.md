@@ -444,6 +444,11 @@ Otherwise the check uses the original submit control. Keep the alert
 locator specific to the missing reply. A stale validation message and
 a second click on Save can conceal a broken retry handler.
 
+While the reply is missing, click the label of another choice. Verify
+that a locked choice stays put. If the draft remains editable, verify
+that retry sends the original choice and preserves the later edit.
+Compare both request bodies and count writes separately.
+
 In separate disposable copies, write to the adjacent record and count a
 second commit on retry. Expect the stored record check to catch the first
 defect and the write count to catch the second. Restore the fixture and
@@ -605,6 +610,15 @@ its submitted value in `retained`. Both `check_rejection` and
 remains checked. Its value alone stays the same when the selection moves.
 Check an intentionally unchecked option separately with
 `expect(option).not_to_be_checked()`.
+
+Also edit the middle of a wrapped note and trigger an error on a
+different field. After the swap, correct that field and Tab back to the
+note. Compare `selectionStart`, `selectionEnd` and `scrollTop` with the
+values before submission. Type a word and verify where it lands. Some
+browsers reset the selection on focus. Checking immediately after the
+swap can miss this. A pointer click should still place the caret where
+the person clicked. On a full navigation, check the text and choices
+separately from the caret.
 
 Make each field the only invalid one in turn. Verify focus on the
 invalid field, correct it and submit once. Check the final URL for a
