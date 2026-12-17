@@ -80,9 +80,10 @@ inputs out of the public asset tree.
   colours. The app may opt out of the dark variant.
 - A dashboard already using the earlier signal colours can retain its
   existing templates and run `packgen -app -legacy-signals ./brand`.
-  This also retains the former copying of a pack's mark and icon. Its
-  other application styles and masthead remain separate. Picking Helm
-  alone never selects this compatibility option.
+  Keep the dashboard's original body preload. This mode copies the
+  heading face and uses the base Atkinson type for body text. It also
+  copies the pack's mark and icon. Other application styles and the
+  masthead remain separate. Picking Helm alone never selects this mode.
 
 For an in-memory build, use `appbrand.Generate` or, for that older
 dashboard, `appbrand.GenerateLegacySignals` with the same input filesystem.

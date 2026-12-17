@@ -61,20 +61,9 @@ func generateApp(dir string, legacy bool) error {
 			return fmt.Errorf("unexpected app brand destination: %s", p)
 		}
 	}
-	old, err := fs.ReadDir(root.FS(), "fonts/pack")
-	if err != nil && !errors.Is(err, fs.ErrNotExist) {
+	obsolete, err := prepareAppFonts(root, files)
+	if err != nil {
 		return err
-	}
-	var stale []string
-	for _, entry := range old {
-		name := entry.Name()
-		key := "fonts/pack/" + name
-		if !entry.Type().IsRegular() || !fontAsset(name) {
-			return fmt.Errorf("unexpected file in the generated font directory: %s", key)
-		}
-		if _, keep := out.Files[key]; !keep {
-			stale = append(stale, key)
-		}
 	}
 	for _, f := range files {
 		if err := writeAppFile(root, f, out.Files[f]); err != nil {
@@ -84,7 +73,7 @@ func generateApp(dir string, legacy bool) error {
 	if err := writeAppFile(root, "brand.css", out.CSS); err != nil {
 		return err
 	}
-	for _, f := range stale {
+	for _, f := range obsolete {
 		if err := root.Remove(filepath.FromSlash(f)); err != nil {
 			return err
 		}
@@ -93,6 +82,45 @@ func generateApp(dir string, legacy bool) error {
 		fmt.Fprintln(os.Stderr, "brand.css: "+n)
 	}
 	return nil
+}
+
+// prepareAppFonts reconciles existing spellings and returns only the old
+// pack assets that can be removed once the new stylesheet is in place.
+func prepareAppFonts(root *os.Root, files []string) ([]string, error) {
+	old, err := fs.ReadDir(root.FS(), "fonts/pack")
+	if err != nil && !errors.Is(err, fs.ErrNotExist) {
+		return nil, err
+	}
+	existing := map[string]bool{}
+	for _, entry := range old {
+		name := entry.Name()
+		key := "fonts/pack/" + name
+		if !entry.Type().IsRegular() || !fontAsset(name) {
+			return nil, fmt.Errorf("unexpected file in the generated font directory: %s", key)
+		}
+		existing[key] = true
+	}
+	// A case-only change can name the same file. Rename it before
+	// writing, so later cleanup cannot unlink the new face. Use the
+	// directory's actual spellings even if both names resolve.
+	var obsolete []string
+	for _, entry := range old {
+		name := "fonts/pack/" + entry.Name()
+		if slices.Contains(files, name) {
+			continue
+		}
+		i := slices.IndexFunc(files, func(dst string) bool { return !existing[dst] && strings.EqualFold(name, dst) })
+		if i < 0 {
+			obsolete = append(obsolete, name)
+			continue
+		}
+		dst := files[i]
+		if err := root.Rename(filepath.FromSlash(name), filepath.FromSlash(dst)); err != nil {
+			return nil, err
+		}
+		existing[dst] = true
+	}
+	return obsolete, nil
 }
 
 func writeAppFile(root *os.Root, file string, b []byte) error {

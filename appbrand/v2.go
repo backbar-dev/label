@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io/fs"
 	"path"
+	"strings"
 
 	brands "github.com/backbar-dev/label"
 	"github.com/backbar-dev/label/contract"
@@ -29,6 +30,7 @@ func packV2(packFS fs.FS) (brands.V2, bool, error) {
 func faces(packFS fs.FS, v brands.V2) ([]face, error) {
 	var out []face
 	seen := map[string]bool{}
+	owners := map[string]string{}
 	for _, fam := range []string{v.Type.Body, v.Type.Heading, v.Type.Figures} {
 		if fam == "" || seen[fam] {
 			continue
@@ -37,6 +39,15 @@ func faces(packFS fs.FS, v brands.V2) ([]face, error) {
 		f, err := font(packFS, fam)
 		if err != nil {
 			return nil, err
+		}
+		// App fonts share a directory, including on filesystems that
+		// ignore case. Reject an ambiguous path before either face is used.
+		for _, name := range []string{f.File, f.LicenceName} {
+			key := strings.ToLower(name)
+			if other, ok := owners[key]; ok {
+				return nil, fmt.Errorf("fonts %q and %q both use %s/%s", other, fam, packFontDir, name)
+			}
+			owners[key] = fam
 		}
 		out = append(out, f)
 	}

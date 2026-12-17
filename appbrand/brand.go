@@ -184,7 +184,8 @@ func parse(raw []byte) (Info, error) {
 // HeadingFont is the heading preload path under the public brand directory.
 func (i Info) HeadingFont() string { return i.heading }
 
-// BodyFont is the body preload path. An empty path keeps the default.
+// BodyFont is the native version 2 preload path. Keep the app's default
+// for an empty path and for dashboards using GenerateLegacySignals.
 func (i Info) BodyFont() string { return i.body }
 
 // PackV2 returns the loaded version 2 choices for the app's layout.

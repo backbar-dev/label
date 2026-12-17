@@ -81,6 +81,36 @@ func TestAppGeneration(t *testing.T) {
 	if !bytes.HasPrefix(read("fonts/pack/IBMPlexSans-Variable.woff2"), []byte("wOF2")) {
 		t.Fatal("missing local face")
 	}
+	// A former pack spelt the filename differently. On a
+	// case-insensitive disk, removing that old name after writing
+	// the new one would remove the current file too.
+	const face = "IBMPlexSans-Variable.woff2"
+	fonts := filepath.Join(dir, "fonts", "pack")
+	lower := strings.ToLower(face)
+	if err := os.Rename(filepath.Join(fonts, face), filepath.Join(fonts, lower)); err != nil {
+		t.Fatal(err)
+	}
+	for range 2 {
+		if err := generateApp(dir, false); err != nil {
+			t.Fatal(err)
+		}
+		entries, err := os.ReadDir(fonts)
+		if err != nil {
+			t.Fatal(err)
+		}
+		exact := false
+		for _, e := range entries {
+			if e.Name() == lower {
+				t.Error("stale spelling remains")
+			}
+			if e.Name() == face {
+				exact = true
+			}
+		}
+		if !exact {
+			t.Fatal("lost the renamed font")
+		}
+	}
 	if string(read("logo.svg")) != "app artwork" {
 		t.Fatal("app artwork changed")
 	}
