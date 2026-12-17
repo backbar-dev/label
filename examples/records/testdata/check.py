@@ -8,6 +8,7 @@ from playwright.sync_api import expect, sync_playwright
 from fixture import LABEL, PACKS, fixture, hanging_plan
 
 sys.path.insert(0, str(LABEL / "cmd/showcase"))
+from viewport import check_clear
 from review.movement import stationary
 from review.records import check_cancel_create, check_live_search, check_records
 
@@ -17,7 +18,7 @@ def check(browser, vendor, pack, width, scripts, output):
     mobile = width < 600
     errors = []
     with fixture(vendor, model) as url:
-        page = browser.new_page(viewport={"width": width, "height": 740}, has_touch=mobile,
+        page = browser.new_page(viewport={"width": width, "height": 740 if mobile else 720}, has_touch=mobile,
                                 java_script_enabled=scripts, reduced_motion="reduce" if mobile else "no-preference")
         page.on("pageerror", lambda error: errors.append(str(error)))
         page.goto(url)
@@ -73,6 +74,11 @@ def check(browser, vendor, pack, width, scripts, output):
         expect(detail).to_contain_text("East wing")
         evidence = find(".record-evidence dd")
         expect(evidence).to_have_text(["63 cm", "60 cm"])
+        # Measure the first view before a driver can scroll to a control.
+        # This short two-field decision fits. Long content may need the page.
+        if scripts:
+            for control in (back, save, cancel):
+                check_clear(page, control)
         inspect("edit")
         defer.check()
         field.fill("")
