@@ -16,3 +16,7 @@
   {{if .Unconfirmed}}<p class="bb-error" role="alert" hidden>{{.Unconfirmed}}</p>{{end}}
 </div>
 {{end}}
+
+{{/* Pass the IDs of the error and any hint, separated by spaces. */}}
+{{define "bb-invalid"}} aria-invalid="true" aria-describedby="{{.}}"{{end}}
+{{define "bb-first-invalid"}} autofocus{{template "bb-invalid" .}}{{end}}

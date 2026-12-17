@@ -309,6 +309,10 @@ Give Finder these fields. Use the app's own labels.
 Keep `bb-record-finder` outside the results swap. Use `bb-record-workspace`
 for a page where the list can shrink below the viewport and pull the search
 field down. It reserves a viewport of height from the start of the workspace.
+Include the header inside the workspace. A border above a full viewport
+adds its own height to the page. Use an inset shadow for a decorative band
+or subtract the measured space above the workspace from its minimum height.
+Check that a short list has no scroll range and a tall editor still scrolls.
 Omit it for embedded lists. The form above leaves 16px before results at the default text size.
 
 On a full GET render the page. On an HTMX GET return the content inside
@@ -397,6 +401,13 @@ Meta and Current. Current is a boolean. Use empty strings to omit the
 marker, summary or metadata. Supply Empty for zero rows. Use a nil Detail
 for the list alone. With Detail, supply BackURL and BackLabel to return to
 the same filtered list. Include a way to cancel inside the form at any width.
+
+Check the layout before selection, with detail open and after return.
+A scrollbar can narrow the container enough to hide a previously visible
+column. Test just above and below the split with a tall detail and a
+scrollbar that takes up space. If the page started with two columns,
+verify the list stays visible and its controls keep their positions
+throughout. A matching final layout alone misses this failure.
 
 The `bb-records` container measures the space available to `bb-record-layout`.
 At 46rem the `bb-record-list` and `bb-record-detail` sit side by side.
@@ -514,6 +525,29 @@ record before saving. The `bb-editor-marker` shows its short reference.
 </form>
 {{end}}
 ```
+
+### Put the error on the control
+
+The editor also defines two optional attribute templates. On rejection,
+give the first enabled control that needs correction `bb-first-invalid`.
+Use `bb-invalid` for any other invalid controls. Each takes the ID of
+the visible error, followed by any hint IDs separated by spaces.
+
+```html
+<label for="reason">{{.Label}}</label>
+<textarea id="reason" name="reason"{{if .Error}}{{template "bb-first-invalid" "reason-error reason-hint"}}{{else}} aria-describedby="reason-hint"{{end}}>{{.Value}}</textarea>
+<p id="reason-hint" class="bb-hint">{{.Hint}}</p>
+{{if .Error}}<p id="reason-error" class="bb-error">{{.Error}}</p>{{end}}
+```
+
+Use unique IDs per field. On a full response the first template supplies
+autofocus. After an HTMX swap check focus inside the updated form. If
+needed, focus its enabled invalid control marked with autofocus. Leave
+other forms alone. When the value becomes valid, remove the error and its
+ID, `aria-invalid` and `autofocus`. Keep the hint. Test this with two
+errors so correcting one cannot hide the other.
+
+### Keep the save action available
 
 Supply SubmitLabel and Unconfirmed. The `bb-save-actions` group places
 the alert after the button so the action stays put when the message
