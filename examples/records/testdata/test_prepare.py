@@ -60,6 +60,39 @@ class PrepareTest(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertEqual(result.stdout.splitlines(), ["way radio", "notes textarea"])
 
+    def test_reading_order_is_independent_of_the_map(self):
+        with TemporaryDirectory() as tmp:
+            folder = Path(tmp) / "ordered"
+            data = hanging_plan("chartroom").response({"id": "86"}, False)
+            sample = Path(tmp) / "sample.json"
+            sample.write_text(json.dumps(data))
+            run([sys.executable, "-B", Path(__file__).with_name("prepare.py"), folder,
+                 "--data", sample, "--order", "Note", "Decision"], cwd=tmp, check=True)
+            fields = folder / "fields.html"
+            stub = fields.read_text()
+            self.assertLess(stub.index(".Note"), stub.index(".Decision"))
+            self.assertEqual(json.loads((folder / "data.json").read_text()), data)
+            fields.write_text(stub.replace('{{/* .Note */}}', '{{template "record-notes" .Note}}')
+                              .replace('{{/* .Decision */}}', '{{template "record-choice" .Decision}}'))
+            result = check(folder)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(result.stdout.splitlines(), ["note textarea", "decision radio"])
+            fields.write_text(Path(__file__).parents[1].joinpath("fields.html").read_text())
+            result = check(folder)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("Expected ['Note', 'Decision'], found ['Decision', 'Note']", result.stderr)
+
+    def test_bad_order_leaves_no_folder(self):
+        with TemporaryDirectory() as tmp:
+            folder = Path(tmp) / "ordered"
+            data = hanging_plan("chartroom").response({"id": "86"}, False)
+            for order in (["Decision"], ["Decision", "Decision"], ["Note", "Unknown"]):
+                with self.subTest(order=order), self.assertRaisesRegex(ValueError, "exactly once"):
+                    prepare(folder, data, order=order)
+            with self.assertRaisesRegex(ValueError, "with --data"):
+                prepare(folder, order=["Note", "Decision"])
+            self.assertFalse(folder.exists())
+
     def test_key_cannot_end_a_comment(self):
         with TemporaryDirectory() as tmp:
             folder = Path(tmp) / "new form"

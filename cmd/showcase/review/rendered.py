@@ -98,7 +98,7 @@ class _RecordForm(HTMLParser):
             self.editing = False
 
 
-def check_record_form(html, detail):
+def check_record_form(html, detail, *, order=None):
     """Compare one rendered edit form with its host fields. Return the controls in page order."""
     supplied = detail.get("Fields")
     if detail.get("ID") in (None, "") or not supplied:
@@ -118,6 +118,11 @@ def check_record_form(html, detail):
         missing = sorted(expected.keys() - form.fields.keys())
         extra = sorted(form.fields.keys() - expected.keys())
         raise AssertionError(f"Check field names. Missing {missing}, unexpected {extra}")
+    if order is not None:
+        keys = {field["Name"]: key for key, field in supplied.items()}
+        actual = [keys[name] for name in form.fields]
+        if actual != order:
+            raise AssertionError(f"Check the field order in fields.html. Expected {order}, found {actual}")
     report = {}
     for name, controls in form.fields.items():
         kind = controls[0]
@@ -154,10 +159,14 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Check one records page from standard input.")
     parser.add_argument("sample", type=Path,
                         help="Fictional page data used to render the form")
+    parser.add_argument("--order", type=Path, help="JSON list of field keys in task order")
     args = parser.parse_args()
     try:
         sample = json.loads(args.sample.read_text(encoding="utf-8"))
-        controls = check_record_form(sys.stdin.read(), sample.get("Detail") or {})
+        order = json.loads(args.order.read_text(encoding="utf-8")) if args.order else None
+        if args.order and not isinstance(order, list):
+            raise ValueError("Supply a list of field keys in task order")
+        controls = check_record_form(sys.stdin.read(), sample.get("Detail") or {}, order=order)
     except (AssertionError, KeyError, ValueError) as exc:
         sys.exit(str(exc))
     for name, kind in controls.items():
