@@ -49,6 +49,22 @@ the pack. Keep a comfortable hit area when the text is short.
 - Animate the part that changed. Respect reduced motion. Keyboard focus must
   stay visible. Let an offscreen keyboard destination come into view.
 
+### Try the shortest useful window
+
+At a short laptop height such as 720 px, check how far someone must scroll
+to see the evidence, options and primary action together. Use spare height
+for the evidence. Trim empty space before reducing type or touch targets.
+Let longer content extend the document. Avoid making a second scroll area
+just to fit a screenshot.
+
+A [pinned bar](../examples/records/host.md#decide-what-stays-in-view)
+earns space when its tools or context matter halfway through the task.
+Try the page without it. If it helps, test a wrapped title, the keyboard,
+an invalid field, double text size and a short landscape view. Scroll past
+the first screen. Check the actual Tab stop and return target before a
+browser test clicks them. A driver may scroll a covered control into view
+and hide the defect.
+
 ### For a list with drafts
 
 At 320 × 740 the first record and a way to inspect it should be visible.

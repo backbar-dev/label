@@ -2,7 +2,51 @@
 document.addEventListener("alpine:init", () => {
   Alpine.data("workbench", () => {
     const drafts = new Map()
-    let latest, saving
+    let latest, saving, unpin
+
+    // Only the stand-alone page owns the top of the window. Let a tall
+    // masthead, or one competing with a phone keyboard, scroll away.
+    function pinHeader(root) {
+      const header = root.querySelector(".record-masthead[data-pin-if-room]")
+      if (!header || !root.closest(".records-example") || !window.ResizeObserver) return
+      const viewport = window.visualViewport || window
+      function resize() {
+        const height = Math.ceil(header.getBoundingClientRect().height)
+        const space = window.visualViewport?.height ?? innerHeight
+        const fits = space >= 560 && height <= space / 6
+        header.toggleAttribute("data-pinned", fits)
+        document.documentElement.style.setProperty("--record-inset", (fits ? height : 0) + "px")
+      }
+      // Some browsers reveal just the caret. Correct a clipped Tab stop
+      // after native focus moves. A pointer press must never move its target.
+      function revealTab(event) {
+        if (event.key !== "Tab") return
+        const previous = document.activeElement
+        requestAnimationFrame(() => {
+          const active = document.activeElement
+          if (previous === active || !root.contains(active) ||
+              active.closest("dialog, [data-pinned]")) return
+          const target = active.type === "radio" ? active.labels[0] || active : active
+          const top = header.hasAttribute("data-pinned") ? header.getBoundingClientRect().bottom : 0
+          const rect = target.getBoundingClientRect()
+          if (rect.height <= innerHeight - top && (rect.top < top || rect.bottom > innerHeight)) {
+            target.scrollIntoView({block: "nearest", behavior: "instant"})
+          }
+        })
+      }
+      const observer = new ResizeObserver(resize)
+      observer.observe(header)
+      document.addEventListener("keydown", revealTab)
+      viewport.addEventListener("resize", resize)
+      resize()
+      return () => {
+        observer.disconnect()
+        document.removeEventListener("keydown", revealTab)
+        viewport.removeEventListener("resize", resize)
+        document.documentElement.style.removeProperty("--record-inset")
+        header.removeAttribute("data-pinned")
+      }
+    }
 
     function controls(form) {
       return form.querySelectorAll(".record-fields :is(input, select, textarea)")
@@ -60,13 +104,14 @@ document.addEventListener("alpine:init", () => {
       const field = next.closest(".bb-field")
       const box = field?.getBoundingClientRect()
       const back = root.querySelector(".bb-record-back")
-      if (next.matches("[aria-invalid]") && box && box.height <= innerHeight - 16) {
-        if (box.top < 8 || box.bottom > innerHeight - 8) {
+      const top = root.querySelector(".record-masthead[data-pinned]")?.getBoundingClientRect().bottom || 0
+      if (next.matches("[aria-invalid]") && box && box.height <= innerHeight - top - 16) {
+        if (box.top < top + 8 || box.bottom > innerHeight - 8) {
           field.scrollIntoView({block: "nearest", behavior: "instant"})
         }
-      } else if (next.matches("h2") && back && back.getBoundingClientRect().top < 0) {
+      } else if (next.matches("h2") && back && back.getBoundingClientRect().top < top) {
         back.scrollIntoView({block: "start", behavior: "instant"})
-      } else if (rect.top < 8 || rect.bottom > innerHeight - 8) {
+      } else if (rect.top < top + 8 || rect.bottom > innerHeight - 8) {
         next.scrollIntoView({block: "nearest", behavior: "instant"})
       }
     }
@@ -88,8 +133,11 @@ document.addEventListener("alpine:init", () => {
         drafts.set(form.dataset.record, {version: form.dataset.version, fields})
       },
 
+      destroy() { unpin?.() },
+
       init() {
         const root = this.$root
+        unpin = pinHeader(root)
         const find = root.querySelector(".record-find")
         const error = root.querySelector("[data-read-error]")
         const params = () => find ? new URLSearchParams(new FormData(find)).toString() : ""
@@ -141,7 +189,7 @@ document.addEventListener("alpine:init", () => {
             saving = elt
             root.setAttribute("aria-busy", "true")
             // Lock the labels as well as the controls after HTMX has read the form.
-            locked = root.querySelectorAll(":is(.record-find, .bb-record-list, .bb-record-detail a, .record-fields):not([inert])")
+            locked = root.querySelectorAll(":is(.record-masthead a, .record-find, .bb-record-list, .bb-record-detail a, .record-fields):not([inert])")
             locked.forEach(node => { node.inert = true })
             elt.querySelector(".bb-save-actions button").disabled = true
           }

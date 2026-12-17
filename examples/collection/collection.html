@@ -3,7 +3,32 @@
   <link rel="icon" href="{{.Mark}}">
   <link rel="stylesheet" href="/label/ui/symbols.css">
 {{end}}
-{{define "record-identity"}}<small>{{.Department}}</small>{{end}}
+{{define "record-header-options"}}data-pin-if-room{{end}}
+{{define "record-identity"}}
+  <small>{{.Department}}</small>
+  {{if not .Sheet.Open}}
+    <div class="folio" x-data="collectionView">
+      <div id="collection-tally" class="tally" role="status">{{template "collection-tally" .}}</div>
+      <a class="sheet-link" href="{{.Sheet.URL}}" hx-boost="false" x-on:click="open">
+        {{template "collection-symbol" "list"}}{{.Sheet.Label}}
+      </a>
+      <dialog class="sheet" aria-labelledby="sheet-title" x-on:close="returnFocus">
+        {{template "collection-sheet" .}}
+      </dialog>
+    </div>
+  {{end}}
+{{end}}
+
+{{define "collection-tally"}}{{.Progress}}
+  <span class="swatches" aria-hidden="true">{{range .AllRows}}<i{{if .Reviewed}} class="done"{{end}}></i>{{end}}</span>
+{{end}}
+
+{{/* Keep the sheet and its opener in place while the results change. */}}
+{{define "collection-response"}}
+  {{template "bb-records" .}}
+  <div hx-swap-oob="innerHTML:#collection-tally">{{template "collection-tally" .}}</div>
+  <div hx-swap-oob="innerHTML:#collection-items">{{template "collection-items" .}}</div>
+{{end}}
 {{define "record-edition"}}<p class="season">{{.Edition}}</p>{{end}}
 {{define "record-choice-mark"}}{{with .Symbol}}{{template "collection-symbol" .}}{{end}}{{end}}
 
@@ -34,6 +59,10 @@
     <a class="icon-button" href="{{.Sheet.CloseURL}}" hx-boost="false" aria-label="{{.Sheet.CloseLabel}}"
        {{if not .Sheet.Open}}x-on:click.prevent="close"{{end}}>{{template "collection-symbol" "close"}}</a>
   </div>
+  <div id="collection-items">{{template "collection-items" .}}</div>
+{{end}}
+
+{{define "collection-items"}}
   <p>{{.Progress}}</p>
   <ul>{{range .AllRows}}
     <li>
@@ -51,17 +80,6 @@
   {{if .Sheet.Open}}
     <section class="sheet" aria-labelledby="sheet-title">{{template "collection-sheet" .}}</section>
   {{else}}
-    <div class="folio" x-data="collectionView">
-      <div class="tally" role="status">{{.Progress}}
-        <span class="swatches" aria-hidden="true">{{range .AllRows}}<i{{if .Reviewed}} class="done"{{end}}></i>{{end}}</span>
-      </div>
-      <a class="sheet-link" href="{{.Sheet.URL}}" hx-boost="false" x-on:click="open">
-        {{template "collection-symbol" "list"}}{{.Sheet.Label}}
-      </a>
-      <dialog class="sheet" aria-labelledby="sheet-title" x-on:close="returnFocus">
-        {{template "collection-sheet" .}}
-      </dialog>
-    </div>
     <div class="record-results-heading sr">
       <h2 role="status" tabindex="-1"{{if .Finder.ReturnSearch}} data-return-search{{end}}>{{.ResultLabel}}</h2>
     </div>

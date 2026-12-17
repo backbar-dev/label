@@ -19,7 +19,8 @@ The server keeps the changes in memory until it stops.
 ## What to carry over
 
 - Give a reading a place, time and unit. Keep the last observation, target
-  and new entry distinct. A measured zero and an absent reading differ.
+  and new entry distinct. The studio uses an [optional header](../records/host.md#decide-what-stays-in-view)
+  to identify the session on a long page. A measured zero and an absent reading differ.
   Compare the piano with the audience microphone.
 - Align the channel numbers, results and form labels. Use the same scale
   across comparable channels. The dashed line here is the common target.
