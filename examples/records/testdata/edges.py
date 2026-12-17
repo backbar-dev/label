@@ -1,13 +1,17 @@
 """Check the example with awkward content, quick input and late responses."""
 import argparse
 import shutil
+import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from urllib.parse import parse_qsl, urlsplit
 
 from playwright.sync_api import expect, sync_playwright
 
-from fixture import HERE, PACKS, Exhibits, fixture
+from fixture import HERE, LABEL, PACKS, Exhibits, fixture
+
+sys.path.insert(0, str(LABEL / "cmd/showcase"))
+from review.spacing import check_single_line
 
 
 class LongLabels(Exhibits):
@@ -31,11 +35,16 @@ class LongLabels(Exhibits):
 
 def check_size(browser, vendor, pack, screens):
     records = LongLabels(pack)
+    if pack == "drydock":
+        records.rows["C-12"] = ("Frame", "Workshop")
     records.rows["86"] = ("Willow" * 12, "Gallery east of the permanent collection")
     with fixture(vendor, records) as url:
         page = browser.new_page(viewport=dict(width=320, height=740), color_scheme="dark", reduced_motion="reduce")
         page.set_default_timeout(3000)
         page.goto(url)
+        if pack == "drydock":
+            marker = page.locator('.bb-record[href*="id=C-12"] .bb-record-marker')
+            check_single_line(page, marker)
         page.add_style_tag(content="html { font-size: 200% !important }")
         page.evaluate("document.fonts.ready")
         assert page.evaluate("matchMedia('(prefers-color-scheme:dark)').matches")

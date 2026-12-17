@@ -9,6 +9,7 @@ from gallery import Collection, RECORDS, gallery
 
 sys.path.insert(0, str(RECORDS.parents[1] / "cmd/showcase"))
 from review.movement import stationary
+from review.spacing import check_single_line
 from viewport import check_clear, check_masthead
 
 
@@ -180,6 +181,13 @@ def check_tabbing(browser, vendor):
         page.goto(url)
         page.evaluate("document.fonts.ready")
         note = page.locator("textarea")
+        page.set_viewport_size({"width": 320, "height": 740})
+        label = page.locator('label[for="field-note"]')
+        label.evaluate("el => el.textContent = 'Caption'")
+        page.locator("#hint-note").evaluate("el => el.textContent = 'Two short lines fit below the image.'")
+        check_single_line(page, label)
+        page.set_viewport_size({"width": 360, "height": 568})
+        page.reload()
         # Some browsers move to the caret alone, leaving the field partly hidden.
         for key in ("Tab", "Shift+Tab"):
             for _ in range(12):

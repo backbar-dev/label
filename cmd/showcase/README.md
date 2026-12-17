@@ -571,6 +571,20 @@ assert record_has_focus(page, record)
 
 Pass the live locator so the check can find a replacement after a swap.
 Check the saved value, write count and retained filters separately.
+A short field name beside a hint or a reference such as `C-12` can split
+without the row overflowing. For text intended to stay on one line, use
+a locator for the text itself. Check again with the longest nearby hint.
+
+```python
+from review.spacing import check_single_line
+
+check_single_line(page, page.locator('label[for="field-note"]'))
+```
+
+The check uses the rendered text after fonts load. Let longer instructions
+wrap and inspect their alignment separately. Avoid forcing a single line
+with clipping or a smaller type size.
+
 Run `python3 -B -m unittest review.test_spacing` with Playwright and Chromium.
 
 ## Check a native return

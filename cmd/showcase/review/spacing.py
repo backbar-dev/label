@@ -2,6 +2,34 @@
 from .records import _require_local
 
 
+def check_single_line(page, label):
+    """Check a short label or identifier that should fit even next to a longer hint."""
+    _require_local(page)
+    issue = label.evaluate("""async el => {
+        await document.fonts.ready
+        const bounds = el.getBoundingClientRect()
+        const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT)
+        const range = document.createRange()
+        let middle
+        while (walker.nextNode()) {
+            if (!walker.currentNode.textContent.trim()) continue
+            range.selectNodeContents(walker.currentNode)
+            for (const box of range.getClientRects()) {
+                if (!box.width || !box.height) continue
+                // Ink bounds can overlap on adjacent lines with tight leading.
+                middle ??= box.top + box.height / 2
+                if (middle < box.top || middle >= box.bottom) return "Text wraps onto another line"
+                if (box.left < bounds.left - 1 || box.right > bounds.right + 1)
+                    return "Text extends outside its label"
+            }
+        }
+        if (middle === undefined || !el.checkVisibility({visibilityProperty: true, opacityProperty: true}))
+            return "Expected visible text"
+    }""")
+    if issue:
+        raise AssertionError(issue)
+
+
 def measure_spacing(page, *, heading, finder, search, rows, title, marker=None):
     """Use CSS selectors. Scope title and optional marker to each unselected row."""
     _require_local(page)
