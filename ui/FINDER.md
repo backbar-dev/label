@@ -579,11 +579,27 @@ the visible error, followed by any hint IDs separated by spaces.
 ```
 
 Use unique IDs per field. On a full response the first template supplies
-autofocus. After an HTMX swap check focus inside the updated form. If
-needed, focus its enabled invalid control marked with autofocus. Leave
-other forms alone. When the value becomes valid, remove the error and its
-ID, `aria-invalid` and `autofocus`. Keep the hint. Test this with two
+autofocus. For an HTMX response, check where the person is working before
+the swap. If another editor now has focus, omit autofocus from the
+incoming fragment and leave focus in the active editor. Otherwise
+check focus inside the updated form after the swap. Focus the first
+enabled invalid control there if needed.
+
+When the value becomes valid, remove the error and its ID, `aria-invalid` and `autofocus`. Keep the hint. Test this with two
 errors so correcting one cannot hide the other.
+
+### Check where the next keystroke goes
+
+Delay a rejection while you select text in a second editor. Let the
+reply arrive and type one letter. Only the selection in the second
+editor should change. Check both drafts.
+
+For a long note, select a word before submitting. After rejection,
+change the window width and tab back into the unchanged note. If the
+app restores the selection, check that you can see the end you moved.
+A saved scroll offset can point to a different line after the text wraps.
+Repeat with a backward selection. Click somewhere else in the note
+and check that typing starts at the new position.
 
 ### Keep the save action available
 
@@ -591,8 +607,9 @@ Supply SubmitLabel and Unconfirmed. The `bb-save-actions` group places
 the alert after the button so the action stays put when the message
 appears. If Unconfirmed is empty the template omits the alert. The app
 handles lost replies and retries. On confirmed success set Saved and
-provide Confirmation. Focus the `bb-editor-saved` status when it replaces
-the form. Keep a way back available at every width. The field leaves 12px between
+provide Confirmation. If the person is still working in this editor, focus the
+`bb-editor-saved` status when it replaces the form. Keep a way back
+available at every width. The field leaves 12px between
 label and control, including space for the focus ring, and 24px before
 the next action.
 
