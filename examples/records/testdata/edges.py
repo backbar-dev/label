@@ -1,11 +1,13 @@
 """Check the example with awkward content, quick input and late responses."""
 import argparse
+import shutil
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from urllib.parse import parse_qsl, urlsplit
 
 from playwright.sync_api import expect, sync_playwright
 
-from fixture import PACKS, Exhibits, fixture
+from fixture import HERE, PACKS, Exhibits, fixture
 
 
 class LongLabels(Exhibits):
@@ -132,6 +134,36 @@ def check_reads(browser, vendor):
         page.close()
 
 
+def check_dropdown(browser, vendor):
+    # Deliberately give a dropdown the two choices from a radio group.
+    # Neither a native submission nor an enhanced one should invent a decision.
+    with TemporaryDirectory() as tmp:
+        directory = Path(tmp)
+        for name in ("page.html", "controls.html", "records.js", "records.css"):
+            shutil.copy(HERE / name, directory / name)
+        fields = (HERE / "fields.html").read_text().replace('"record-choice"', '"record-select"')
+        (directory / "fields.html").write_text(fields)
+        for scripts in (True, False):
+            model = Exhibits("chartroom")
+            with fixture(vendor, model, directory) as url:
+                page = browser.new_page(java_script_enabled=scripts)
+                page.goto(url + "?id=86")
+                dropdown = page.locator("select")
+                save = page.locator(".bb-save-actions button")
+                expect(dropdown).to_have_value("")
+                save.click()
+                expect(page.locator("#error-decision")).to_be_visible()
+                expect(dropdown).to_be_focused()
+                assert model.posts[0]["decision"] == "" and not model.writes
+                dropdown.select_option(value="Display")
+                save.click()
+                expect(page.locator(".bb-editor-saved")).to_be_visible()
+                assert model.writes == [("save", "86")]
+                page.locator('a[href*="mode=edit"]').click()
+                expect(dropdown).to_have_value("Display")
+                page.close()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("gas", type=Path)
@@ -141,6 +173,8 @@ def main():
     vendor = args.gas.resolve() / "internal/web/static/js/vendor"
     with sync_playwright() as playwright:
         browser = getattr(playwright, args.browser).launch()
+        check_dropdown(browser, vendor)
+        print(args.browser, 'unanswered native and enhanced selections passed', flush=True)
         check_reads(browser, vendor)
         print(args.browser, "live input and late replies passed", flush=True)
         for pack in PACKS:

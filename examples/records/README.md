@@ -30,16 +30,20 @@ Choose the [language](../../design-docs/design-languages.md) that suits the job.
    `record-fields`. Put one template call per field in reading order.
    Each call gets the field object, including its label, current value,
    hint, options and any error.
-3. Run the app. Test the second of two records with the same title.
+3. Check how people choose. For two or three visible alternatives, use
+   `record-choice`. Each option has its own label. For a longer list in a
+   dropdown use `record-select`. A choice the app left blank must stay
+   blank until the person selects it.
+4. Run the app. Test the second of two records with the same title.
    Interrupt the edit, correct a rejected entry and check the saved
    values in the detail and the outcome in the list.
 
-For example, if the app supplies `Room`, `Day` and `People`, replace the
-contents of the file with
+For example, show both rooms together, then a date and a number of places.
+For fields named `Room`, `Day` and `People`, use
 
 ```html
 {{define "record-fields"}}
-  {{template "record-select" .Room}}
+  {{template "record-choice" .Room}}
   {{template "record-date" .Day}}
   {{template "record-number" .People}}
 {{end}}
@@ -51,8 +55,8 @@ contents of the file with
 | `record-notes` | A longer answer |
 | `record-number` | A quantity. The server checks its units and limits. |
 | `record-date` | A calendar date |
-| `record-choice` | A few alternatives to compare |
-| `record-select` | One of many alternatives |
+| `record-choice` | Radio buttons for comparing options at a glance |
+| `record-select` | A dropdown for a longer list |
 
 The page already supplies the form, save, cancel, error messages, focus,
 drafts, saved values and return. Keep those in the page. If a field is

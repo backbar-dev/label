@@ -86,7 +86,7 @@ class Collection(Exhibits):
                     ResultLabel=f"{count} " + ("work" if count == 1 else "works"),
                     Sheet=dict(Open=sheet, URL=url(sheet=1, **selected), CloseURL=url(**selected),
                                Label="Review sheet", CloseLabel="Close review sheet"),
-                    BackLabel="All works", BackURL=url(origin=key) if key else url())
+                    BackLabel="Back to list", BackURL=url(origin=key) if key else url())
         if edit := page["Detail"]:
             edit.update(**self.piece(key), Remove=None, SubmitLabel="Save decision",
                         Confirmation="Decision saved" if edit["Confirmation"] else "", CloseImage="Close image")

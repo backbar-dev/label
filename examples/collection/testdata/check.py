@@ -68,9 +68,9 @@ def check(browser, vendor, width, height, js, screens, large=False):
             page.keyboard.press("Escape")
             expect(plate).to_be_focused()
             assert page.evaluate("scrollY") == before
-        if touch:
-            activate(back)
+        activate(back)
         expect(q).to_be_visible()
+        expect(second).to_be_focused()
         view("queue")
         activate(sheet)
         expect(find("#sheet-title")).to_be_visible()
@@ -137,8 +137,8 @@ def check(browser, vendor, width, height, js, screens, large=False):
         assert model.values["86"]["decision"] == "Display"
         activate(find(".actions .bb-button--primary"))
         expect(find(".caption")).to_contain_text("Ada Wren")
-        if touch:
-            activate(back)
+        activate(back)
+        expect(first).to_be_focused()
         expect(q).to_have_value("Willow")
         if js:
             facet = find('.record-find [value="Defer"]').locator("..")

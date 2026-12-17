@@ -31,8 +31,9 @@ The gallery adds a project design and its own art.
    beside a narrow list. Fit the whole image inside a mount on short screens.
    Keep the choices and save action close to the caption.
 2. Decide what stays still. Reserve one column for the queue even when no
-   work is open. A phone uses one view at a time with a return to the same
-   item. Reserve space for images before the first download.
+   work is open. Keep the return link below the list on a desktop. A
+   phone uses one view at a time, with the return link above the work.
+   Reserve space for images before the first download.
 3. Give the record a recognisable shape. Atlas supplies the type and
    colours. A small arch, the show name, a serif title and a line between
    prints carry the same identity through search, detail and the review sheet.
