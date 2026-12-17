@@ -229,6 +229,12 @@ def check_save_retry(page, *, field, submit, alert, confirmation, record_id,
     verify("retry")
 
 
+def _check_retained(control, submitted):
+    expect(control).to_have_value(submitted)
+    if control.evaluate("e => e.matches('input[type=radio], input[type=checkbox]')"):
+        expect(control).to_be_checked()
+
+
 def check_save_conflict(page, *, alert, message, submit, retry, retained,
                         snapshot, before):
     """Inspect a stale editor after a confirmed conflict in a local fixture."""
@@ -244,7 +250,7 @@ def check_save_conflict(page, *, alert, message, submit, retry, retained,
         raise AssertionError("The stale submission is still available")
     for field, value in retained:
         expect(field).to_be_visible()
-        expect(field).to_have_value(value)
+        _check_retained(field, value)
         if field.evaluate("e => !!e.closest('[inert]') || e.matches(':disabled')"):
             raise AssertionError("The later draft is inaccessible")
     if snapshot() != before:
@@ -269,7 +275,7 @@ def check_rejection(page, *, field, error, value, active_edit=None, retained=())
     expect(field).to_have_attribute("aria-invalid", "true")
     expect(error).to_be_visible()
     for control, submitted in retained:
-        expect(control).to_have_value(submitted)
+        _check_retained(control, submitted)
     # A swap can focus the correct field even though a full page would
     # autofocus a different control. Dialogs have their own focus scope.
     if field.evaluate("""field => {
