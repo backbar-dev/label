@@ -5,6 +5,34 @@ The app supplies the routes, words, access checks, validation and writes.
 The server returns HTML. The [test host](testdata/fixture.py) illustrates
 the data with fictional exhibits and disposable writes.
 
+## Prepare one edit
+
+Give a new author the task, the approved labels, the field order and
+a single file to edit. From the Label checkout with Go and Python 3,
+try the exhibit example in a new directory.
+
+```sh
+python3 -B examples/records/testdata/prepare.py ../exhibit-form
+sh ../exhibit-form/check.sh
+```
+
+The result should list `decision radio` and `note textarea`. Inspect
+`data.json` for the page model and `rendered.html` for the rendered markup.
+The folder needs no server or browser for this check. Keep it local.
+It includes a test renderer built for this computer.
+
+For a new task, use `--data sample.json` with a fresh folder. Supply
+a fictional open editor in the [page format](#supply-the-data) below.
+Give it the fields the author should use. Keep real records and tokens
+out of the sample. Copy in any extra project template and give its name
+to `sh check.sh`. Edit only [fields.html](fields.html) to fit the job.
+
+The check compares the rendered record ID, editable field names, choices
+and initial selections with the sample. It assumes the six standard
+controls. The author still needs to decide whether a list of options
+belongs in a dropdown or on the page. Check the result in the app for
+layout, keyboard operation, validation and writes.
+
 ## Wire up a Go page
 
 Parse the shared files first. Separate files let the app replace the

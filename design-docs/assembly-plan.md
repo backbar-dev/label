@@ -24,6 +24,10 @@ control that has no outcome in this task.
 | Change one value | [Editor](../ui/FINDER.md#use-the-standard-editor) | Form fields, validation, save and confirmed result |
 | Read a static collection | [Rows in Hugo](../ui/FINDER.md#use-the-rows-in-hugo) | Real destinations and prebuilt category pages |
 
+For a complete application example, [prepare one edit](../examples/records/host.md#prepare-one-edit).
+The host can freeze the layout once and give each author the form,
+the same fictional data and a local check.
+
 Keep appearance and markup in Label. Let the host render HTML and process
 ordinary links and forms. In an enhanced app use HTMX for server changes
 and Alpine CSP for local state. Give each draft a record key. Keep the

@@ -526,6 +526,11 @@ It ignores hidden inputs that carry the filter through a save. Choose a
 single edit field. Radio groups can repeat a name. Check visibility,
 returned values, focus and movement separately in the browser.
 
+For a [prepared record form](../../examples/records/host.md#prepare-one-edit),
+run `python3 -B review/rendered.py data.json < rendered.html` here with the
+fictional page data and its rendered edit page. The output lists each field
+name and control type in the order shown on the page.
+
 Run `python3 -B -m unittest review.test_rendered` from this directory.
 
 ## Compare Finder spacing and return focus
