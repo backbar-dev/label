@@ -11,7 +11,7 @@ from playwright.sync_api import expect, sync_playwright
 from fixture import HERE, LABEL, PACKS, Exhibits, fixture
 
 sys.path.insert(0, str(LABEL / "cmd/showcase"))
-from review.movement import check_hit_area
+from review.movement import check_hit_area, filter_update
 from review.spacing import check_single_line
 
 
@@ -122,12 +122,32 @@ def check_reads(browser, vendor):
         with page.expect_request("**/?q=Atrium*"):
             search.fill("Atrium")
         page.wait_for_function("() => document.querySelector('.htmx-request')")
-        search.fill("East wing")
-        with page.expect_response("**/?q=Atrium*"):
-            delayed.pop().continue_()
-        expect(rows.first).not_to_contain_text("Still life")
-        expect(rows).to_have_count(1)
-        expect(rows.first).to_contain_text("East wing")
+        # Have the response ready before starting the next input delay.
+        # Checking the final row alone misses a stale result that flashed first.
+        route = delayed.pop()
+        earlier = route.fetch()
+        swaps = page.evaluate_handle("""() => {
+            const seen = [];
+            function record(event) {
+                if (event.target.matches('.bb-records')) {
+                    seen.push(event.detail.requestConfig.parameters.q);
+                }
+            }
+            document.addEventListener('htmx:afterSwap', record);
+            return () => {
+                document.removeEventListener('htmx:afterSwap', record);
+                return seen;
+            };
+        }""")
+        with filter_update(page, results=".bb-records", search="input[type=search]"):
+            search.fill("East wing")
+            with page.expect_response("**/?q=Atrium*"):
+                route.fulfill(response=earlier)
+            expect(rows).to_have_count(1)
+            expect(rows.first).to_contain_text("East wing")
+        observed = swaps.evaluate("stop => stop()")
+        swaps.dispose()
+        assert observed == ["East wing"], observed
         expect(search).to_be_focused()
 
         # A quick open must carry the text already visible in the input.

@@ -53,6 +53,27 @@ the layout. It cannot establish that a draft survives a server response.
 | Remove | [Danger action](../ui/CONTROLS.md#buttons) beside the named record | Show the consequence before commitment. Focus the next row after removal, or the list heading when empty. | Cancel once. Check that the same record stays selected. Then remove the last result. |
 | Change several | [Choices](../ui/CONTROLS.md#fields) and a selection count | Identify the affected set before applying the change. Show which rows still need attention. | Change the filter. Check that hidden records cannot enter the action unnoticed. |
 
+## When several inputs share one result
+
+Use one form for one allocation. For example, a theatre divides 18 radios
+among three teams. Show the remaining count beside the quantities. Check
+all three quantities on the server and save them together.
+
+Hide the old count as soon as an input changes. Keep its space while HTMX
+updates the result. A failed read should keep the draft and offer another
+check. With scripts off, a normal form action can check without saving.
+
+An earlier reply can arrive during the delay before the next request.
+`hx-sync="this:replace"` only cancels the earlier request when the next
+one starts. At `htmx:beforeSwap`, reject a reply if the inputs have changed
+since the request. The [records script](../examples/records/records.js)
+checks search this way. A separate preview needs its own check.
+
+[Hold a reply](../cmd/showcase/README.md#catch-a-late-editor) for 18.
+Change the total to 19 and release the reply during the input delay.
+Check that the page never shows 19 as valid, even briefly. Measure focus,
+control positions and scroll throughout.
+
 ## Return to an edit after a server update
 
 For a short list with an editor in the same space, keep one container
