@@ -578,6 +578,12 @@ from review.records import check_rejection
 check_rejection(page, field=field, error=page.locator("#email-error"), value=draft)
 ```
 
+Check the first invalid field. The helper rejects a competing autofocus
+control in the same form and focus scope, even if a script moved focus
+to the expected field. On a rejected decision that needs a reason,
+keep the selected choice and focus the reason. Check the full response
+with scripts off as well as the enhanced swap.
+
 With scripts off, submit a change to a second field alongside an invalid
 value. The server should render both submitted values on rejection.
 Repeat after clearing the second field. An empty string must survive even

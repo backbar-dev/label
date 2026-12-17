@@ -270,6 +270,15 @@ def check_rejection(page, *, field, error, value, active_edit=None, retained=())
     expect(error).to_be_visible()
     for control, submitted in retained:
         expect(control).to_have_value(submitted)
+    # A swap can focus the correct field even though a full page would
+    # autofocus a different control. Dialogs have their own focus scope.
+    if field.evaluate("""field => {
+        const scope = e => e.closest('dialog, [popover]');
+        return field.form && Array.from(field.form.elements).some(control =>
+            control !== field && control.hasAttribute('autofocus') &&
+            scope(control) === scope(field));
+    }"""):
+        raise AssertionError("Reserve autofocus for the first correction")
     if active_edit is None:
         expect(field).to_be_focused()
     else:
