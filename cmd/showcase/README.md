@@ -199,6 +199,26 @@ Leave expanding content out of the measured set. Check its intended result
 and focus separately. For a full navigation, compare the return position
 instead. This check only covers frames sampled during a same-page action.
 
+## Check that a control receives a press
+
+A heading can cover part of a link with transparent padding. The link
+still looks right and its centre can still work. Bring the whole control
+into view on a local page, then check five points without pressing it.
+
+```python
+from review.movement import check_hit_area
+
+back = page.locator(".bb-record-back")
+check_hit_area(page, back)
+back.click()
+```
+
+This samples the centre and four points towards the edges of one
+rectangular target. It accepts a child of the target. Still exercise
+the control, including by keyboard, and check the outcome. Try the
+[readings page](../../examples/readings/README.md) at a laptop width
+where its heading and return link share a line.
+
 ## Keep focus out of filtered results
 
 Use this check when the search form stays outside the results. Start

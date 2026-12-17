@@ -14,7 +14,8 @@ For repeat builds, follow the [assembly and comparison plan](design-docs/assembl
 
 For a list and editor, [start from the working example](examples/records/README.md).
 If the host already supplies the page and data, change just `fields.html`.
-For a project template with its own artwork, [inspect the print gallery](examples/collection/README.md).
+Choose the layout around the evidence someone needs. Compare [the print gallery](examples/collection/README.md)
+with [a sound check](examples/readings/README.md). Keep the project design separate from the field list.
 For other tasks, [choose a record flow](design-docs/record-flows.md).
 
 For interactive Backbar examples, use the app’s pinned HTMX and Alpine CSP.

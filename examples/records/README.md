@@ -13,8 +13,8 @@ python3 -B examples/records/testdata/fixture.py ../gas --pack chartroom
 ```
 
 Open the local address it prints. Search for Willow. Defer the exhibit in
-the east wing where the frame is wider than the wall space. Try saving without a reason, then correct it. Return to the
-list and check both Willows. Revise the decision. Stop with Ctrl+C.
+the east wing where the frame is wider than the wall space. Try saving
+without a reason, then correct it. Return to the list and check both Willows. Revise the decision. Stop with Ctrl+C.
 The example keeps fictional records in memory. Never use this test server
 for real work.
 
@@ -96,8 +96,9 @@ first. See the [gallery invitation](testdata/art/collection.svg) and
 [queue marker](testdata/art/catalogue.svg) for two treatments of the same
 collection. Keep the task legible with the art covered.
 
-For a complete project, [try the Atlas print gallery](../collection/README.md).
-It changes the layout, keeps these fields and adds a review sheet.
+Compare the [Atlas print gallery](../collection/README.md) with the
+[Helm sound check](../readings/README.md). One needs a large image, the
+other a history with exact values. Both keep this form and return path.
 
 For a conversation, [keep incoming replies separate from the draft](../replies/README.md).
 That example reuses this page and replaces the fields file.

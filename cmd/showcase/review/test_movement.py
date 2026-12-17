@@ -5,7 +5,7 @@ from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
-from .movement import check_focus_ring, filter_update, stationary
+from .movement import check_focus_ring, check_hit_area, filter_update, stationary
 
 
 class FilterUpdateTest(unittest.TestCase):
@@ -53,6 +53,25 @@ class FilterUpdateTest(unittest.TestCase):
                             }));
                         })""", edge)
                 self.assertEqual(field.bounding_box(), before)
+
+    def test_clear_link_and_invisible_obstruction(self):
+        self.page.set_content("""
+            <a href="#return" style="display:block;width:160px;height:48px">
+              <span style="display:block;height:100%">Return</span>
+            </a>
+            <div id="cover" style="position:absolute;top:8px;left:168px;height:48px"></div>
+        """)
+        back, cover = self.page.locator("a"), self.page.locator("#cover")
+        before = back.bounding_box()
+        check_hit_area(self.page, back)
+        # The link neither moves nor changes visually. Even a centre click still works.
+        cover.evaluate("e => { e.style.left = '120px'; e.style.paddingLeft = '48px' }")
+        self.assertEqual(back.bounding_box(), before)
+        with self.assertRaisesRegex(AssertionError, "covered at 80%, 50% by div#cover"):
+            check_hit_area(self.page, back)
+        self.assertEqual(self.page.url, self.url)
+        cover.evaluate("e => e.style.pointerEvents = 'none'")
+        check_hit_area(self.page, back)
 
     def test_focus_ring(self):
         self.page.set_content("""
