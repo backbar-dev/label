@@ -98,8 +98,9 @@ def check_records(page, *, first, second, detail, field, search, edit=None,
     def leave():
         if back is not None and back.is_visible():
             back.click()
-            # A phone layout may replace a hidden list asynchronously.
-            # Wait before scrolling to another row or starting a search.
+            # On a wide screen both rows stay visible during a delayed response.
+            # Wait for the editor to close before grabbing either replacement row.
+            expect(field).to_be_hidden()
             expect(first).to_be_visible()
             expect(second).to_be_visible()
             assert_stable()
