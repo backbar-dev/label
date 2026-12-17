@@ -25,7 +25,7 @@ body.records-example { margin: 0; background: var(--paper); color: var(--brand-i
 .record-screen :is(a, button) { -webkit-tap-highlight-color: transparent; }
 .record-screen a { color: inherit; text-decoration: none; }
 .record-screen svg { display: block; flex: none; }
-.record-screen .sr, .record-find [type=radio], .record-choices [type=radio], .record-fields fieldset > legend {
+.record-screen .sr, .record-find [type=radio], .record-choices [type=radio] {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -275,6 +275,34 @@ body.records-example { margin: 0; background: var(--paper); color: var(--brand-i
 }
 .record-screen .record-fields { display: contents; }
 .record-screen .bb-record-detail .bb-field { margin: 0; min-width: 0; width: 100%; align-items: stretch; }
+/* Keep the question with its choices, even when a project changes their meaning. */
+.record-screen .record-fields fieldset.bb-field {
+  container: question / inline-size;
+  display: block;
+}
+.record-screen .record-fields fieldset > :is(.bb-hint, .bb-error) {
+  display: block;
+  clear: both;
+  margin-top: .4rem;
+}
+.record-screen .record-fields fieldset.bb-field > legend {
+  color: var(--small);
+  font-size: .94rem;
+  margin-block-end: .4rem;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+@container question (min-width: 26rem) {
+  .record-screen .record-fields fieldset.bb-field > legend {
+    float: inline-start;
+    margin-block-end: 0;
+    margin-inline-end: 1rem;
+    max-width: 30%;
+    min-height: 48px;
+    display: grid;
+    align-items: center;
+  }
+}
 .record-screen .record-choices, .actions { display: flex; flex-wrap: wrap; gap: .65rem; }
 .record-screen .record-choices .bb-choice, .record-screen .bb-button, .actions .bb-button {
   border-radius: .35rem;

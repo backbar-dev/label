@@ -4,6 +4,19 @@ from playwright.sync_api import expect
 from review.movement import check_hit_area
 
 
+def check_choice_label(page, text):
+    """A clipped legend can name the group while leaving its choices unexplained on screen."""
+    legend = page.locator(".record-fields legend").filter(has_text=text)
+    expect(legend).to_be_visible()
+    assert legend.evaluate("""el => {
+        const box = el.getBoundingClientRect(), style = getComputedStyle(el)
+        const options = el.parentElement.querySelector(".record-choices").getBoundingClientRect()
+        return style.clipPath === "none" && box.height >= parseFloat(style.fontSize)
+            && box.width >= el.scrollWidth - 1
+            && (box.bottom <= options.top + 1 || box.right <= options.left + 1)
+    }"""), ("Hidden or overlapping choice label", text, legend.bounding_box())
+
+
 def check_clear(page, control):
     """Inspect the actual position before a browser driver can scroll to the control."""
     expect(control).to_be_in_viewport(ratio=1)
