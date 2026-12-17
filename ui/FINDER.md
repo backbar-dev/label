@@ -368,6 +368,10 @@ and [the shared rows](_record-rows.html). Leave the unused controls out.
 
 ## List and detail
 
+[Try the complete example](../examples/records/README.md) for a live search,
+a form and a return to the same row in Gas. A static Block index can use
+the same row template.
+
 For a short list beside an editor, take [the layout](_records.html),
 [the rows](_record-rows.html) and the three stylesheets above from the same
 Label pin. In Gas, copy both HTML files from `brands.Files()` into
@@ -401,6 +405,9 @@ Meta and Current. Current is a boolean. Use empty strings to omit the
 marker, summary or metadata. Supply Empty for zero rows. Use a nil Detail
 for the list alone. With Detail, supply BackURL and BackLabel to return to
 the same filtered list. Include a way to cancel inside the form at any width.
+With no detail selected, the optional `bb-record-overview` block receives
+the page data. Use it for useful context such as a tally of work left.
+It is empty by default.
 
 Check the layout before selection, with detail open and after return.
 A scrollbar can narrow the container enough to hide a previously visible

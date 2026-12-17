@@ -12,9 +12,9 @@ The [Backbar charter](https://github.com/backbar-dev/machine/blob/main/docs/char
 
 For repeat builds, follow the [assembly and comparison plan](design-docs/assembly-plan.md).
 
-For a list or form, [choose a record flow](design-docs/record-flows.md).
-For a list beside an editor, start with the [record partial](ui/FINDER.md#list-and-detail).
-Supply row data and the app’s form. Keep the shared layout intact.
+For a list and editor, [start from the working example](examples/records/README.md).
+If the host already supplies the page and data, change just `fields.html`.
+For other tasks, [choose a record flow](design-docs/record-flows.md).
 
 For interactive Backbar examples, use the app’s pinned HTMX and Alpine CSP.
 Start with ordinary links and forms. Use HTMX for server updates and Alpine

@@ -10,6 +10,9 @@ Start with one decision the person makes often. Give the author one row
 from each table below, the chosen pack and two records with the same title.
 Keep the rest for later. A small app may only need a list and one form.
 
+For a list and editor, [run the example](../examples/records/README.md)
+and try the return before changing the fields.
+
 ## Choose what stays in view
 
 | Decision | Wide screen | Phone | Example |

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 342 185">
+ <symbol id="landscape" viewBox="0 0 170 128">
+  <path fill="#183454" d="M0 0H170V128H0z"/><path fill="#fff2d4" d="M5 5H165V123H5z"/>
+  <path fill="#edbb54" d="M16 15H154V111H16z"/><circle fill="#fff0ca" cx="113" cy="47" r="22"/>
+  <path fill="#cc5934" d="M16 66Q57 23 106 73Q133 43 154 41V111H16Z"/>
+  <path fill="#327971" d="M16 79Q46 46 83 74T154 71V111H16Z"/>
+  <path fill="#142f51" d="M16 101Q48 91 68 95T114 88L154 84V111H16Z"/>
+  <path fill="#ffdda1" d="M65 76Q140 77 92 87T116 111H72Q34 102 83 90T65 76"/>
+  <path stroke="#173350" stroke-width="3" fill="none" d="M39 40q6-2 10 4q3-6 10-6m-2-9q5-2 8 3q3-5 8-5"/>
+ </symbol>
+ <symbol id="vase" viewBox="0 0 90 130">
+  <path fill="#28645b" d="M45 74Q2 49 8 16Q40 28 45 74M43 68Q42 9 70 2Q78 30 43 68M48 69Q66 32 88 36Q79 61 48 69"/>
+  <path fill="#d66040" d="M27 58H61L56 74C90 91 72 121 60 128H27C10 117 3 90 32 74Z"/>
+  <path fill="none" stroke="#ffe8bd" stroke-width="5" d="M28 66H60M21 91q23 13 46 0M20 103q23 13 47 0"/>
+ </symbol>
+ <symbol id="collection" viewBox="0 0 342 185">
+  <path fill="#eedec6" d="M34 164V92a83 83 0 0 1 166 0v72Z"/>
+  <circle cx="258" cy="68" r="47" fill="#efc064"/>
+  <path stroke="#173350" stroke-width="3" d="M8 166H333"/>
+  <use href="#landscape" x="78" y="23" width="189" height="143"/>
+  <use href="#vase" x="6" y="34" width="91" height="132"/>
+  <path fill="#d65837" d="M221 151h98v14h-98z"/><path fill="#faf0d5" d="M226 154h93v8h-93z"/>
+  <path fill="#173350" d="M236 137h71v14h-71z"/><path fill="#f5cc75" d="M241 140h66v8h-66z"/>
+  <path fill="#296a64" d="M260 135q-12-15 4-29t20-19q20 16 8 32t-32 16"/>
+ </symbol>
+ <use href="#collection"/></svg>

@@ -1,0 +1,113 @@
+# Prepare a records page
+
+Use a single Label version for the pack, partials and example.
+The app supplies the routes, words, access checks, validation and writes.
+The server returns HTML. The [test host](testdata/fixture.py) illustrates
+the data with fictional exhibits and disposable writes.
+
+## Wire up a Go page
+
+Parse the shared files first. Separate files let the app replace the
+empty parts of the layout without defining a template twice in one file.
+
+```go
+parts := template.Must(template.ParseFS(brands.Files(), "ui/_record*.html"))
+template.Must(parts.ParseFiles("page.html", "controls.html", "fields.html"))
+```
+
+Use `html/template` and import `github.com/backbar-dev/label` as `brands`.
+The [test renderer](testdata/render.go) does this. Serve the chosen
+pack and its fonts with their relative paths intact. [page.html](page.html)
+shows the standalone layout, local files and script order. It opts the
+example app into a version 2 pack with dark colours.
+
+Render `page` for an ordinary request. For `HX-Request: true`, render
+`bb-records` with the same data. Preserve any existing `Vary` fields and
+include `HX-Request` on both responses. On rejection return 422 with the
+entered fields and the first error marked. Return 200 with the new rows
+and confirmed values after success. Keep a real GET route for every link
+and a native POST for each write. The enhanced page keeps the location
+unchanged. Use a normal link outside this workspace for a new destination.
+
+## Use the existing Gas layout
+
+1. Pin Label in the app and [copy the chosen pack](../../README.md).
+   Read the example files from that checkout. Copy `ui/_record*.html` to
+   `internal/web/templates/` under their own names. Copy `controls.html`,
+   `fields.html` and `page.html` there as `_zcontrols.html`, `_zfields.html`
+   and `_zpage.html`. Gas loads underscore files into every page in name
+   order. These definitions must follow the shared blocks.
+2. In `records.html` define
+   `{{define "content"}}{{template "record-workspace" .Data}}{{end}}`.
+   In `_records-response.html` define
+   `{{define "results"}}{{template "bb-records" .Data}}{{end}}`.
+   Pass the same model to the full page and the `results` partial.
+   Leave Organisation empty when the app masthead already identifies it.
+3. On this page load the Label styles in order after the pack and app
+   styles. Use `ui/common.css`, `ui/controls.css`, `ui/finder.css`, then
+   [records.css](records.css). Copy [records.js](records.js) into the app
+   and load it with `defer` between Gas's HTMX and Alpine CSP scripts.
+   Use Gas's asset helper for these files. Keep the existing layout,
+   script policy, dark mode settings and form protections.
+
+The example enhances one workspace. HTMX replaces the results and
+detail. Alpine keeps drafts in memory for the life of the page, keyed
+by record and version. Searching or using the return link keeps them.
+Cancel drops the current draft. A changed version shows the old input
+beside the current fields. After a missing acknowledgement, check the
+stored record before another save. The app owns any retry guarantee.
+Without scripts, use the submit button and ordinary links. Leaving an
+unsaved native form can lose the draft.
+
+## Supply the data
+
+The following keys match the [example](testdata/fixture.py). Maps may
+omit optional entries. With Go structs, supply zero values for optional
+fields that a template reads.
+
+| Where | What to supply |
+|---|---|
+| Page | Language, Pack, Title, ResultLabel, Empty and ReadError. Optional Organisation, Mark, Purpose, Illustration and Create. |
+| Finder | URL for a GET, SearchLabel, Query, SubmitLabel and optional FilterLabel and Filters. Each filter has Label, Value and Selected. Select one. Use the names `q` and `filter` for these parameters. |
+| Rows | Title, URL and a distinguishing Summary or Marker. Put the stored outcome in Meta. Use Current only for the open record. Include the active query and filter in links. |
+| Overview | Optional Title, Text, Image and Values shown before selection. Use a tally or context that helps choose. |
+| Detail | Omit for the list alone. Otherwise supply ID, Version, Title, Marker, Summary and Meta. Use stable IDs and change Version when the saved record changes. Give a new draft its own ID. |
+| Edit | On Detail set Action to the POST route, Hidden to Name and Value pairs, Fields to the named field objects, and supply SubmitLabel, Cancel, Unconfirmed and Changed. Hidden includes the submitted key and the app's required form data. |
+| Field | Name, Label and Value, plus optional Hint, Error and First. Set First on the first invalid field only. Use distinct names. Values are strings, with dates as YYYY-MM-DD. Choices and selects take Options of Value and Label. Include an empty option if a selection is required. |
+| Read | Set Detail.Saved and return Values from storage. Use Confirmation once on success. Include Edit and Remove only if available. Values is a list of Label and Value pairs. |
+| Remove | The Remove link opens a confirmation with Removing true, Saved false, Warning, Values, SubmitLabel and Cancel. Only the final POST removes a record. |
+| Return | Supply BackLabel and BackURL on the page. On return mark the originating row with ReturnFocus. When it disappears choose a surviving neighbour or set Finder.ReturnSearch. |
+
+Create, Edit, Remove and Cancel each take a Label and a URL. Keep controls
+and fields out of the response when the action is unavailable. Validate
+each request against current server state.
+
+## Use a list in Block
+
+Keep the site light. On a static index use the same pack and copy
+`ui/_record-rows.html` to `layouts/_partials/`. Load the three shared
+styles above with the site's asset pipeline. In the section template,
+pass the published pages in the order the section already uses.
+
+```html
+{{ $rows := slice }}
+{{ range $i, $p := .Pages.ByWeight }}
+  {{ $row := dict "Title" $p.LinkTitle "URL" $p.RelPermalink "Marker" (printf "%02d" (add $i 1)) "Summary" $p.Description }}
+  {{ $rows = $rows | append $row }}
+{{ end }}
+<div class="bb-ui" data-pack="{{ hugo.Data.site.brand }}">
+  {{ partial "_record-rows.html" (dict "Rows" $rows "Empty" .Params.empty) }}
+</div>
+```
+
+Use the site's existing return links. Leave out the editor and scripts.
+Check the first click after a navigation. A cross-document transition
+can intercept it. When that happens, turn the transition off on both
+pages. For example, with scripts off or reduced motion, load this last
+on both pages.
+
+```css
+@media (scripting: none), (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
+}
+```
