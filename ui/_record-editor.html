@@ -4,7 +4,7 @@
   {{if .Summary}}<p>{{.Summary}}</p>{{end}}
   {{if .Meta}}<p class="bb-record-meta">{{.Meta}}</p>{{end}}
   {{if .Saved}}
-    <p class="bb-editor-saved" role="status" tabindex="-1">{{.Confirmation}}</p>
+    <p class="bb-editor-saved" role="status" tabindex="-1">{{.Confirmation}}</p>{{block "bb-saved-values" .}}{{end}}
   {{else}}
     {{template "bb-record-form" .}}
   {{end}}

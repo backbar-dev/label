@@ -607,7 +607,15 @@ Supply SubmitLabel and Unconfirmed. The `bb-save-actions` group places
 the alert after the button so the action stays put when the message
 appears. If Unconfirmed is empty the template omits the alert. The app
 handles lost replies and retries. On confirmed success set Saved and
-provide Confirmation. If the person is still working in this editor, focus the
+provide Confirmation. To let the person check the result, define
+`bb-saved-values` in the app. The block receives the saved Detail
+after the confirmation. Use the values read back from storage.
+
+```html
+{{define "bb-saved-values"}}<p>{{.Caption}}</p>{{end}}
+```
+
+The block is empty by default. If the person is still working in this editor, focus the
 `bb-editor-saved` status when it replaces the form. Keep a way back
 available at every width. The field leaves 12px between
 label and control, including space for the focus ring, and 24px before
