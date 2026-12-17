@@ -1,4 +1,5 @@
 """Check the handover outside the source tree, without a running app."""
+import json
 import os
 import sys
 import unittest
@@ -10,24 +11,69 @@ from fixture import hanging_plan
 from prepare import prepare
 
 
+def check(folder):
+    return run(["sh", folder / "check.sh"], cwd=folder.parent, env=dict(os.environ, PYTHON=sys.executable),
+               capture_output=True, text=True)
+
+
 class PrepareTest(unittest.TestCase):
     def test_form_in_a_separate_folder(self):
         with TemporaryDirectory() as tmp:
             folder = Path(tmp) / "one edit"
-            data = hanging_plan("chartroom").response({"id": "86"}, False)
-            prepare(folder, data)
-
-            def check():
-                return run(["sh", folder / "check.sh"], cwd=tmp, env=dict(os.environ, PYTHON=sys.executable),
-                           capture_output=True, text=True)
-
-            result = check()
+            prepare(folder)
+            result = check(folder)
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertEqual(result.stdout.splitlines(), ["decision radio", "note textarea"])
             fields = folder / "fields.html"
             fields.write_text('{{define "record-fields"}}{{template "record-notes" .Note}}{{end}}')
             with self.assertRaises(FileExistsError):
-                prepare(folder, data)
-            result = check()
+                prepare(folder)
+            result = check(folder)
             self.assertNotEqual(result.returncode, 0)
             self.assertIn("Missing ['decision']", result.stderr)
+
+    def test_same_controls_different_data(self):
+        with TemporaryDirectory() as tmp:
+            folder = Path(tmp) / "new form"
+            data = hanging_plan("chartroom").response({"id": "86"}, False)
+            page = data["Detail"]
+            choice = page["Fields"]["Decision"]
+            notes = page["Fields"]["Note"]
+            choice["Name"] = "way"
+            notes["Name"] = "notes"
+            page["Fields"] = {"Route": choice, "handling-notes": notes}
+            sample = Path(tmp) / "sample.json"
+            sample.write_text(json.dumps(data))
+            run([sys.executable, "-B", Path(__file__).with_name("prepare.py"), folder, "--data", sample],
+                check=True, cwd=tmp)
+            fields = folder / "fields.html"
+            stub = fields.read_text()
+            self.assertNotIn(".Decision", stub)
+            self.assertNotIn(".Note", stub)
+            result = check(folder)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("Missing ['notes', 'way']", result.stderr)
+            fields.write_text(stub.replace('{{/* .Route */}}', '{{template "record-choice" .Route}}')
+                              .replace('{{/* (index . "handling-notes") */}}',
+                                       '{{template "record-notes" (index . "handling-notes")}}'))
+            result = check(folder)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(result.stdout.splitlines(), ["way radio", "notes textarea"])
+
+    def test_key_cannot_end_a_comment(self):
+        with TemporaryDirectory() as tmp:
+            folder = Path(tmp) / "new form"
+            data = hanging_plan("chartroom").response({"id": "86"}, False)
+            data["Detail"]["Fields"] = {'*/}}unexpected{{/*': {"Name": "id-note"}}
+            prepare(folder, data)
+            result = check(folder)
+            self.assertIn("Missing ['id-note']", result.stderr)
+            self.assertNotIn("unexpected", (folder / "rendered.html").read_text())
+
+    def test_missing_fields_leave_no_folder(self):
+        with TemporaryDirectory() as tmp:
+            folder = Path(tmp) / "new form"
+            for data in ({}, {"Detail": {"Fields": {}}}):
+                with self.assertRaisesRegex(ValueError, "Detail.Fields"):
+                    prepare(folder, data)
+                self.assertFalse(folder.exists())
