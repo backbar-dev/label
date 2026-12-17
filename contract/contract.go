@@ -19,14 +19,13 @@ import (
 	"fmt"
 	"io"
 	"io/fs"
-	"math"
 	"path"
 	"regexp"
 	"sort"
-	"strconv"
 	"strings"
 
 	brands "github.com/backbar-dev/label"
+	"github.com/backbar-dev/label/tokens"
 	"gopkg.in/yaml.v3"
 )
 
@@ -665,27 +664,7 @@ func contains(list []string, s string) bool {
 }
 
 // Luminance is a #rrggbb colour's relative luminance, as WCAG defines it.
-func Luminance(hex string) float64 {
-	ch := func(i int) float64 {
-		n, _ := strconv.ParseUint(hex[i:i+2], 16, 8)
-		c := float64(n) / 255
-		if c <= 0.03928 {
-			return c / 12.92
-		}
-		return math.Pow((c+0.055)/1.055, 2.4)
-	}
-	// Each product is rounded on its own (no fused multiply-add) and the sum
-	// snapped to a fixed grid, so that the ratio is the same on every
-	// architecture; tokens/colour.go explains why.
-	l := float64(0.2126*ch(1)) + float64(0.7152*ch(3)) + float64(0.0722*ch(5))
-	return math.Round(l*1e12) / 1e12
-}
+func Luminance(hex string) float64 { return tokens.Luminance(hex) }
 
 // Contrast is the WCAG contrast ratio between two #rrggbb colours.
-func Contrast(a, b string) float64 {
-	la, lb := Luminance(a), Luminance(b)
-	if la < lb {
-		la, lb = lb, la
-	}
-	return (la + 0.05) / (lb + 0.05)
-}
+func Contrast(a, b string) float64 { return tokens.Ratio(a, b) }
