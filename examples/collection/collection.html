@@ -103,6 +103,12 @@
 {{end}}
 
 {{define "bb-record-content"}}
+  <div class="collection-work">
+    {{template "collection-inspection" .}}
+  </div>
+{{end}}
+
+{{define "collection-inspection"}}
   <div class="plate" x-data="collectionView">
     <a href="{{.Artwork}}" aria-label="{{.Enlarge}}" hx-boost="false" x-on:click="open">
       <img src="{{.Artwork}}" width="1200" height="800" alt="{{.Alt}}" fetchpriority="high">

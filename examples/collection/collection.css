@@ -294,7 +294,7 @@ body.records-example { margin: 0; background: var(--paper); color: var(--brand-i
 }
 .record-screen .bb-button--primary { background: var(--print); color: var(--brand-on-primary); }
 .record-screen .bb-button--primary:hover { background: var(--brand-primary-deep); box-shadow: none; }
-.record-screen .bb-save-actions { justify-items: stretch; min-width: min(12rem, 100%); }
+.record-screen .bb-save-actions { justify-items: stretch; min-width: 0; }
 .record-screen .record-actions {
   grid-column: 2;
   grid-row: 1;
@@ -304,6 +304,7 @@ body.records-example { margin: 0; background: var(--paper); color: var(--brand-i
   gap: .5rem;
 }
 .record-screen .record-actions [data-cancel] { padding-inline: .75rem; }
+.record-screen .record-actions .bb-error { max-width: 18rem; }
 .record-screen .bb-record-detail .record-fields > .bb-field:has(textarea) {
   grid-column: 1 / -1;
   display: grid;
@@ -433,7 +434,7 @@ dialog::backdrop { background: #211a16a8; }
   .record-desk {
     display: grid;
     grid-template-columns: minmax(18rem, 30%) minmax(0, 1fr);
-    grid-template-rows: auto auto auto 1fr;
+    grid-template-rows: auto auto auto auto 1fr;
     column-gap: clamp(2rem, 5.7vw, 6.3rem);
     align-items: start;
   }
@@ -442,14 +443,12 @@ dialog::backdrop { background: #211a16a8; }
   .record-find { grid-area: 2 / 1; }
   [data-read-error] { grid-area: 3 / 1; }
   .record-desk .bb-record-list { grid-area: 4 / 1; }
-  .record-desk :is(.bb-record-detail, .table-view) { grid-area: 1 / 2 / -1; }
-  .record-screen[data-pack] .bb-record-detail .bb-record-back:not(:focus-visible) {
-    position: absolute;
-    clip-path: inset(50%);
-    width: 1px;
-    height: 1px;
-    min-height: 1px;
-    overflow: hidden;
+  .record-screen[data-pack] .bb-record-detail { display: contents; }
+  .record-desk :is(.collection-work, .table-view) { grid-area: 1 / 2 / -1; min-width: 0; }
+  .record-screen[data-pack] .bb-record-detail .bb-record-back {
+    grid-area: 5 / 1;
+    align-self: start;
+    margin-top: .5rem;
   }
   .plate a {
     display: grid;
@@ -465,15 +464,10 @@ dialog::backdrop { background: #211a16a8; }
     object-fit: contain;
     box-shadow: 0 1px 5px #351f121a;
   }
-  .record-screen[data-pack] .bb-record-detail .bb-record-back:focus-visible {
-    position: absolute;
-    z-index: 1;
-    background: var(--paper);
-    padding-inline: .9rem;
-  }
 }
 
 @container pages (width < 58rem) {
+  .collection-work { min-width: 0; }
   .record-screen .record-desk .bb-record-layout { grid-template-columns: minmax(0, 1fr); }
   .record-desk:has([data-open]) :is(.record-find, .record-introduction, .bb-record-list) { display: none; }
   .record-desk .table-view { display: none; }
@@ -494,7 +488,7 @@ dialog::backdrop { background: #211a16a8; }
   .record-screen .bb-record-detail form { grid-template-columns: minmax(0, 1fr); }
   .record-screen .bb-record-detail .record-actions { grid-area: auto; }
   .record-screen .bb-button, .record-screen .record-choices .bb-choice { flex: 1; padding-inline: .7rem; min-width: 0; }
-  .record-screen .record-actions .bb-save-actions { width: 100%; }
+  .record-screen .record-actions .bb-save-actions { flex: 1 1 9rem; }
   .record-screen .actions { width: 100%; align-items: stretch; }
   .caption { align-items: start; gap: .6rem; }
   .details p, .details p + p, .credit p { font-size: .92rem; }

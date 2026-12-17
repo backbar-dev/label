@@ -44,7 +44,12 @@
 <div class="bb-field bb-field--wide">
   <label for="field-{{.Name}}">{{.Label}}</label>
   <select{{template "record-attributes" .}}>
-    {{range .Options}}<option value="{{.Value}}"{{if eq .Value $.Value}} selected{{end}}>{{.Label}}</option>{{end}}
+    {{/* A browser otherwise submits the first option for an unanswered question. */}}
+    {{- $value := or .Value ""}}
+    {{- $matched := false}}
+    {{- range .Options}}{{if eq .Value $value}}{{$matched = true}}{{end}}{{end}}
+    {{- if not $matched}}<option value="" selected></option>{{end}}
+    {{- range .Options}}<option value="{{.Value}}"{{if eq .Value $value}} selected{{end}}>{{.Label}}</option>{{end}}
   </select>
   {{template "record-messages" .}}
 </div>

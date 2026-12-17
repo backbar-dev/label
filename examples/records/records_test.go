@@ -97,3 +97,30 @@ func TestFieldNames(t *testing.T) {
 		}
 	}
 }
+
+func TestDropdownStartsWithTheHostsSelection(t *testing.T) {
+	parts := template.Must(template.ParseFiles("controls.html"))
+	type data = map[string]any
+	options := []data{{"Value": "one", "Label": "One"}, {"Value": "two", "Label": "Two"}}
+	withPrompt := append(options, data{"Value": "", "Label": "Choose"})
+	for _, tt := range []struct {
+		value string
+		items []data
+		want  string
+	}{
+		{"", options, `<option value="" selected></option>`},
+		{"retired", options, `<option value="" selected></option>`},
+		{"two", options, `<option value="two" selected>Two</option>`},
+		{"", withPrompt, `<option value="" selected>Choose</option>`},
+	} {
+		var html bytes.Buffer
+		field := data{"Name": "answer", "Label": "Answer", "Value": tt.value, "Options": tt.items}
+		if err := parts.ExecuteTemplate(&html, "record-select", field); err != nil {
+			t.Fatal(err)
+		}
+		s := html.String()
+		if !strings.Contains(s, tt.want) || strings.Count(s, " selected") != 1 || strings.Count(s, `<option value=""`) > 1 {
+			t.Errorf("want %s in %s", tt.want, s)
+		}
+	}
+}
