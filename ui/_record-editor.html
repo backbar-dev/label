@@ -22,4 +22,4 @@
 {{define "bb-first-invalid"}} autofocus{{template "bb-invalid" .}}{{end}}
 
 {{/* Use an app-owned route. The enhanced response replaces the records root. */}}
-{{define "bb-record-save"}} method="post" action="{{.}}" hx-post="{{.}}" hx-target="closest .bb-records" hx-swap="outerHTML" hx-sync="this:drop"{{end}}
+{{define "bb-record-save"}} method="post" action="{{.}}" hx-post="{{.}}" hx-target="closest .bb-records" hx-swap="outerHTML settle:0ms" hx-sync="this:drop"{{end}}

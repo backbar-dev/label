@@ -543,6 +543,11 @@ Pass a nonempty, same-origin application route in Action. The optional
 `bb-record-save` attributes send a normal POST without scripts. With HTMX
 the same route must return one complete `bb-records` root, including the
 list, for both validation and success. HTMX replaces the nearest such root.
+The save uses `settle:0ms` so HTMX processes the replacement form before
+the next input event. To test this, submit a correction immediately after
+validation and check that both POSTs carry `HX-Request`. A delayed settle
+can let the second submit navigate away from the editor.
+
 Keep any outer page wrapper outside the response. If the app returns a
 different fragment, keep the app’s own target and swap.
 
