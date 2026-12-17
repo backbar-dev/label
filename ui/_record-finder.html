@@ -18,3 +18,10 @@
   {{end}}
   <button type="submit" class="bb-button bb-button--primary">{{.SubmitLabel}}</button>
 </div>
+{{define "bb-record-search"}}
+  {{with .Finder}}
+    <form method="get" role="search">
+      {{template "_record-finder.html" .}}
+    </form>
+  {{end}}
+{{end}}

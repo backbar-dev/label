@@ -64,7 +64,7 @@ func TestRecordEditor(t *testing.T) {
 }
 
 func TestRecordFinder(t *testing.T) {
-	page := template.Must(template.New("page").Parse(`{{define "bb-record-tools"}}<form method="get">{{template "_record-finder.html" .Finder}}</form>{{end}}{{define "bb-record-content"}}{{.}}{{end}}`))
+	page := template.Must(template.New("page").Parse(`{{define "bb-record-tools"}}{{template "bb-record-search" .}}{{end}}{{define "bb-record-content"}}{{.}}{{end}}`))
 	template.Must(page.ParseFS(brands.Files(), "ui/_records.html", "ui/_record-rows.html", "ui/_record-finder.html"))
 	finder := map[string]any{"SearchLabel": "Find", "Query": `A & "B"`, "FilterLabel": "Group", "SubmitLabel": "Apply"}
 	data := map[string]any{"Finder": finder, "Empty": "None"}
@@ -80,7 +80,7 @@ func TestRecordFinder(t *testing.T) {
 			t.Fatal(err)
 		}
 		s := b.String()
-		for _, want := range []string{`name="q" value="A &amp; &#34;B&#34;"`, `>Apply</button>`, `class="bb-empty">None`} {
+		for _, want := range []string{`<form method="get" role="search">`, `>Find</span>`, `name="q" value="A &amp; &#34;B&#34;"`, `>Apply</button>`, `class="bb-empty">None`} {
 			if !strings.Contains(s, want) {
 				t.Errorf("missing %q in %s", want, s)
 			}

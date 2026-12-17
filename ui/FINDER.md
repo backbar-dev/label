@@ -416,8 +416,21 @@ and closing should leave each row in place. In less space an open detail
 replaces the list. Use `bb-record-back` to return to the list. For a
 separate action such as closing an editor into a summary, define
 bb-record-secondary in the app and show the appropriate link at each width.
-Put the optional search form in the bb-record-tools template. For live
-filtering replace the `bb-record-rows` list with `_record-rows.html`. When a
+
+For an ordinary GET on the current path, include `_record-finder.html`
+and use the whole page as the argument to `bb-record-search`.
+
+```html
+{{define "bb-record-tools"}}{{template "bb-record-search" .}}{{end}}
+```
+
+The form reads the labels, query and filters from `.Finder`. It sends
+the current search without the selected record ID. Check that the search
+field still shows the query after returning to the matching row.
+
+For a different action or live filtering, supply your own form inside
+`bb-record-tools`. Pass `.Finder` to `_record-finder.html` inside it.
+For live filtering replace the `bb-record-rows` list with `_record-rows.html`. When a
 filter removes the current record, return the whole layout with no Detail.
 
 For a persistent search form with radio filters, scope each HTMX trigger
