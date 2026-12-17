@@ -13,7 +13,7 @@ python3 -B examples/records/testdata/fixture.py ../gas --pack chartroom
 ```
 
 Open the local address it prints. Search for Willow. Defer the exhibit in
-the east wing. Try saving without a reason, then correct it. Return to the
+the east wing where the frame is wider than the wall space. Try saving without a reason, then correct it. Return to the
 list and check both Willows. Revise the decision. Stop with Ctrl+C.
 The example keeps fictional records in memory. Never use this test server
 for real work.
@@ -22,6 +22,27 @@ Try `sailcloth` for a welcoming illustrated list, `helm` for aligned readings,
 `harbour-glass` for comparing alternatives, `drydock` for numbered work or
 `atlas` for a reading column. Chartroom keeps the decision beside the queue.
 Choose the [language](../../design-docs/design-languages.md) that suits the job.
+
+## Put the comparison beside the decision
+
+Before opening an editor, ask what someone would have to look up on
+another page. In this example it is the width of the frame and the
+space on the chosen wall. The app supplies them once on the record.
+
+```json
+{
+  "Evidence": [
+    {"Label": "Frame width", "Value": "63 cm"},
+    {"Label": "Wall space", "Value": "60 cm"}
+  ]
+}
+```
+
+Set `Detail.Evidence` to those facts. They stay with the decision through
+a rejected edit and a save. For room bookings, give the party size and
+the room capacity. For an inspection, give the last reading and its date.
+Omit the comparison when nothing needs checking. Use the overview for
+help choosing a record, the detail for help acting on it.
 
 ## Add a form to a prepared page
 

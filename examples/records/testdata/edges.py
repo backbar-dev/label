@@ -22,6 +22,8 @@ class LongLabels(Exhibits):
         data["Finder"]["SubmitLabel"] = "Find matching exhibits"
         data["Finder"]["SearchLabel"] = "Title or location in the gallery"
         if detail := data["Detail"]:
+            detail["Evidence"] = [dict(Label="Available space above the fireplace", Value="125 centimetres"),
+                                  dict(Label="Inventory reference", Value="SPR2027" * 5)]
             detail["SubmitLabel"] = "Record the exhibition decision"
             detail["Fields"]["Decision"]["Options"][1]["Label"] = "Defer until the new frame is fitted"
         return data

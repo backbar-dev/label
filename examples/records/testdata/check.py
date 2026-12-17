@@ -5,7 +5,7 @@ from pathlib import Path
 
 from playwright.sync_api import expect, sync_playwright
 
-from fixture import LABEL, PACKS, Exhibits, fixture
+from fixture import LABEL, PACKS, fixture, hanging_plan
 
 sys.path.insert(0, str(LABEL / "cmd/showcase"))
 from review.movement import stationary
@@ -13,7 +13,7 @@ from review.records import check_cancel_create, check_live_search, check_records
 
 
 def check(browser, vendor, pack, width, scripts, output):
-    model = Exhibits(pack)
+    model = hanging_plan(pack)
     mobile = width < 600
     errors = []
     with fixture(vendor, model) as url:
@@ -54,6 +54,7 @@ def check(browser, vendor, pack, width, scripts, output):
                           search=search, back=back, missing=find(".bb-empty"))
             check_cancel_create(page, rows=rows, create=create, field=field, cancel=cancel, key="href")
             expect(search).to_be_in_viewport(ratio=1)
+            expect(find(".record-find .bb-field > span").first).to_be_in_viewport(ratio=1)
             if mobile:
                 page.evaluate("scrollTo(0, 70)")
             with stationary(page, search='input[type="search"]', facet='.record-find [value="Display"]'):
@@ -68,10 +69,13 @@ def check(browser, vendor, pack, width, scripts, output):
         expect(rows).to_have_count(2)
         second.tap() if mobile else second.press("Enter")
         expect(detail).to_contain_text("East wing")
+        evidence = find(".record-evidence dd")
+        expect(evidence).to_have_text(["63 cm", "60 cm"])
         inspect("edit")
         defer.check()
         field.fill("")
         submit(422)
+        expect(evidence).to_have_text(["63 cm", "60 cm"])
         expect(field).to_be_focused()
         expect(defer).to_be_checked()
         expect(find("#error-note")).to_be_visible()
@@ -79,6 +83,7 @@ def check(browser, vendor, pack, width, scripts, output):
         inspect("rejected")
         field.fill("Frame missing")
         submit(200)
+        expect(evidence).to_have_text(["63 cm", "60 cm"])
         expect(find(".bb-editor-saved")).to_have_text("Decision recorded.")
         expect(detail).to_contain_text("Frame missing")
         expect(second).to_contain_text("Defer")
