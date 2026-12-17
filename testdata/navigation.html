@@ -151,6 +151,18 @@ async function check(pack, width, dark) {
   one('.bb-record-layout').removeAttribute('data-open');
   if (wide) assert(openBox === rowBox(), 'closing detail moved or resized a row');
   assert(rect(list).width > 0 && d.documentElement.scrollWidth <= width, 'long record');
+  if (pack === 'chartroom' || pack === 'atlas') {
+    d.body.dataset.pack = pack;
+    list.innerHTML = '<ul class="bb-record-rows"><li><a class="bb-record" href="#">First</a></li><li><a class="bb-record" href="#">Second</a></li></ul>';
+    const row = one('.bb-record'), before = rowBox();
+    row.focus({preventScroll:true});
+    const ring = style(row);
+    assert(row.matches(':focus-visible') && parseFloat(ring.outlineWidth) >= 2 &&
+      parseFloat(ring.outlineOffset) + parseFloat(ring.outlineWidth) <= 0,
+      'focus must stay inside adjoining rows');
+    assert(before === rowBox(), 'focus moved or resized a row');
+    delete d.body.dataset.pack;
+  }
   // Load the viewer styles only after the standalone app checks.
   const sheet = d.createElement('link');
   sheet.rel = 'stylesheet';

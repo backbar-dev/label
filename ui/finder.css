@@ -390,6 +390,11 @@ body:is(.bb-ui, .bb-engineering):has(dialog.bb-task[open]) { overflow: hidden; }
 :is(.bb-ui, .bb-engineering) .bb-record,
 :is(.bb-ui, .bb-engineering) .bb-record-detail { display: grid; align-items: center; min-width: 0; gap: var(--bb-space-3); padding: var(--bb-space-4); background: var(--brand-surface); color: var(--brand-ink); border: 1px solid var(--brand-rule); border-radius: var(--bb-radius); }
 :is(.bb-ui, .bb-engineering) .bb-record { padding-block: var(--brand-row-pad, var(--bb-space-4)); display: flex; min-height: 3rem; text-decoration: none; }
+/* Adjoining rows paint over an outer focus ring. */
+:is(.bb-ui, .bb-engineering):is([data-pack="chartroom"], [data-pack="atlas"]) .bb-record-rows .bb-record:focus-visible {
+  outline-width: 2px;
+  outline-offset: -2px;
+}
 :is(.bb-ui, .bb-engineering) .bb-record:hover { background: var(--brand-primary-tint); }
 :is(.bb-ui, .bb-engineering) .bb-record[aria-current="true"] { border-color: var(--brand-primary); box-shadow: inset 4px 0 var(--brand-primary); }
 :is(.bb-ui, .bb-engineering) .bb-record-marker { flex: 0 0 3.5rem; padding: var(--bb-space-2); border-radius: var(--bb-control-radius); background: var(--brand-primary-tint); text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
