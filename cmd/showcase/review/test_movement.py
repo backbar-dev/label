@@ -5,7 +5,7 @@ from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
-from .movement import check_focus_ring, filter_update
+from .movement import check_focus_ring, filter_update, stationary
 
 
 class FilterUpdateTest(unittest.TestCase):
@@ -26,6 +26,33 @@ class FilterUpdateTest(unittest.TestCase):
         self.addCleanup(self.page.close)
         self.page.goto(self.url)
         self.page.locator("#q").focus()
+
+    def test_stationary_field_insets(self):
+        self.page.set_content("""
+            <style>
+              input, textarea { box-sizing:border-box; width:200px; height:80px;
+                                padding:10px; border:1px solid }
+              [aria-invalid=true] { border-width:2px; padding:9px }
+            </style>
+            <input type="search"><textarea></textarea>
+        """)
+        with stationary(self.page, query="input", note="textarea"):
+            self.page.evaluate("""() => document.querySelectorAll('input,textarea')
+                .forEach(e => e.setAttribute('aria-invalid', 'true'))""")
+        for selector, edge in [("input", "Left"), ("textarea", "Top")]:
+            with self.subTest(selector=selector):
+                field = self.page.locator(selector)
+                before = field.bounding_box()
+                with self.assertRaisesRegex(AssertionError, "field.inset" + edge):
+                    with stationary(self.page, field=selector):
+                        field.evaluate("""(e, edge) => new Promise(resolve => {
+                            e.style['padding' + edge] = '16px';
+                            requestAnimationFrame(() => requestAnimationFrame(() => {
+                                e.removeAttribute('style');
+                                resolve();
+                            }));
+                        })""", edge)
+                self.assertEqual(field.bounding_box(), before)
 
     def test_focus_ring(self):
         self.page.set_content("""
