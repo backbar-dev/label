@@ -537,8 +537,10 @@ identifier has no leading gap. Larger gaps do not earn extra points.
 After a save, find the unique control by its role and accessible name.
 Include enough context to distinguish similar records. Allow the app to
 return automatically. Use the return action only if the editor remains
-open. Check the final focus on the control itself. The page body can
-contain the right text even when focus has been lost.
+open. Check focus on the control itself. Some part of the control must
+also lie inside the viewport. The check leaves the scroll position alone.
+Try a long title at double text size. A focused row can be entirely
+below the screen after the text wraps.
 
 ```python
 from review.records import record_has_focus

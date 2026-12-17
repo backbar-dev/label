@@ -263,8 +263,16 @@ def record_has_focus(page, record):
     if record.count() != 1:
         return False
     return record.is_visible() and record.evaluate(
-        """element => element.matches('a[href],button,[role=link],[role=button]') &&
-                      element === element.ownerDocument.activeElement"""
+        """element => new Promise(resolve => {
+            const observer = new IntersectionObserver(([entry]) => {
+                observer.disconnect();
+                const {width, height} = entry.intersectionRect;
+                resolve(width > 0 && height > 0 &&
+                        element.matches('a[href],button,[role=link],[role=button]') &&
+                        element === element.ownerDocument.activeElement);
+            });
+            observer.observe(element);
+        })"""
     )
 
 

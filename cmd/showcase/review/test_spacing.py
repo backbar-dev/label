@@ -42,6 +42,17 @@ class SpacingTest(unittest.TestCase):
             self.assertFalse(record_has_focus(page, row))
             row.focus()
             self.assertTrue(record_has_focus(page, row))
+            # A focused row can be entirely below the viewport after reflow.
+            row.evaluate("e => e.style.transform = 'translateY(110vh)'")
+            self.assertFalse(record_has_focus(page, row))
+            self.assertEqual(page.evaluate("scrollY"), 0)
+            row.evaluate("""e => {
+                e.style.transform = '';
+                const top = e.getBoundingClientRect().top;
+                e.style.transform = `translateY(${innerHeight - 10 - top}px)`;
+            }""")
+            self.assertTrue(record_has_focus(page, row))
+            row.evaluate("e => e.style.transform = ''")
             self.assertFalse(record_has_focus(page, page.locator("a")))
             self.assertFalse(record_has_focus(page, page.locator("a").last))
             page.locator("form").evaluate("e => e.style.marginTop = '0'")
