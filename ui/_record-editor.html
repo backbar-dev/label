@@ -20,3 +20,6 @@
 {{/* Pass the IDs of the error and any hint, separated by spaces. */}}
 {{define "bb-invalid"}} aria-invalid="true" aria-describedby="{{.}}"{{end}}
 {{define "bb-first-invalid"}} autofocus{{template "bb-invalid" .}}{{end}}
+
+{{/* Use an app-owned route. The enhanced response replaces the records root. */}}
+{{define "bb-record-save"}} method="post" action="{{.}}" hx-post="{{.}}" hx-target="closest .bb-records" hx-swap="outerHTML" hx-sync="this:drop"{{end}}
