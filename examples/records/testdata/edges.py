@@ -11,6 +11,7 @@ from playwright.sync_api import expect, sync_playwright
 from fixture import HERE, LABEL, PACKS, Exhibits, fixture
 
 sys.path.insert(0, str(LABEL / "cmd/showcase"))
+from review.movement import check_hit_area
 from review.spacing import check_single_line
 
 
@@ -149,6 +150,55 @@ def check_reads(browser, vendor):
         page.close()
 
 
+def check_embedded(browser, vendor, width, height):
+    """Use a host with its own top and bottom navigation, without the example masthead."""
+    model = Exhibits("chartroom")
+    with fixture(vendor, model) as url:
+        page = browser.new_page(viewport={"width": width, "height": height})
+        page.goto(url + "?q=Willow")
+        page.evaluate("""() => {
+            document.body.classList.remove("records-example")
+            document.querySelector(".record-masthead")?.remove()
+        }""")
+        page.add_style_tag(content="""
+            html { scroll-padding-block: 60px 64px }
+            body { margin: 0; padding: 60px 16px 64px }
+            body::before, body::after { content: ""; position: fixed; inset-inline: 0; z-index: 5 }
+            body::before { top: 0; height: 60px }
+            body::after { bottom: 0; height: 64px }
+        """)
+        page.evaluate("document.fonts.ready")
+
+        def clear(target):
+            # Measure before the next click. Playwright can otherwise reveal a hidden target.
+            box = target.bounding_box()
+            assert box and box["y"] >= 60 and box["y"] + box["height"] <= height - 64, box
+            check_hit_area(page, target)
+
+        row = page.locator('.bb-record[href*="id=86"]')
+        row.click()
+        heading = page.locator(".bb-record-detail h2")
+        expect(heading).to_be_focused()
+        clear(heading)
+        clear(page.locator(".bb-record-back"))
+        page.locator('[name=decision][value=Defer]').check()
+        submit = page.locator(".bb-save-actions button")
+        submit.click()
+        note = page.locator('[name=note]')
+        expect(note).to_be_focused()
+        clear(page.locator(".bb-field").filter(has=note))
+        note.fill("Borrow a frame")
+        submit.click()
+        receipt = page.locator(".bb-editor-saved")
+        expect(receipt).to_be_focused()
+        clear(receipt)
+        page.locator(".bb-record-back").click()
+        expect(row).to_be_focused()
+        clear(row)
+        assert model.writes == [("save", "86")]
+        page.close()
+
+
 def check_dropdown(browser, vendor):
     # Deliberately give a dropdown the two choices from a radio group.
     # Neither a native submission nor an enhanced one should invent a decision.
@@ -188,6 +238,9 @@ def main():
     vendor = args.gas.resolve() / "internal/web/static/js/vendor"
     with sync_playwright() as playwright:
         browser = getattr(playwright, args.browser).launch()
+        check_embedded(browser, vendor, 320, 480)
+        check_embedded(browser, vendor, 1280, 420)
+        print(args.browser, "embedded focus and return passed", flush=True)
         check_dropdown(browser, vendor)
         print(args.browser, 'unanswered native and enhanced selections passed', flush=True)
         check_reads(browser, vendor)

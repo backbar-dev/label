@@ -105,6 +105,16 @@ much clearance and leaves ordinary clicks alone. Without scripts it
 scrolls with the page. When a host already provides navigation, let the
 host own its position and clearance.
 
+Give the workspace the width left beside any navigation. It uses a
+container query, so a parent that shrinks to the width of its content
+can collapse to almost nothing. For example, a grid can give the list
+and editor a shared `minmax(0, 1fr)` track next to the menu.
+
+If a bar covers part of the window, set `scroll-padding` on `html` for
+the space it takes up. Account for the bottom of the screen as well
+as the top. The example uses that space when revealing a result. Leave
+it at the browser default when the whole screen is available.
+
 ## Use the existing Gas layout
 
 1. Pin Label in the app and [copy the chosen pack](../../README.md).
@@ -125,6 +135,11 @@ host own its position and clearance.
    and load it with `defer` between Gas's HTMX and Alpine CSP scripts.
    Use Gas's asset helper for these files. Keep the existing layout,
    script policy, dark mode settings and form protections.
+4. Open the signed-in layout with the actual pack. With the sidebar
+   visible, check that the list keeps its width when the editor opens.
+   On a short phone, reject an edit, correct it, save and return.
+   Before each next click, check the field and error, confirmation and
+   original row against both bars. Repeat with scripts off.
 
 The example enhances one workspace. HTMX replaces the results and
 detail. Alpine keeps drafts in memory for the life of the page, keyed
