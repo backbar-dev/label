@@ -198,7 +198,7 @@ func TestRecordSave(t *testing.T) {
 		t.Fatal(err)
 	}
 	const route = "/save?view=list&amp;tab=1"
-	for _, attr := range []string{`method="post"`, `action="` + route + `"`, `hx-post="` + route + `"`, `hx-target="closest .bb-records"`, `hx-swap="outerHTML"`, `hx-sync="this:drop"`} {
+	for _, attr := range []string{`method="post"`, `action="` + route + `"`, `hx-post="` + route + `"`, `hx-target="closest .bb-records"`, `hx-swap="outerHTML settle:0ms"`, `hx-sync="this:drop"`} {
 		if !strings.Contains(b.String(), attr) {
 			t.Errorf("missing %s in %s", attr, b.String())
 		}
