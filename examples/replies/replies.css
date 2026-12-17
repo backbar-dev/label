@@ -1,0 +1,33 @@
+.reply-thread { margin-bottom: 1.25rem; }
+.reply-heading, .reply-window li > div {
+  display: flex;
+  gap: .5rem 1rem;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+}
+.reply-heading { margin-bottom: .55rem; }
+.reply-heading h3 { margin: 0; font: 700 1.1rem/1.4 var(--brand-font-heading); }
+/* Reserve the jump target so an arrival cannot move the editor. */
+.reply-state { display: grid; align-items: center; }
+.reply-state > * { grid-area: 1 / 1; }
+.reply-state .reply-unread + .reply-receipt, .reply-thread .reply-jump:not(.reply-unread) { visibility: hidden; }
+.reply-history {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  block-size: clamp(9rem, 27svh, 17rem);
+}
+.reply-window {
+  padding-inline: 1rem;
+  border-block: 1px solid var(--brand-rule);
+  background: var(--brand-ground);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+.reply-window ol { margin: 0; padding: 0; list-style: none; }
+.reply-window li { padding-block: .9rem; }
+.reply-window li + li { border-top: 1px solid var(--brand-rule); }
+.reply-window time { color: var(--brand-muted); font-size: .9rem; font-variant-numeric: tabular-nums; }
+.reply-window p { margin: .35rem 0 0; white-space: pre-wrap; }
+.reply-receipt { margin: 0; font-weight: 600; }

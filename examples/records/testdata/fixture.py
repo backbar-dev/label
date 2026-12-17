@@ -122,7 +122,7 @@ class Exhibits:
 
 
 @contextmanager
-def fixture(vendor, model, directory=HERE, port=0):
+def fixture(vendor, model, directory=HERE, port=0, *, updates=None):
     """Serve only the test files and the app's two local libraries."""
     assets = {"/vendor/"+name: vendor / name for name in ("htmx.min.js", "alpine-csp.min.js")}
     assets.update({"/"+name: directory / name for name in ("records.css", "records.js")})
@@ -145,6 +145,8 @@ def fixture(vendor, model, directory=HERE, port=0):
             if target.path in assets:
                 path = assets[target.path]
                 self.reply(path.read_bytes(), guess_type(path.name)[0])
+            elif target.path == "/updates" and updates:
+                self.send_template("reply-entries", updates(dict(parse_qsl(target.query))), 200)
             elif target.path == "/":
                 self.render(target.query, False)
             else:
@@ -162,11 +164,14 @@ def fixture(vendor, model, directory=HERE, port=0):
                 self.close_connection = True
                 return
             name = "bb-records" if self.headers.get("HX-Request") == "true" else "page"
+            invalid = post and data["Detail"] and not (data["Detail"]["Saved"] or data["Detail"]["Confirmation"])
+            self.send_template(name, data, 422 if invalid else 200)
+
+        def send_template(self, name, data, status):
             html = run([render, name], cwd=directory, input=json.dumps(data).encode(), capture_output=True)
             if html.returncode:
                 raise RuntimeError(html.stderr.decode())
-            invalid = post and data["Detail"] and not data["Detail"]["Saved"]
-            self.reply(html.stdout, "text/html; charset=utf-8", 422 if invalid else 200)
+            self.reply(html.stdout, "text/html; charset=utf-8", status)
 
         def reply(self, body, mime, status=200):
             self.send_response(status)
