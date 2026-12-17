@@ -41,6 +41,8 @@ space on the chosen wall. The app supplies them once on the record.
 Set `Detail.Evidence` to those facts. They stay with the decision through
 a rejected edit and a save. For room bookings, give the party size and
 the room capacity. For an inspection, give the last reading and its date.
+When a change to the form affects the comparison, follow
+[the steps for a live result](../../design-docs/record-flows.md#when-several-inputs-share-one-result).
 Omit the comparison when nothing needs checking. Use the overview for
 help choosing a record, the detail for help acting on it.
 
