@@ -5,7 +5,7 @@ from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
-from .records import check_draft_retry, check_interrupted_decision, check_records, check_save_conflict, check_save_retry
+from .records import check_draft_retry, check_interrupted_decision, check_records, check_rejection, check_save_conflict, check_save_retry
 
 
 class RetryTest(unittest.TestCase):
@@ -68,6 +68,32 @@ class RetryTest(unittest.TestCase):
             snapshot=lambda: tuple(page.evaluate("window.state")),
             drop_reply=lambda: page.evaluate("window.drop = true"),
         )
+
+    def test_correction_has_one_focus_target(self):
+        page = self.browser.new_page()
+        self.addCleanup(page.close)
+        page.goto(self.url)
+        page.set_content("""
+            <form>
+              <textarea autofocus aria-invalid="true" aria-describedby="error"></textarea>
+              <p id="error">Give a reason.</p>
+              <input type="radio" name="choice">
+              <dialog><button autofocus>Close</button></dialog>
+            </form>
+        """)
+        field = page.locator("textarea")
+        field.focus()
+        error = page.locator("#error")
+        check_rejection(page, field=field, error=error, value="")
+        # The intended field still has focus, masking the competing target.
+        page.locator("input").evaluate("e => e.autofocus = true")
+        with self.assertRaisesRegex(AssertionError, "autofocus"):
+            check_rejection(page, field=field, error=error, value="")
+        field.evaluate("e => e.autofocus = false")
+        with self.assertRaisesRegex(AssertionError, "autofocus"):
+            check_rejection(page, field=field, error=error, value="")
+        page.locator("input").evaluate("e => e.autofocus = false")
+        check_rejection(page, field=field, error=error, value="")
 
     def test_corrected(self):
         self.exercise()
