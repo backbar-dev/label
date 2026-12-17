@@ -594,6 +594,13 @@ check_rejection(page, field=field, error=page.locator("#email-error"),
                 value=draft, retained=[(page.locator("#note"), submitted_note)])
 ```
 
+For a submitted radio button or checkbox, pass the specific option and
+its submitted value in `retained`. Both `check_rejection` and
+`check_save_conflict` check that the option
+remains checked. Its value alone stays the same when the selection moves.
+Check an intentionally unchecked option separately with
+`expect(option).not_to_be_checked()`.
+
 Make each field the only invalid one in turn. Verify focus on the
 invalid field, correct it and submit once. Check the final URL for a
 stray field fragment and verify focus on the originating row. Use Back
@@ -611,6 +618,11 @@ an empty string after deliberately clearing the control.
 check_rejection(page, field=field, error=page.locator("#email-error"),
                 value=draft, active_edit=(page.locator("#note"), later_text))
 ```
+
+If the error is taller than the viewport, test the reading path separately.
+Use the keyboard to reach the last line and return to the field. Check
+that the draft and selected options survive. A scrollable message can
+pass a viewport check on its container while its last line is unreachable.
 
 Keep the long hint in the example. Verify the correction appears before
 the hint on screen and in the accessible description. Check storage

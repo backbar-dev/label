@@ -95,6 +95,32 @@ class RetryTest(unittest.TestCase):
         page.locator("input").evaluate("e => e.autofocus = false")
         check_rejection(page, field=field, error=error, value="")
 
+    def test_rejected_draft_keeps_submitted_choice(self):
+        page = self.browser.new_page()
+        self.addCleanup(page.close)
+        page.goto(self.url)
+        page.set_content("""
+            <form>
+              <input type="radio" name="choice" value="now">
+              <input type="radio" name="choice" value="later" checked>
+              <input type="checkbox" value="notify" checked>
+              <textarea aria-invalid="true" aria-describedby="error"></textarea>
+              <p id="error">Give a reason.</p>
+            </form>
+        """)
+        field = page.locator("textarea")
+        field.focus()
+        for value in ("later", "notify"):
+            with self.subTest(value=value):
+                control = page.locator(f'input[value="{value}"]')
+                args = dict(field=field, error=page.locator("#error"), value="",
+                            retained=[(control, value)])
+                check_rejection(page, **args)
+                # Losing the selection leaves the submitted value in the markup.
+                control.evaluate("e => e.checked = false")
+                with self.assertRaisesRegex(AssertionError, "checked"):
+                    check_rejection(page, **args)
+
     def test_corrected(self):
         self.exercise()
 
@@ -109,6 +135,7 @@ class RetryTest(unittest.TestCase):
         page.goto(self.url)
         page.set_content("""
           <textarea>Later draft</textarea><button disabled>Save</button>
+          <input type="checkbox" value="notify" checked>
           <p role="alert">Record changed</p>
         """)
         field = page.locator("textarea")
@@ -117,7 +144,13 @@ class RetryTest(unittest.TestCase):
                     submit=save, retry=page.get_by_role("button", name="Retry"),
                     retained=[(field, "Later draft")], snapshot=lambda: ({"a": "First"}, 1),
                     before=({"a": "First"}, 1))
+        choice = page.locator("input")
+        args["retained"].append((choice, "notify"))
         check_save_conflict(page, **args)
+        choice.uncheck()
+        with self.assertRaisesRegex(AssertionError, "checked"):
+            check_save_conflict(page, **args)
+        choice.check()
         with self.assertRaisesRegex(AssertionError, "storage"):
             check_save_conflict(page, **dict(args, before=({"a": "First"}, 0)))
         field.evaluate("e => e.inert = true")
