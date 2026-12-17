@@ -166,3 +166,26 @@ func TestRecordReturnFocus(t *testing.T) {
 		t.Fatal(got)
 	}
 }
+
+func TestRecordCorrection(t *testing.T) {
+	page := template.Must(template.New("fields").Parse(`<textarea{{if .Error}}{{template "bb-first-invalid" "reason-error reason-hint"}}{{else}} aria-describedby="reason-hint"{{end}}></textarea>
+<input type="radio"{{if .Error}}{{template "bb-invalid" .OtherID}}{{end}}>`))
+	template.Must(page.ParseFS(brands.Files(), "ui/_record-editor.html"))
+	for _, invalid := range []bool{false, true} {
+		var b bytes.Buffer
+		if err := page.Execute(&b, map[string]any{"Error": invalid, "OtherID": `other" hidden="`}); err != nil {
+			t.Fatal(err)
+		}
+		out := b.String()
+		if !invalid {
+			if out != "<textarea aria-describedby=\"reason-hint\"></textarea>\n<input type=\"radio\">" {
+				t.Fatal(out)
+			}
+			continue
+		}
+		if !strings.Contains(out, `<textarea autofocus aria-invalid="true" aria-describedby="reason-error reason-hint">`) ||
+			!strings.Contains(out, `<input type="radio" aria-invalid="true" aria-describedby="other&#34; hidden=&#34;">`) {
+			t.Fatal(out)
+		}
+	}
+}
