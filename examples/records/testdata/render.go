@@ -15,7 +15,11 @@ func main() {
 		panic(err)
 	}
 	t := template.Must(template.ParseFS(brands.Files(), "ui/_record*.html"))
-	template.Must(t.ParseFiles("page.html", "controls.html", "fields.html"))
+	template.Must(t.ParseFiles("page.html", "controls.html"))
+	if len(os.Args) > 2 {
+		template.Must(t.ParseFiles(os.Args[2:]...))
+	}
+	template.Must(t.ParseFiles("fields.html"))
 	if err := t.ExecuteTemplate(os.Stdout, os.Args[1], model); err != nil {
 		panic(err)
 	}

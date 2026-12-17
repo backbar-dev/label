@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="/label/ui/common.css">
   <link rel="stylesheet" href="/label/ui/controls.css">
   <link rel="stylesheet" href="/label/ui/finder.css">
+  {{block "record-head" .}}{{end}}
   <link rel="stylesheet" href="/records.css">
   <script defer src="/vendor/htmx.min.js"></script>
   <script defer src="/records.js"></script>
@@ -27,12 +28,13 @@
     {{if .Organisation}}
     <header class="record-masthead">
       {{if .Mark}}<img src="{{.Mark}}" width="40" height="40" alt="">{{end}}
-      <span>{{.Organisation}}</span>
+      <span>{{.Organisation}}</span>{{block "record-identity" .}}{{end}}
     </header>
     {{end}}
     <div class="record-desk">
       <div class="record-introduction">
         <div>
+          {{block "record-edition" .}}{{end}}
           <h1>{{.Title}}</h1>
           {{if .Purpose}}<p>{{.Purpose}}</p>{{end}}
         </div>
