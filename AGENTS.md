@@ -1,6 +1,7 @@
 # Working in Label
 
-Use the [Backbar engineering handbook](https://github.com/backbar-dev/engineering) for shared practices. If available, run `backbar guide label`. Follow this repository’s checks and release rules.
+See the [Label entry in the engineering handbook](https://github.com/backbar-dev/engineering#component-guides)
+or run `backbar guide label` with Induction.
 
 This repository is Label, the component of Backbar that holds appearance only.
 [How it fits together](https://github.com/backbar-dev/machine/blob/main/design-docs/how-it-fits-together.md) shows where Label sits among Backbar's other
