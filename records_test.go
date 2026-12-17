@@ -63,6 +63,22 @@ func TestRecordEditor(t *testing.T) {
 	}
 }
 
+func TestSavedValues(t *testing.T) {
+	page := template.Must(template.New("page").Parse(`{{define "bb-record-form"}}<form></form>{{end}}{{define "bb-saved-values"}}<p>{{.Caption}}</p>{{end}}`))
+	template.Must(page.ParseFS(brands.Files(), "ui/_record*.html"))
+	for _, saved := range []bool{false, true} {
+		detail := map[string]any{"Saved": saved, "Confirmation": "Saved", "Caption": "A & <B>"}
+		var b bytes.Buffer
+		if err := page.ExecuteTemplate(&b, "bb-records", map[string]any{"Detail": detail}); err != nil {
+			t.Fatal(err)
+		}
+		html := b.String()
+		if strings.Contains(html, "A &amp; &lt;B&gt;") != saved || (saved && !strings.Contains(html, "Saved</p><p>A &amp; &lt;B&gt;</p>")) {
+			t.Fatal(html)
+		}
+	}
+}
+
 func TestRecordFinder(t *testing.T) {
 	page := template.Must(template.New("page").Parse(`{{define "bb-record-tools"}}{{template "bb-record-search" .}}{{end}}{{define "bb-record-content"}}{{.}}{{end}}`))
 	template.Must(page.ParseFS(brands.Files(), "ui/_records.html", "ui/_record-rows.html", "ui/_record-finder.html"))
