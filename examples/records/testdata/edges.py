@@ -1,5 +1,6 @@
 """Check the example with awkward content, quick input and late responses."""
 import argparse
+import re
 import shutil
 import sys
 from pathlib import Path
@@ -115,6 +116,26 @@ def check_reads(browser, vendor):
         expect(rows).to_have_count(2)
         page.wait_for_timeout(350)
         assert [r.get("q") for r in requests] == ["Orchard", "Willow"], requests
+
+        # Type and undo a character either side of a discarded response.
+        # Use capture and bubble to stay inside the same input delay on slow runners.
+        search.evaluate("""q => {
+            function type(value) {
+                q.value = value;
+                q.dispatchEvent(new InputEvent("input", {bubbles:true}));
+            }
+            document.addEventListener("htmx:beforeSwap", () => type("Atriumx"),
+                {once:true, capture:true});
+            document.addEventListener("htmx:beforeSwap", () => type("Atrium"), {once:true});
+        }""")
+        search.fill("Atrium")
+        expect(rows).to_have_count(1)
+        expect(rows.first).to_have_attribute("href", re.compile(r"\bid=90\b"))
+        expect(search).to_have_value("Atrium")
+        expect(search).to_be_focused()
+        assert [r.get("q") for r in requests[2:]] == ["Atrium", "Atrium"], requests
+        search.fill("Willow")
+        expect(rows).to_have_count(2)
 
         # A slow read returning as the next query is typed cannot replace the list.
         delayed = []
