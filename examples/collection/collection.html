@@ -1,0 +1,149 @@
+{{/* Parse after the page and controls, before the project's field list. */}}
+{{define "record-head"}}
+  <link rel="icon" href="{{.Mark}}">
+  <link rel="stylesheet" href="/label/ui/symbols.css">
+{{end}}
+{{define "record-identity"}}<small>{{.Department}}</small>{{end}}
+{{define "record-edition"}}<p class="season">{{.Edition}}</p>{{end}}
+{{define "record-choice-mark"}}{{with .Symbol}}{{template "collection-symbol" .}}{{end}}{{end}}
+
+{{define "collection-symbol"}}<svg class="bb-sym bb-sym--alone" aria-hidden="true"><use href="/label/ui/symbols.svg#bb-sym-{{.}}"/></svg>{{end}}
+
+{{define "_record-finder.html"}}
+<div class="bb-record-finder">
+  <label class="bb-field">
+    <span class="sr">{{.SearchLabel}}</span>
+    {{template "collection-symbol" "search"}}
+    <input type="search" placeholder="{{.Placeholder}}" name="q" value="{{.Query}}"{{template "bb-record-search-focus" .}}>
+  </label>
+  {{if .Filters}}
+    <fieldset>
+      <legend class="sr">{{.FilterLabel}}</legend>
+      {{range .Filters}}
+        <label><input type="radio" name="filter" value="{{.Value}}"{{if .Selected}} checked{{end}}><span>{{.Label}}</span></label>
+      {{end}}
+    </fieldset>
+  {{end}}
+  <button class="bb-button" type="submit">{{.SubmitLabel}}</button>
+</div>
+{{end}}
+
+{{define "collection-sheet"}}
+  <div class="sheet-title">
+    <div><p class="caps">{{.Edition}}</p><h2 id="sheet-title">{{.Sheet.Label}}</h2></div>
+    <a class="icon-button" href="{{.Sheet.CloseURL}}" hx-boost="false" aria-label="{{.Sheet.CloseLabel}}"
+       {{if not .Sheet.Open}}x-on:click.prevent="close"{{end}}>{{template "collection-symbol" "close"}}</a>
+  </div>
+  <p>{{.Progress}}</p>
+  <ul>{{range .AllRows}}
+    <li>
+      <a href="{{.URL}}"{{if not $.Sheet.Open}} x-on:click="close"{{end}}>
+        <img width="78" height="52" src="{{.Thumb}}" alt="">
+        <span><b>{{.Title}}</b> · {{.Summary}}<small>{{.Artist}}</small></span>
+        <span class="state" data-tone="{{.Tone}}">{{.Meta}}</span>
+      </a>
+      {{if .Note}}<p>{{.Note}}</p>{{end}}
+    </li>
+  {{end}}</ul>
+{{end}}
+
+{{define "bb-record-tools"}}
+  {{if .Sheet.Open}}
+    <section class="sheet" aria-labelledby="sheet-title">{{template "collection-sheet" .}}</section>
+  {{else}}
+    <div class="folio" x-data="collectionView">
+      <div class="tally" role="status">{{.Progress}}
+        <span class="swatches" aria-hidden="true">{{range .AllRows}}<i{{if .Reviewed}} class="done"{{end}}></i>{{end}}</span>
+      </div>
+      <a class="sheet-link" href="{{.Sheet.URL}}" hx-boost="false" x-on:click="open">
+        {{template "collection-symbol" "list"}}{{.Sheet.Label}}
+      </a>
+      <dialog class="sheet" aria-labelledby="sheet-title" x-on:close="returnFocus">
+        {{template "collection-sheet" .}}
+      </dialog>
+    </div>
+    <div class="record-results-heading sr">
+      <h2 role="status" tabindex="-1"{{if .Finder.ReturnSearch}} data-return-search{{end}}>{{.ResultLabel}}</h2>
+    </div>
+  {{end}}
+{{end}}
+
+{{define "_record-rows.html"}}
+{{if not .Sheet.Open}}
+  <ul class="bb-record-rows">
+    {{range .Rows}}
+      <li>
+        <a class="bb-record" href="{{.URL}}"{{if not $.Detail}}{{template "bb-record-row-focus" .}}{{end}}{{if and $.Detail .Current}} aria-current="true"{{end}}>
+          <img width="96" height="64" src="{{.Thumb}}" alt="">
+          <span class="bb-record-text">
+            <strong>{{.Title}}</strong>
+            <span>{{.Summary}}</span>
+            <span class="state" data-tone="{{.Tone}}">{{.Meta}}</span>
+          </span>
+          {{template "collection-symbol" "forward"}}
+        </a>
+      </li>
+    {{else}}<li class="bb-empty">{{.Empty}}</li>
+    {{end}}
+  </ul>
+{{end}}
+{{end}}
+
+{{define "bb-record-overview"}}
+  {{if .Rows}}
+    <section class="table-view">
+      {{range .Rows}}
+        <a href="{{.URL}}">
+          <img src="{{.Thumb}}" width="240" height="160" loading="lazy" alt="{{.Alt}}">
+          <b>{{.Title}}</b> · {{.Summary}}<small>{{.Artist}} · {{.Medium}}</small>
+        </a>
+      {{end}}
+    </section>
+  {{end}}
+{{end}}
+
+{{define "bb-record-content"}}
+  <div class="plate" x-data="collectionView">
+    <a href="{{.Artwork}}" aria-label="{{.Enlarge}}" hx-boost="false" x-on:click="open">
+      <img src="{{.Artwork}}" width="1200" height="800" alt="{{.Alt}}" fetchpriority="high">
+      <span>{{template "collection-symbol" "add"}}</span>
+    </a>
+    <dialog class="lightbox" x-on:close="returnFocus" aria-label="{{.Enlarge}}">
+      <div class="viewer">
+        <div class="viewer-head">
+          <div><em>{{.Title}}</em><span>{{.Artist}} · {{.Year}}</span></div>
+          <button class="icon-button" type="button" x-on:click="close" aria-label="{{.CloseImage}}">{{template "collection-symbol" "close"}}</button>
+        </div>
+        <img width="1200" height="800" src="{{.Artwork}}" loading="lazy" alt="{{.Alt}}">
+        <p>{{.Medium}} · {{.Size}} · {{.Summary}}</p>
+      </div>
+    </dialog>
+  </div>
+  <div class="caption">
+    <div class="credit">
+      <h2>{{.Title}}</h2>
+      <p><b>{{.Artist}}</b><span>{{.Year}}</span></p>
+    </div>
+    <div class="details">
+      <p>{{.Summary}}</p>
+      <p>{{.Medium}} <span>·</span> <span class="dimensions">{{.Size}}</span></p>
+    </div>
+  </div>
+  {{if .Saved}}
+    <section class="outcome">
+      <div>
+        <p class="bb-editor-saved" tabindex="-1" role="status" data-tone="{{.Tone}}">
+          {{with .Symbol}}{{template "collection-symbol" .}}{{end}}{{.Meta}}
+          {{if .Confirmation}}<span>{{.Confirmation}}</span>{{end}}
+        </p>
+        {{if .Note}}<p class="saved-note">{{.Note}}</p>{{end}}
+      </div>
+      <div class="actions">
+        {{with .Edit}}<a href="{{.URL}}" class="bb-button">{{template "collection-symbol" "edit"}}{{.Label}}</a>{{end}}
+        {{with .Next}}<a href="{{.URL}}" class="bb-button bb-button--primary">{{.Label}}{{template "collection-symbol" "forward"}}</a>{{end}}
+      </div>
+    </section>
+  {{else}}
+    {{template "bb-record-form" .}}
+  {{end}}
+{{end}}

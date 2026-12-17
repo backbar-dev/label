@@ -14,6 +14,12 @@ It does not add an app wizard, a new pack schema or automatic issue submission.
 [Build and score a task](task-review.md) gives authors a short brief.
 Reviewers can score the result from a task alone.
 
+For a worked example, compare the [records page](../examples/records/README.md)
+with the [print gallery](../examples/collection/README.md). The gallery uses
+the same form and Atlas pack. Its designer prepared a project layout,
+the illustration set and a way to inspect the work before a decision.
+An author changing the fields can keep those decisions intact.
+
 Start from the person's task and the records already available. An agent should
 recommend a suitable route, prepare a concrete example and ask only for missing
 information that changes the outcome. Do not make the person complete a design

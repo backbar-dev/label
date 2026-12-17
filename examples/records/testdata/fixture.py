@@ -122,7 +122,7 @@ class Exhibits:
 
 
 @contextmanager
-def fixture(vendor, model, directory=HERE, port=0, *, updates=None):
+def fixture(vendor, model, directory=HERE, port=0, *, updates=None, extra_assets=None, templates=()):
     """Serve only the test files and the app's two local libraries."""
     assets = {"/vendor/"+name: vendor / name for name in ("htmx.min.js", "alpine-csp.min.js")}
     assets.update({"/"+name: directory / name for name in ("records.css", "records.js")})
@@ -132,6 +132,8 @@ def fixture(vendor, model, directory=HERE, port=0, *, updates=None):
         for path in (LABEL / sub).iterdir():
             if path.suffix in (".css", ".woff2", ".svg"):
                 assets["/label/"+str(path.relative_to(LABEL))] = path
+    if extra_assets:
+        assets.update(extra_assets)
     for path in assets.values():
         if not path.is_file():
             raise FileNotFoundError(path)
@@ -168,7 +170,7 @@ def fixture(vendor, model, directory=HERE, port=0, *, updates=None):
             self.send_template(name, data, 422 if invalid else 200)
 
         def send_template(self, name, data, status):
-            html = run([render, name], cwd=directory, input=json.dumps(data).encode(), capture_output=True)
+            html = run([render, name, *templates], cwd=directory, input=json.dumps(data).encode(), capture_output=True)
             if html.returncode:
                 raise RuntimeError(html.stderr.decode())
             self.reply(html.stdout, "text/html; charset=utf-8", status)

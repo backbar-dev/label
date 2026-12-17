@@ -59,7 +59,7 @@
       <input type="radio" name="{{$.Name}}" value="{{.Value}}"{{if eq .Value $.Value}} checked{{end}}
         {{- if $.Error}} aria-invalid="true"{{if and $.First (eq $i 0)}} autofocus{{end}}{{end}}
         {{- if or $.Hint $.Error}} aria-describedby="{{if $.Hint}}hint-{{$.Name}}{{end}}{{if and $.Hint $.Error}} {{end}}{{if $.Error}}error-{{$.Name}}{{end}}"{{end}}>
-      <span>{{.Label}}</span>
+      {{block "record-choice-mark" .}}{{end}}<span>{{.Label}}</span>
     </label>
     {{end}}
   </div>
