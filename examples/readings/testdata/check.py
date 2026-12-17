@@ -10,7 +10,7 @@ from studio import HERE, Studio, studio
 
 sys.path.insert(0, str(HERE.parents[1] / "cmd/showcase"))
 from review.movement import check_hit_area, stationary
-from viewport import check_clear, check_masthead
+from viewport import check_choice_label, check_clear, check_masthead
 
 
 def check(browser, vendor, width, height, scripts, large, screens):
@@ -64,6 +64,7 @@ def check(browser, vendor, width, height, scripts, large, screens):
 
         expect(previous).to_have_text("−8.4 dBFS")
         expect(field).to_have_value("")
+        check_choice_label(page, "Input gain")
         view("open")
         if not touch and scripts:
             check_masthead(page, save)

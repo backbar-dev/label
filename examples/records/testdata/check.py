@@ -8,7 +8,7 @@ from playwright.sync_api import expect, sync_playwright
 from fixture import LABEL, PACKS, fixture, hanging_plan
 
 sys.path.insert(0, str(LABEL / "cmd/showcase"))
-from viewport import check_clear
+from viewport import check_choice_label, check_clear
 from review.movement import stationary
 from review.records import check_cancel_create, check_live_search, check_records
 
@@ -74,6 +74,7 @@ def check(browser, vendor, pack, width, scripts, output):
         expect(detail).to_contain_text("East wing")
         evidence = find(".record-evidence dd")
         expect(evidence).to_have_text(["63 cm", "60 cm"])
+        check_choice_label(page, "Decision")
         # Measure the first view before a driver can scroll to a control.
         # This short two-field decision fits. Long content may need the page.
         if scripts:

@@ -10,7 +10,7 @@ from gallery import Collection, RECORDS, gallery
 sys.path.insert(0, str(RECORDS.parents[1] / "cmd/showcase"))
 from review.movement import stationary
 from review.spacing import check_single_line
-from viewport import check_clear, check_masthead
+from viewport import check_choice_label, check_clear, check_masthead
 
 
 def check(browser, vendor, width, height, js, screens, large=False):
@@ -42,7 +42,7 @@ def check(browser, vendor, width, height, js, screens, large=False):
                 let bad = []
                 for (const el of document.querySelectorAll('.record-screen *')) {
                     if (!el.clientWidth || el.clientWidth < 3 || !el.getClientRects().length ||
-                        el.matches("textarea, input, svg, use, .sr, legend")) continue
+                        el.matches("textarea, input, svg, use, .sr")) continue
                     const r = el.getBoundingClientRect()
                     if (r.left < -1 || r.right > innerWidth + 1 || el.scrollWidth > el.clientWidth + 2)
                         bad.push([el.localName, el.className, el.scrollWidth, el.clientWidth])
@@ -58,6 +58,7 @@ def check(browser, vendor, width, height, js, screens, large=False):
             control.tap() if touch else control.click()
 
         view("open")
+        check_choice_label(page, "Decision")
         if not touch and js:
             check_masthead(page, field)
         assert {p for p in pictures if not p.endswith("-small.webp")} == {"east-wing.webp"}
