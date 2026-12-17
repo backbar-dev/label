@@ -54,7 +54,17 @@ def stationary(page, **selectors):
                     missing.add(name);
                     continue;
                 }
-                const rect = nodes[0].getBoundingClientRect();
+                const field = nodes[0];
+                if (field.matches('textarea') || (field.matches('input') &&
+                        ['text', 'search', 'email', 'url', 'tel', 'password'].includes(field.type))) {
+                    const style = getComputedStyle(field);
+                    for (const edge of ['Top', 'Right', 'Bottom', 'Left']) {
+                        const inset = parseFloat(style['border' + edge + 'Width']) +
+                                      parseFloat(style['padding' + edge]);
+                        values[name + '.inset' + edge] = Math.round(inset * 1000) / 1000;
+                    }
+                }
+                const rect = field.getBoundingClientRect();
                 for (const key of ['x', 'y', 'width', 'height']) {
                     values[name + '.' + key] = rect[key];
                 }

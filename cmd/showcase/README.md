@@ -190,6 +190,11 @@ with stationary(page, search="#q", trigger="#review-only"):
 
 The helper looks up each selector again after swaps. It fails on a missing
 or ambiguous target, a change in its viewport rectangle or a page scroll.
+For text inputs and textareas it also checks the combined border and
+padding on each edge. A thicker error border can move the text inside
+a fixed box. Reducing padding by the same amount keeps the inset steady.
+Check the caret and the last line of a long draft separately.
+
 Leave expanding content out of the measured set. Check its intended result
 and focus separately. For a full navigation, compare the return position
 instead. This check only covers frames sampled during a same-page action.
