@@ -1,0 +1,68 @@
+{{define "record-attributes"}} name="{{.Name}}" id="field-{{.Name}}"
+  {{- if .Error}} aria-invalid="true"{{if .First}} autofocus{{end}}{{end}}
+  {{- if or .Hint .Error}} aria-describedby="{{if .Hint}}hint-{{.Name}}{{end}}{{if and .Hint .Error}} {{end}}{{if .Error}}error-{{.Name}}{{end}}"{{end}}{{end}}
+
+{{define "record-messages"}}
+  {{if .Hint}}<span class="bb-hint" id="hint-{{.Name}}">{{.Hint}}</span>{{end}}
+  {{if .Error}}<span class="bb-error" id="error-{{.Name}}">{{.Error}}</span>{{end}}
+{{end}}
+
+{{define "record-text"}}
+<div class="bb-field bb-field--wide">
+  <label for="field-{{.Name}}">{{.Label}}</label>
+  <input type="text"{{template "record-attributes" .}} value="{{.Value}}">
+  {{template "record-messages" .}}
+</div>
+{{end}}
+
+{{define "record-number"}}
+<div class="bb-field bb-field--wide">
+  <label for="field-{{.Name}}">{{.Label}}</label>
+  <input type="number" step="any"{{template "record-attributes" .}} value="{{.Value}}">
+  {{template "record-messages" .}}
+</div>
+{{end}}
+
+{{define "record-date"}}
+<div class="bb-field bb-field--wide">
+  <label for="field-{{.Name}}">{{.Label}}</label>
+  <input type="date"{{template "record-attributes" .}} value="{{.Value}}">
+  {{template "record-messages" .}}
+</div>
+{{end}}
+
+{{define "record-notes"}}
+<div class="bb-field bb-field--wide">
+  <label for="field-{{.Name}}">{{.Label}}</label>
+  <textarea rows="3"{{template "record-attributes" .}}>
+{{.Value}}</textarea>
+  {{template "record-messages" .}}
+</div>
+{{end}}
+
+{{define "record-select"}}
+<div class="bb-field bb-field--wide">
+  <label for="field-{{.Name}}">{{.Label}}</label>
+  <select{{template "record-attributes" .}}>
+    {{range .Options}}<option value="{{.Value}}"{{if eq .Value $.Value}} selected{{end}}>{{.Label}}</option>{{end}}
+  </select>
+  {{template "record-messages" .}}
+</div>
+{{end}}
+
+{{define "record-choice"}}
+<fieldset class="bb-field">
+  <legend>{{.Label}}</legend>
+  <div class="record-choices">
+    {{range $i, $opt := .Options}}
+    <label class="bb-choice">
+      <input type="radio" name="{{$.Name}}" value="{{.Value}}"{{if eq .Value $.Value}} checked{{end}}
+        {{- if $.Error}} aria-invalid="true"{{if and $.First (eq $i 0)}} autofocus{{end}}{{end}}
+        {{- if or $.Hint $.Error}} aria-describedby="{{if $.Hint}}hint-{{$.Name}}{{end}}{{if and $.Hint $.Error}} {{end}}{{if $.Error}}error-{{$.Name}}{{end}}"{{end}}>
+      <span>{{.Label}}</span>
+    </label>
+    {{end}}
+  </div>
+  {{template "record-messages" .}}
+</fieldset>
+{{end}}

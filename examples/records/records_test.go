@@ -1,0 +1,85 @@
+package records_test
+
+import (
+	"bytes"
+	"html/template"
+	"strings"
+	"testing"
+
+	brands "github.com/backbar-dev/label"
+)
+
+func TestPage(t *testing.T) {
+	parts := template.Must(template.ParseFS(brands.Files(), "ui/_record*.html"))
+	template.Must(parts.ParseFiles("page.html", "controls.html", "fields.html"))
+	type data = map[string]any
+	model := data{
+		"Language": "en", "Pack": "chartroom", "Organisation": "Workshop", "Title": "Exhibits",
+		"Finder":   data{"URL": "/", "SearchLabel": "Title", "SubmitLabel": "Search"},
+		"Overview": data{"Title": "This week"},
+		"Rows":     []data{{"Title": "A & B", "Marker": "86", "URL": "/?id=86", "Current": true}},
+	}
+	render := func(name string, want ...string) {
+		t.Helper()
+		var html bytes.Buffer
+		if err := parts.ExecuteTemplate(&html, name, model); err != nil {
+			t.Fatal(err)
+		}
+		for _, s := range want {
+			if !strings.Contains(html.String(), s) {
+				t.Errorf("missing %q in %s", s, html.String())
+			}
+		}
+	}
+	render("page", `/label/brands/chartroom/brand.css`, "This week", "A &amp; B", `hx-get="/"`)
+	detail := data{
+		"ID": "86", "Title": "A & B", "Action": "/save", "SubmitLabel": "Save",
+		"Hidden": []data{{"Name": "id", "Value": "86"}},
+		"Fields": data{
+			"Decision": data{"Name": "decision", "Value": "show", "Options": []data{{"Label": "Display", "Value": "show"}}},
+			"Note":     data{"Name": "note", "Value": "<note>", "Error": "Required", "First": true, "Hint": "Reason"},
+		},
+	}
+	model["Detail"] = detail
+	render("bb-records", `aria-current="true"`, `name="id" value="86"`, `method="post" action="/save"`, `value="show" checked`, `name="note"`, `autofocus aria-describedby="hint-note error-note"`, "&lt;note&gt;")
+	detail["Saved"] = true
+	detail["Values"] = []data{{"Label": "Decision", "Value": "Display"}}
+	detail["Edit"] = data{"Label": "Revise", "URL": "/edit/86"}
+	render("page", "<dt>Decision</dt><dd>Display</dd>", `href="/edit/86"`)
+}
+
+func TestAuthorFields(t *testing.T) {
+	type data = map[string]any
+	for _, name := range []string{"text", "number", "date", "notes", "select", "choice"} {
+		t.Run(name, func(t *testing.T) {
+			parts := template.Must(template.ParseFiles("controls.html"))
+			field := data{
+				"Name": "answer", "Label": "Answer", "Value": "6", "First": true,
+				"Options": []data{{"Label": "One", "Value": "1"}, {"Label": "Six", "Value": "6"}},
+				"Hint":    "A & B", "Error": "Try <five>",
+			}
+			var html bytes.Buffer
+			if err := parts.ExecuteTemplate(&html, "record-"+name, field); err != nil {
+				t.Fatal(err)
+			}
+			s := html.String()
+			if strings.Count(s, "autofocus") != 1 || !strings.Contains(s, `name="answer"`) ||
+				!strings.Contains(s, `aria-describedby="hint-answer error-answer"`) ||
+				!strings.Contains(s, "A &amp; B") || !strings.Contains(s, "Try &lt;five&gt;") {
+				t.Fatal(s)
+			}
+			value := `value="6"`
+			switch name {
+			case "choice":
+				value += " checked"
+			case "select":
+				value += " selected"
+			case "notes":
+				value = "\n6</textarea>"
+			}
+			if !strings.Contains(s, value) {
+				t.Fatal(s)
+			}
+		})
+	}
+}

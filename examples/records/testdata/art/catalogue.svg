@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 140">
+ <symbol id="catalogue" viewBox="0 0 200 140">
+  <g stroke="#273444" stroke-width="3" stroke-linejoin="round">
+   <path fill="#e2b448" d="M27 25h54l18 17h72v78H27Z"/>
+   <path fill="#fff" d="M47 14h106v93H47Z"/><path fill="#f9dfe6" d="M37 28h103v84H37Z"/>
+   <path fill="#ac225f" d="M27 120L12 57h176l-18 63Z"/>
+   <path fill="#fffbf3" d="M69 72h62v23H69z"/><path d="M79 83h42"/>
+  </g>
+ </symbol>
+ <use href="#catalogue"/></svg>

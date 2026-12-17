@@ -1,0 +1,109 @@
+{{define "page"}}<!doctype html>
+<html lang="{{.Language}}" data-brand-dark>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="htmx-config" content='{"allowEval":false,"allowScriptTags":false,"selfRequestsOnly":true,"historyCacheSize":0,"includeIndicatorStyles":false,"refreshOnHistoryMiss":true,"responseHandling":[{"code":"204","swap":false},{"code":"[23]..","swap":true},{"code":"422","swap":true,"error":true},{"code":"[45]..","swap":false,"error":true}]}'>
+  <title>{{.Title}} · {{.Organisation}}</title>
+  <link rel="stylesheet" href="/label/brands/{{.Pack}}/brand.css">
+  <link rel="stylesheet" href="/label/ui/common.css">
+  <link rel="stylesheet" href="/label/ui/controls.css">
+  <link rel="stylesheet" href="/label/ui/finder.css">
+  <link rel="stylesheet" href="/records.css">
+  <script defer src="/vendor/htmx.min.js"></script>
+  <script defer src="/records.js"></script>
+  <script defer src="/vendor/alpine-csp.min.js"></script>
+</head>
+<body class="records-example">
+  <main>{{template "record-workspace" .}}</main>
+</body>
+</html>{{end}}
+
+{{define "record-workspace"}}
+<div class="record-screen bb-ui" data-pack="{{.Pack}}">
+  <div class="bb-record-workspace" x-data="workbench" x-on:input="remember"
+        hx-boost="true" hx-push-url="false" hx-target=".bb-records"
+        hx-swap="outerHTML settle:0ms show:none focus-scroll:false" hx-history="false">
+    {{if .Organisation}}
+    <header class="record-masthead">
+      {{if .Mark}}<img src="{{.Mark}}" width="40" height="40" alt="">{{end}}
+      <span>{{.Organisation}}</span>
+    </header>
+    {{end}}
+    <div class="record-desk">
+      <div class="record-introduction">
+        <div>
+          <h1>{{.Title}}</h1>
+          {{if .Purpose}}<p>{{.Purpose}}</p>{{end}}
+        </div>
+        {{if .Illustration}}<img src="{{.Illustration}}" width="200" height="104" alt="">{{end}}
+      </div>
+      {{with .Finder}}
+      <form class="record-find" method="get" role="search" action="{{.URL}}"
+            hx-get="{{.URL}}" hx-trigger="submit, input delay:200ms" hx-sync="this:replace">
+        {{template "_record-finder.html" .}}
+      </form>
+      {{end}}
+      <p class="bb-error" role="alert" hidden data-read-error>{{.ReadError}}</p>
+      {{template "bb-records" .}}
+    </div>
+  </div>
+</div>
+{{end}}
+
+{{define "bb-record-tools"}}
+  <div class="record-results-heading">
+    <h2 tabindex="-1"{{if and .Finder .Finder.ReturnSearch}} data-return-search{{end}}><span role="status">{{.ResultLabel}}</span></h2>
+    {{with .Create}}<a class="bb-button" href="{{.URL}}">{{.Label}}</a>{{end}}
+  </div>
+{{end}}
+{{define "bb-record-row-focus"}}{{if .ReturnFocus}} autofocus{{end}}{{end}}
+{{define "bb-record-search-focus"}}{{if .ReturnSearch}} autofocus{{end}}{{end}}
+
+{{define "bb-record-overview"}}
+  {{with .Overview}}
+  <aside class="record-overview">
+    {{if .Image}}<img src="{{.Image}}" alt="">{{end}}
+    <h2>{{.Title}}</h2>
+    {{if .Text}}<p>{{.Text}}</p>{{end}}
+    {{template "record-facts" .Values}}
+  </aside>
+  {{end}}
+{{end}}
+
+{{define "record-facts"}}
+  {{if .}}<dl class="record-facts">
+    {{range .}}<div><dt>{{.Label}}</dt><dd>{{.Value}}</dd></div>{{end}}
+  </dl>{{end}}
+{{end}}
+
+{{define "bb-saved-values"}}
+  {{template "record-facts" .Values}}
+  <div class="record-actions">
+    {{with .Edit}}<a class="bb-button bb-button--primary" href="{{.URL}}">{{.Label}}</a>{{end}}
+    {{with .Remove}}<a class="bb-button" href="{{.URL}}">{{.Label}}</a>{{end}}
+  </div>
+{{end}}
+
+{{define "bb-record-form"}}
+  <form data-record="{{.ID}}" data-version="{{.Version}}"{{if .Removing}} data-removing{{end}} {{template "bb-record-save" .Action}}>
+    {{range .Hidden}}<input type="hidden" name="{{.Name}}" value="{{.Value}}">{{end}}
+    {{if .Warning}}<p class="bb-error" role="alert">{{.Warning}}</p>{{end}}
+    <div class="record-previous" hidden>
+      <p class="bb-error" role="alert">{{.Changed}}</p>
+      <dl class="record-facts"></dl>
+    </div>
+    <div class="record-fields">
+      {{if .Removing}}{{template "record-facts" .Values}}{{else}}{{template "record-fields" .Fields}}{{end}}
+    </div>
+    <div class="record-actions">
+      {{if .Removing}}
+      <div class="bb-save-actions">
+        <button class="bb-button bb-button--danger" type="submit">{{.SubmitLabel}}</button>
+        <p class="bb-error" role="alert" hidden>{{.Unconfirmed}}</p>
+      </div>
+      {{else}}{{template "bb-save-actions" .}}{{end}}
+      {{with .Cancel}}<a class="bb-button" href="{{.URL}}" data-cancel>{{.Label}}</a>{{end}}
+    </div>
+  </form>
+{{end}}

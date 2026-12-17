@@ -1,0 +1,153 @@
+"""Check the example with awkward content, quick input and late responses."""
+import argparse
+from pathlib import Path
+from urllib.parse import parse_qsl, urlsplit
+
+from playwright.sync_api import expect, sync_playwright
+
+from fixture import PACKS, Exhibits, fixture
+
+
+class LongLabels(Exhibits):
+    def response(self, params, post):
+        data = super().response(params, post)
+        data["Title"] = "Loans from the permanent collection"
+        data["Organisation"] = "Association of independent regional galleries"
+        data["Create"]["Label"] = "Add an exhibit to the collection"
+        data["BackLabel"] = "Back to the permanent collection"
+        data["Finder"]["Filters"][1]["Label"] = "Approved for the exhibition"
+        data["Finder"]["Filters"][2]["Label"] = "Awaiting a replacement frame"
+        data["Finder"]["SubmitLabel"] = "Find matching exhibits"
+        data["Finder"]["SearchLabel"] = "Title or location in the gallery"
+        if detail := data["Detail"]:
+            detail["SubmitLabel"] = "Record the exhibition decision"
+            detail["Fields"]["Decision"]["Options"][1]["Label"] = "Defer until the new frame is fitted"
+        return data
+
+
+def check_size(browser, vendor, pack, screens):
+    records = LongLabels(pack)
+    records.rows["86"] = ("Willow" * 12, "Gallery east of the permanent collection")
+    with fixture(vendor, records) as url:
+        page = browser.new_page(viewport=dict(width=320, height=740), color_scheme="dark", reduced_motion="reduce")
+        page.set_default_timeout(3000)
+        page.goto(url)
+        page.add_style_tag(content="html { font-size: 200% !important }")
+        page.evaluate("document.fonts.ready")
+        assert page.evaluate("matchMedia('(prefers-color-scheme:dark)').matches")
+        assert page.evaluate("getComputedStyle(document.documentElement).fontSize") == "32px"
+
+        def bounds(name):
+            issues = page.evaluate("""() => {
+                const failures = new Set()
+                for (const el of document.querySelectorAll('.record-screen *')) {
+                    if (!el.clientWidth || !el.getClientRects().length || el.matches('textarea, input')) continue
+                    const box = el.getBoundingClientRect()
+                    if (box.left < -1 || box.right > innerWidth + 1 || el.scrollWidth > el.clientWidth + 1)
+                        failures.add(el.tagName + '.' + el.className)
+                }
+                return [...failures]
+            }""")
+            if screens:
+                screens.mkdir(exist_ok=True, parents=True)
+                page.screenshot(path=screens/f"{pack}-large-{name}.png", full_page=True)
+            assert not issues, (pack, name, issues)
+
+        bounds("start")
+        page.locator('.bb-record[href*="id=86"]').click()
+        expect(page.locator("textarea")).to_be_visible()
+        bounds("edit")
+        page.locator(".bb-save-actions button").click()
+        expect(page.locator("[aria-invalid]").first).to_be_focused()
+        expect(page.locator("#error-decision")).to_be_visible()
+        bounds("error")
+        page.locator(".bb-record-back").click()
+        expect(page.locator('.bb-record[href*="id=86"]')).to_be_focused()
+        assert not records.writes
+        page.close()
+
+
+def check_reads(browser, vendor):
+    model = Exhibits("chartroom")
+    with fixture(vendor, model) as url:
+        page = browser.new_page()
+        page.set_default_timeout(4000)
+        page.goto(url)
+        search, rows = page.locator("input[type=search]"), page.locator(".bb-record")
+        requests = []
+        def on_request(request):
+            if request.url.startswith(url + "?"):
+                requests.append(dict(parse_qsl(urlsplit(request.url).query)))
+        page.on("request", on_request)
+        search.focus()
+        search.evaluate("""q => {
+            q.value = 'O'
+            q.dispatchEvent(new InputEvent("input", {isComposing:true, bubbles:true}))
+        }""")
+        # Let the 200 ms live search timer expire between characters.
+        page.wait_for_timeout(350)
+        assert not requests, requests
+        search.evaluate("""q => {
+            q.value = 'Orchard'
+            q.dispatchEvent(new CompositionEvent('compositionend', {bubbles:true}))
+        }""")
+        expect(rows).to_have_count(1)
+        search.fill("Willow")
+        search.press("Enter")
+        expect(rows).to_have_count(2)
+        page.wait_for_timeout(350)
+        assert [r.get("q") for r in requests] == ["Orchard", "Willow"], requests
+
+        # A slow read returning as the next query is typed cannot replace the list.
+        delayed = []
+        page.route("**/?q=Atrium*", lambda route: delayed.append(route))
+        with page.expect_request("**/?q=Atrium*"):
+            search.fill("Atrium")
+        page.wait_for_function("() => document.querySelector('.htmx-request')")
+        search.fill("East wing")
+        with page.expect_response("**/?q=Atrium*"):
+            delayed.pop().continue_()
+        expect(rows.first).not_to_contain_text("Still life")
+        expect(rows).to_have_count(1)
+        expect(rows.first).to_contain_text("East wing")
+        expect(search).to_be_focused()
+
+        # A quick open must carry the text already visible in the input.
+        search.fill("Willow")
+        rows.first.click()
+        expect(page.locator("textarea")).to_be_visible()
+        page.wait_for_timeout(350)
+        expect(page.locator("textarea")).to_be_visible()
+        expect(rows).to_have_count(2)
+        assert requests[-1] == dict(q="Willow", id="86"), requests
+        page.route("**/?q=error*", lambda route: route.fulfill(status=503))
+        search.fill("error")
+        expect(page.locator("[data-read-error]")).to_be_visible()
+        expect(page.locator("textarea")).to_be_visible()
+        page.unroute("**/?q=error*")
+        search.press("Enter")
+        expect(page.locator(".bb-empty")).to_be_visible()
+        expect(page.locator("[data-read-error]")).to_be_hidden()
+        assert not model.writes
+        page.close()
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("gas", type=Path)
+    parser.add_argument("--browser", choices=("chromium", "webkit", "firefox"), default="chromium")
+    parser.add_argument("--screens", type=Path)
+    args = parser.parse_args()
+    vendor = args.gas.resolve() / "internal/web/static/js/vendor"
+    with sync_playwright() as playwright:
+        browser = getattr(playwright, args.browser).launch()
+        check_reads(browser, vendor)
+        print(args.browser, "live input and late replies passed", flush=True)
+        for pack in PACKS:
+            check_size(browser, vendor, pack, args.screens)
+            print(args.browser, pack, "enlarged text and long labels passed", flush=True)
+        browser.close()
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,90 @@
+# Build a records screen
+
+Use this when someone needs to find a particular record, act on it and
+return to the same place. For a single setting, use a [plain field and
+a button](../../ui/CONTROLS.md#fields).
+
+## Try it
+
+From a Label checkout with Go, Python 3 and a sibling Gas checkout, run
+
+```sh
+python3 -B examples/records/testdata/fixture.py ../gas --pack chartroom
+```
+
+Open the local address it prints. Search for Willow. Defer the exhibit in
+the east wing. Try saving without a reason, then correct it. Return to the
+list and check both Willows. Revise the decision. Stop with Ctrl+C.
+The example keeps fictional records in memory. Never use this test server
+for real work.
+
+Try `sailcloth` for a welcoming illustrated list, `helm` for aligned readings,
+`harbour-glass` for comparing alternatives, `drydock` for numbered work or
+`atlas` for a reading column. Chartroom keeps the decision beside the queue.
+Choose the [language](../../design-docs/design-languages.md) that suits the job.
+
+## Add a form to a prepared page
+
+1. Read the job and the names the app supplies under `Detail.Fields`.
+2. Edit [fields.html](fields.html) alone. Keep one definition of
+   `record-fields`. Put one template call per field in reading order.
+   Each call gets the field object, including its label, current value,
+   hint, options and any error.
+3. Run the app. Test the second of two records with the same title.
+   Interrupt the edit, correct a rejected entry and check the saved
+   values in the detail and the outcome in the list.
+
+For example, if the app supplies `Room`, `Day` and `People`, replace the
+contents of the file with
+
+```html
+{{define "record-fields"}}
+  {{template "record-select" .Room}}
+  {{template "record-date" .Day}}
+  {{template "record-number" .People}}
+{{end}}
+```
+
+| Use | For |
+|---|---|
+| `record-text` | A short line |
+| `record-notes` | A longer answer |
+| `record-number` | A quantity. The server checks its units and limits. |
+| `record-date` | A calendar date |
+| `record-choice` | A few alternatives to compare |
+| `record-select` | One of many alternatives |
+
+The page already supplies the form, save, cancel, error messages, focus,
+drafts, saved values and return. Keep those in the page. If a field is
+missing from the app, change the host data before using it here.
+
+## Set up the first page
+
+Follow [the host instructions](host.md) once. Use the app's existing
+templates and local scripts. A static site can just take the
+[linked rows](host.md#use-a-list-in-block).
+
+A designer can [make a language](../../design-docs/design-creation.md)
+and [a family of illustrations](../../design-docs/illustration-creation.md)
+before handing over the fields. Choose the layout around the decision
+first. See the [gallery invitation](testdata/art/collection.svg) and
+[queue marker](testdata/art/catalogue.svg) for two treatments of the same
+collection. Keep the task legible with the art covered.
+
+## Check the result
+
+From the Label root, use the [showcase browser setup](../../cmd/showcase/README.md)
+and the Gas checkout above.
+
+```sh
+go test ./...
+python3 -B examples/records/testdata/check.py ../gas --browser chromium
+python3 -B examples/records/testdata/edges.py ../gas --browser chromium
+```
+
+Repeat with `--browser webkit`. Add `--screens /tmp/label-review` to save
+the views. The first script runs the example across all six languages,
+including touch emulation and ordinary forms without scripts. Use
+`--pack atlas` to try one. The second checks late reads, input composition,
+long labels and doubled root text size in dark mode. Use the same
+[task review](../../design-docs/task-review.md) on the actual app.

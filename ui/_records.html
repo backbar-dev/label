@@ -11,6 +11,8 @@
       {{block "bb-record-secondary" $}}{{end}}
       {{template "bb-record-content" .}}
     </div>
+    {{else}}
+      {{block "bb-record-overview" .}}{{end}}
     {{end}}
   </div>
 </div>

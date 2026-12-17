@@ -1,0 +1,300 @@
+/* The app owns the page. The shared partials own the rows, fields and breakpoints. */
+/* Load on this task page only. A snapshot can intercept the first press on a new page. */
+@view-transition { navigation: none; }
+html:has(.record-screen) { scrollbar-gutter: stable; }
+.records-example { color-scheme: light dark; margin: 0; background: var(--brand-ground); }
+.record-screen.bb-ui {
+  background: var(--brand-ground);
+  color: var(--brand-ink);
+  font: 1rem/1.45 var(--brand-font-body);
+  overflow-wrap: anywhere;
+}
+.records-example .bb-record-workspace { width: min(72rem, 100% - clamp(32px, 7vw, 7rem)); }
+.record-screen .bb-record-workspace {
+  container: desk / inline-size;
+  max-width: 72rem;
+  margin-inline: auto;
+  padding-bottom: 3rem;
+}
+.record-masthead, .record-introduction, .record-results-heading, .record-actions, .record-choices {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.record-masthead {
+  padding-block: 1rem;
+  font-size: .85rem;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  border-bottom: 1px solid var(--brand-rule);
+}
+.record-masthead img { flex: none; }
+.record-introduction, .record-results-heading { justify-content: space-between; }
+.record-introduction { padding-block: clamp(1.25rem, 3vw, 2.5rem); }
+.record-introduction img { max-width: 28%; height: auto; object-fit: contain; }
+.record-screen :is(h1, h2), .record-introduction p, .record-facts, .record-overview p { margin: 0; }
+.record-screen :is(h1, h2) { text-wrap: balance; font: 700 1.7rem/1.14 var(--brand-font-heading); }
+.record-screen h1 { font-size: clamp(2.1rem, 5vw, 3.9rem); letter-spacing: -.025em; }
+.record-introduction p, .record-overview p { max-width: 54ch; margin-top: .5rem; color: var(--brand-muted); }
+
+.record-desk { overflow-anchor: none; }
+.record-find { margin-bottom: 1.5rem; }
+.record-screen .bb-button { min-height: 46px; font-size: .96rem; font-weight: 650; padding-inline: 1.15rem; }
+.record-screen .record-find .bb-facets { gap: .5rem; }
+.record-screen .record-find .bb-record-finder label.bb-facet {
+  width: auto;
+  min-height: 48px;
+  cursor: pointer;
+}
+.record-screen .record-find .bb-record-finder > button { min-height: 48px; }
+/* Give live search the width of the list. Keep an explicit submit without scripts. */
+.record-screen .record-find[data-live] .bb-record-finder > button { display: none; }
+.record-screen[data-pack="helm"] .record-find .bb-record-finder { border: 0; padding: 0; }
+@container desk (min-width: 32rem) {
+  .record-screen .record-find:not([data-live]) .bb-record-finder {
+    grid-template-columns: minmax(0, 1fr) fit-content(32%);
+    align-items: end;
+  }
+  .record-find:not([data-live]) fieldset { grid-column: 1 / -1; }
+  .record-find:not([data-live]) button { grid-column: 2; grid-row: 1; }
+}
+@container desk (min-width: 56rem) {
+  .record-screen:is([data-pack="sailcloth"], [data-pack="helm"], [data-pack="atlas"]) .record-find[data-live] .bb-record-finder:has(fieldset) {
+    grid-template-columns: minmax(0, 1fr) fit-content(43%);
+    align-items: end;
+  }
+}
+@container desk (width < 46rem) {
+  .record-desk:has([data-open]) > :is(.record-introduction, .record-find) { display: none; }
+  .record-desk:has([data-open]) { padding-top: 1rem; }
+}
+.record-results-heading, .record-actions, .record-choices { flex-wrap: wrap; gap: .75rem; }
+.record-results-heading h2 { font: 600 1rem/1.4 var(--brand-font-body); }
+.record-screen .bb-record-rows .bb-record:focus-visible { outline-offset: -3px; }
+.record-screen :is(h2, .bb-editor-saved):focus-visible {
+  outline-color: transparent;
+  text-decoration: underline .12em var(--brand-focus);
+  text-underline-offset: .18em;
+}
+.record-screen .bb-record-text { gap: .18rem; }
+.record-screen .bb-record-text strong { font-size: 1.12rem; }
+.record-screen .bb-record-meta { font-size: .9rem; }
+.record-screen .bb-empty { list-style: none; padding: 1.25rem; border: 1px solid var(--brand-rule); border-radius: var(--bb-radius); }
+.record-overview, .record-screen .bb-record-detail {
+  padding: clamp(1.1rem, 3vw, 2rem);
+  background: var(--brand-surface);
+  border: 1px solid var(--brand-rule);
+  border-radius: var(--bb-radius);
+  min-width: 0;
+}
+.record-overview > img { display: block; width: 100%; max-height: 13rem; object-fit: contain; margin-bottom: 1.5rem; }
+.record-screen .bb-record-detail { gap: .75rem; }
+.record-screen .bb-record-detail .bb-field { min-inline-size: 0; }
+.record-screen .bb-record-detail .bb-field, .record-screen .bb-record-detail .bb-field > * { max-inline-size: 100%; }
+.record-screen :is(.bb-editor-saved, h2, a, .bb-field) { scroll-margin-block: 1rem; }
+.record-screen .bb-record-detail .bb-record-back { margin-bottom: .75rem; }
+.bb-editor-marker { color: var(--brand-primary); font-weight: 700; font-variant-numeric: tabular-nums; }
+.bb-record-detail form, .record-facts { padding-top: .75rem; }
+.record-screen .bb-record-detail form[data-record] { margin-top: .5rem; border-top: 1px solid var(--brand-rule); padding-top: 1.25rem; }
+.record-facts > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem 1rem; padding-block: .8rem; border-bottom: 1px solid var(--brand-rule); }
+.record-facts dt { color: var(--brand-muted); }
+.record-facts dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; white-space: pre-wrap; }
+.record-choices { width: 100%; align-items: stretch; }
+.record-screen .record-choices .bb-choice {
+  flex: 1 1 8rem;
+  min-height: 48px;
+  align-items: center;
+  padding: .65rem .85rem;
+  font-size: 1rem;
+  border: 1px solid var(--brand-edge);
+  border-radius: var(--bb-control-radius);
+  cursor: pointer;
+}
+.record-screen .record-choices .bb-choice:has(:checked) {
+  border-color: var(--brand-primary);
+  box-shadow: inset 0 0 0 1px var(--brand-primary);
+  background: var(--brand-primary-tint);
+}
+.record-screen .bb-record-detail .bb-field > :is(legend, label) { font-size: 1rem; }
+.record-screen .bb-record-detail .bb-field > :is(select, textarea, input) {
+  min-width: 0;
+  max-width: 100%;
+  min-height: 46px;
+  font-size: 1rem;
+}
+.record-screen .bb-record-detail .bb-field > textarea { min-height: 7rem; }
+.record-actions { align-items: flex-start; margin-top: .75rem; }
+.record-screen .record-actions > .bb-save-actions { flex: 1 1 11rem; }
+.record-screen .bb-save-actions button { width: 100%; }
+.record-screen .bb-error:not([hidden]), .record-previous:not([hidden]) { margin-bottom: 1rem; }
+.record-screen .bb-editor-saved:empty, .record-actions:not(:has(*)) { display: none; }
+.record-screen [inert] { opacity: .65; }
+.record-screen [aria-busy="true"] { cursor: progress; }
+@media (prefers-reduced-motion: no-preference) {
+  .record-screen :is(.bb-choice, .bb-button, .bb-facet) {
+    transition: background-color var(--brand-dur-fast, 120ms), box-shadow var(--brand-dur-fast, 120ms);
+  }
+  .bb-record-detail, .bb-editor-saved { animation: appear 140ms ease-out; }
+  @keyframes appear { from { opacity: .6; } }
+}
+
+/* A queue or planner keeps the work alongside the search, even before selection. */
+@container desk (min-width: 46rem) {
+  .record-screen:is([data-pack="chartroom"], [data-pack="harbour-glass"], [data-pack="drydock"]) .record-desk {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    grid-template-rows: max-content max-content max-content minmax(0, 1fr);
+    column-gap: clamp(1.2rem, 3vw, 2.5rem);
+    align-items: start;
+    padding-top: 2rem;
+  }
+  .record-screen:is([data-pack="chartroom"], [data-pack="harbour-glass"], [data-pack="drydock"]) .record-desk :is(.bb-records, .bb-record-layout) { display: contents; }
+  .record-screen:is([data-pack="chartroom"], [data-pack="harbour-glass"], [data-pack="drydock"]) .record-desk > .record-introduction { grid-area: 1 / 1; padding-top: 0; padding-bottom: 1.5rem; }
+  .record-screen:is([data-pack="chartroom"], [data-pack="harbour-glass"], [data-pack="drydock"]) .record-find { grid-area: 2 / 1; }
+  .record-screen:is([data-pack="chartroom"], [data-pack="harbour-glass"], [data-pack="drydock"]) [data-read-error] { grid-area: 3 / 1; }
+  .record-screen:is([data-pack="chartroom"], [data-pack="harbour-glass"], [data-pack="drydock"]) .bb-record-list { grid-area: 4 / 1; }
+  .record-screen:is([data-pack="chartroom"], [data-pack="harbour-glass"], [data-pack="drydock"]) :is(.record-overview, .bb-record-detail) { grid-area: 1 / 2 / -1; }
+}
+
+/* Chartroom. Align references and decisions in a compact queue. */
+.record-screen[data-pack="chartroom"] h1 { font-size: clamp(2rem, 4vw, 2.7rem); }
+.record-screen[data-pack="chartroom"] .bb-button, .record-screen[data-pack="chartroom"] .record-choices .bb-choice { border-radius: 2rem; }
+.record-screen[data-pack="chartroom"] .bb-record-rows > li:first-child .bb-record { border-start-start-radius: 1rem; border-start-end-radius: 1rem; }
+.record-screen[data-pack="chartroom"] .bb-record-rows > li:last-child .bb-record { border-end-start-radius: 1rem; border-end-end-radius: 1rem; }
+.record-screen[data-pack="chartroom"] .bb-record-rows > li + li .bb-record { margin-top: -1px; }
+.record-screen[data-pack="chartroom"] .bb-record[aria-current] { position: relative; }
+.record-screen[data-pack="chartroom"] .bb-record-text { flex: 1; }
+.record-screen[data-pack="chartroom"] .bb-record-meta { border-inline-start: 3px solid var(--brand-accent-1); padding-inline-start: .65rem; }
+.record-screen[data-pack="chartroom"] .bb-record-detail .bb-editor-marker { display: flex; align-items: center; gap: .75rem; color: var(--brand-primary); }
+.record-screen[data-pack="chartroom"] .bb-editor-marker::after { content: ""; flex: 1; height: 1px; background: var(--brand-rule); }
+@container desk (min-width: 31rem) {
+  .record-screen[data-pack="chartroom"] .bb-record-text { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1rem; }
+  .record-screen[data-pack="chartroom"] .bb-record-text .bb-record-meta { grid-column: 1 / -1; }
+}
+
+/* Sailcloth. A broad invitation and a quiet list with a date in the margin. */
+.record-screen[data-pack="sailcloth"] .record-introduction {
+  padding: clamp(1.1rem, 4vw, 3.2rem);
+  border-radius: var(--bb-radius);
+  background: var(--brand-surface-2);
+  margin-block: 1.5rem;
+}
+.record-screen[data-pack="sailcloth"] .record-introduction img { width: 16rem; }
+.record-screen[data-pack="sailcloth"] h1 { color: var(--brand-primary); }
+.record-screen[data-pack="sailcloth"] .bb-record-rows { gap: 0; }
+.record-screen[data-pack="sailcloth"] .bb-record {
+  border: 0;
+  background: transparent;
+  border-radius: 0;
+  border-top: 1px solid var(--brand-rule);
+  padding: 1.1rem .7rem;
+  gap: 1.2rem;
+}
+.record-screen[data-pack="sailcloth"] .bb-record-marker {
+  align-self: start;
+  color: var(--brand-primary);
+  border-top: .32rem solid var(--brand-highlight);
+  border-radius: 0;
+  background: transparent;
+  flex-basis: 4.5rem;
+  padding: .4rem 0;
+}
+.record-screen[data-pack="sailcloth"] .bb-record-text strong { font: 700 1.35rem/1.25 var(--brand-font-heading); }
+.record-screen[data-pack="sailcloth"] .bb-record[aria-current] { background: var(--brand-surface); }
+.record-screen[data-pack="sailcloth"] .bb-record-detail { border-top: .45rem solid var(--brand-highlight); }
+
+/* Helm. Left labels, right-aligned tabular readings and a dark instrument strip. */
+.record-screen[data-pack="helm"] .record-masthead {
+  background: var(--brand-band);
+  color: var(--brand-on-band);
+  padding: .8rem 1.1rem;
+  border-bottom: .26rem solid var(--brand-highlight);
+}
+.record-screen[data-pack="helm"] .record-introduction { padding-block: 1.25rem; }
+.record-screen[data-pack="helm"] h1 { font-size: clamp(1.8rem, 3.3vw, 2.6rem); letter-spacing: 0; }
+.record-screen[data-pack="helm"] .bb-record-rows { gap: 0; border-top: 2px solid var(--brand-edge); }
+.record-screen[data-pack="helm"] .bb-record { padding: .8rem; border: none; border-bottom: 1px solid var(--brand-rule); border-radius: 0; }
+.record-screen[data-pack="helm"] :is(.bb-record-marker, .bb-record-meta, .bb-editor-marker, .record-facts dd) { font-family: var(--brand-font-figures); }
+.record-screen[data-pack="helm"] .bb-record-marker { background: transparent; padding: 0; text-align: left; }
+.record-screen[data-pack="helm"] .bb-record-text { flex: 1; }
+.record-screen[data-pack="helm"] .bb-record-meta { color: var(--brand-ink); font-weight: 600; }
+.record-screen[data-pack="helm"] .bb-record-detail { border-radius: 0; border-top: 3px solid var(--brand-primary); }
+.record-screen[data-pack="helm"] .record-facts > div { padding-block: .55rem; }
+@container desk (min-width: 30rem) {
+  .record-screen[data-pack="helm"] .bb-record-text { grid-template-columns: 1fr 40%; column-gap: .75rem; }
+  .record-screen[data-pack="helm"] .bb-record-text .bb-record-meta { grid-area: 1 / 2 / 3; text-align: end; align-self: center; }
+}
+
+/* Harbour Glass. Group alternatives beside the current plan. */
+.record-screen[data-pack="harbour-glass"] h1 { font-size: clamp(2rem, 4vw, 3rem); font-weight: 550; }
+.record-screen[data-pack="harbour-glass"] .bb-record-rows { grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 1rem; }
+.record-screen[data-pack="harbour-glass"] .bb-record { height: 100%; flex-direction: column; align-items: flex-start; border-radius: 1.35rem; }
+.record-screen[data-pack="harbour-glass"] .bb-record-marker { flex-basis: auto; border-radius: 2rem; padding: .3rem .85rem; }
+.record-screen[data-pack="harbour-glass"] .bb-record-text strong { font: 600 1.24rem/1.28 var(--brand-font-heading); }
+.record-screen[data-pack="harbour-glass"] .bb-record[aria-current] { box-shadow: inset 0 0 0 2px var(--brand-primary); }
+.record-screen[data-pack="harbour-glass"] :is(.record-overview, .bb-record-detail) { padding: clamp(1.25rem, 3vw, 2.4rem); border-radius: 1.8rem; border: 1px solid var(--brand-edge); }
+.record-screen[data-pack="harbour-glass"] .record-facts > div { flex-direction: column; }
+.record-screen[data-pack="harbour-glass"] .record-facts dd { font-size: 1.2rem; }
+
+@container desk (width < 31rem) {
+  .record-screen[data-pack="harbour-glass"] .bb-record { flex-direction: row; align-items: center; }
+  .record-screen[data-pack="harbour-glass"] .bb-record-marker { flex: 0 0 3.75rem; padding-inline: .25rem; }
+}
+
+/* Drydock. Numbered parts and a worksheet. */
+.record-screen[data-pack="drydock"] .record-masthead { border-bottom: 3px solid var(--brand-ink); }
+.record-screen[data-pack="drydock"] h1 { font-size: clamp(2rem, 4vw, 3rem); text-transform: uppercase; }
+.record-screen[data-pack="drydock"] :is(.bb-record, .bb-button, .record-choices .bb-choice, .bb-record-detail, .record-overview) { border-radius: 0; }
+.record-screen[data-pack="drydock"] .bb-record { padding: 0; border: 1px solid var(--brand-edge); }
+.record-screen[data-pack="drydock"] .bb-record-marker {
+  align-self: stretch;
+  display: grid;
+  place-items: center;
+  background: var(--brand-band);
+  color: var(--brand-on-band);
+  border-radius: 0;
+  flex-basis: clamp(3.5rem, 7vw, 5rem);
+  font-size: 1.25rem;
+}
+.record-screen[data-pack="drydock"] .bb-record-text { padding: .9rem .9rem .9rem 0; }
+.record-screen[data-pack="drydock"] .bb-record:not(:has(.bb-record-marker)) { padding-left: 1rem; }
+.record-screen[data-pack="drydock"] .bb-record[aria-current] { box-shadow: inset -6px 0 var(--brand-highlight); }
+.record-screen[data-pack="drydock"] .bb-record-detail { border-top: .45rem solid var(--brand-ink); }
+.record-screen[data-pack="drydock"] .bb-editor-marker { border-bottom: 2px dashed var(--brand-edge); padding-bottom: .6rem; }
+.record-screen[data-pack="drydock"] .record-choices { flex-direction: column; }
+.record-screen[data-pack="drydock"] .record-choices .bb-choice { flex-basis: auto; }
+
+/* Atlas. A ruled index and a reading column. */
+.record-screen[data-pack="atlas"] .record-masthead { border-bottom: 4px double var(--brand-edge); }
+.record-screen[data-pack="atlas"] h1 { font-weight: 500; color: var(--brand-primary); }
+.record-screen[data-pack="atlas"] .record-introduction p { font-size: 1.1rem; }
+.record-screen[data-pack="atlas"] .record-overview { background: transparent; border: 0; border-inline-start: 1px solid var(--brand-edge); padding-block: 1rem; }
+.record-screen[data-pack="atlas"] .record-facts > div { flex-direction: column; }
+.record-screen[data-pack="atlas"] .bb-record-detail .bb-record-back { border: 0; padding: 0; text-decoration: underline; text-underline-offset: .24em; }
+.record-screen[data-pack="atlas"] .record-actions .bb-button { border-radius: 0; }
+.record-screen[data-pack="atlas"] .record-choices .bb-choice { border-radius: 0; }
+.record-screen[data-pack="atlas"] .record-facts dd { font: 500 1.2rem/1.4 var(--brand-font-heading); }
+@container bb-records (min-width: 46rem) {
+  .record-screen[data-pack="atlas"] .bb-record-layout { grid-template-columns: minmax(0, .9fr) minmax(0, 1.3fr); }
+}
+
+/* At high text zoom give the title and record name their own lines. */
+@container desk (width < 17rem) {
+  .record-screen[data-pack] .record-introduction { padding-inline: 0; gap: 0; }
+  .record-screen[data-pack] .record-introduction img { display: none; }
+  .record-screen[data-pack] h1 { font-size: 1.5rem; }
+  .record-screen[data-pack] :is(.bb-record-detail, .record-overview, .bb-button, .bb-choice) { padding-inline: .4rem; }
+  .record-screen[data-pack] .bb-record-rows .bb-record {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: .35rem;
+    padding: .6rem .4rem;
+  }
+  .record-screen[data-pack] .bb-record .bb-record-marker {
+    flex: none;
+    align-self: flex-start;
+    padding: .25rem;
+  }
+  .record-screen[data-pack] .bb-record .bb-record-text { padding: 0; width: 100%; }
+}
