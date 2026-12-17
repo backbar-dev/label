@@ -8,6 +8,27 @@ from .capture import PACKS
 from .records import _require_local
 
 
+def check_hit_area(page, control):
+    """Test five points on one visible rectangular control without scrolling or clicking it."""
+    _require_local(page)
+    problem = control.evaluate("""el => {
+        const box = el.getBoundingClientRect()
+        if (!el.checkVisibility({visibilityProperty: true, opacityProperty: true}) ||
+            !box.width || !box.height || el.matches(':disabled') || el.closest('[inert]'))
+            return 'Expected a visible, enabled control'
+        if (box.left < 0 || box.top < 0 || box.right > innerWidth || box.bottom > innerHeight)
+            return 'Bring the whole control into view before checking it'
+        for (const [x, y] of [[.5, .5], [.2, .5], [.8, .5], [.5, .2], [.5, .8]]) {
+            const hit = document.elementFromPoint(box.x + box.width * x, box.y + box.height * y)
+            if (!el.contains(hit))
+                return "Control covered at " + (x*100) + "%, " + (y*100) + "% by " +
+                    (hit ? hit.localName + (hit.id ? '#' + hit.id : '') : 'the viewport')
+        }
+    }""")
+    if problem:
+        raise AssertionError(problem)
+
+
 def check_focus_ring(page, *, control, pane, footer):
     """Measure a keyboard outline in a local scrolling pane with a bottom bar."""
     _require_local(page)

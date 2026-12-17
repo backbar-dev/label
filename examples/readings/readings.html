@@ -1,0 +1,84 @@
+{{/* A project layer for a reading with previous observations. Keep forms in page.html. */}}
+{{define "record-head"}}
+  <link rel="icon" href="{{.Mark}}">
+  <link rel="stylesheet" href="/label/ui/symbols.css">
+  <link rel="stylesheet" href="/label/ui/instruments.css">
+{{end}}
+
+{{define "record-identity"}}
+  <span class="studio-name">{{.Session}}</span><span class="studio-date">{{.Date}}</span>
+{{end}}
+{{define "record-edition"}}<p class="session">{{.Edition}}</p>{{end}}
+
+{{define "reading-icon"}}<svg aria-hidden="true" class="bb-sym bb-sym--alone"><use href="/label/ui/symbols.svg#bb-sym-{{.}}"/></svg>{{end}}
+
+{{define "bb-record-tools"}}
+  <div class="record-results-heading">
+    <h2 tabindex="-1"{{if and .Finder .Finder.ReturnSearch}} data-return-search{{end}}>
+      <span role="status">{{.ResultLabel}}</span>
+    </h2>
+    <span class="bb-ins">
+      {{with .Share}}<span class="bb-share" data-have="{{.Have}}" aria-hidden="true">{{range .Blocks}}<i></i>{{end}}</span>{{end}}
+      <span class="bb-ins-word">{{.Progress}}</span>
+    </span>
+  </div>
+{{end}}
+
+{{define "_record-rows.html"}}
+<ul class="bb-record-rows">
+  {{range .Rows}}
+    <li>
+      <a class="bb-record" href="{{.URL}}"{{if not $.Detail}}{{template "bb-record-row-focus" .}}{{end}}{{if and $.Detail .Current}} aria-current="true"{{end}}>
+        <span class="bb-record-marker">{{.Marker}}</span>
+        <span class="bb-record-text"><strong>{{.Title}}</strong><span>{{.Summary}}</span></span>
+        <span class="bb-record-meta">{{if .Checked}}{{template "reading-icon" "check"}}{{end}}{{.Meta}}{{with .Action}}<small>{{.}}</small>{{end}}</span>
+      </a>
+    </li>
+  {{else}}<li class="bb-empty">{{.Empty}}</li>
+  {{end}}
+</ul>
+{{end}}
+
+{{define "reading-points"}}{{range .}}{{.X}},{{.Y}} {{end}}{{end}}
+
+{{define "reading-history"}}
+  <figure class="history">
+    <details>
+      <summary>
+        <span class="series">{{.Title}} <span>· {{.Unit}}</span></span>
+        <span class="swap">{{.Table}}</span>
+      </summary>
+      <dl>{{range .Values}}<div><dt>{{.Time}}</dt><dd>{{.Value}}</dd></div>{{end}}</dl>
+    </details>
+    <div class="plot" aria-hidden="true">
+      <div class="scale"><span>{{.Top}}</span><span>{{.Middle}}</span><span>{{.Bottom}}</span></div>
+      <svg viewBox="0 0 540 144" preserveAspectRatio="none">
+        <path class="grid" d="M0 0H540M0 36H540M0 108H540M0 144H540"/>
+        <path class="middle" d="M0 72H540"/>
+        <polygon points="0,144 {{template "reading-points" .Values}} 540,144"/>
+        <polyline points="{{template "reading-points" .Values}}"/>
+        {{range .Values}}<path class="point" d="M{{.X}} {{.Y}}h.01"/>{{end}}
+      </svg>
+      <div class="times"><span>{{.Start}}</span><span>{{.End}}</span></div>
+    </div>
+  </figure>
+{{end}}
+
+{{define "bb-record-content"}}
+  <div class="reading-heading">
+    <span class="bb-editor-marker">{{.Marker}}</span>
+    <div><h2>{{.Title}}</h2><p>{{.Summary}}</p></div>
+  </div>
+  {{with .History}}{{template "reading-history" .}}{{end}}
+  {{if .Saved}}
+    {{if .Confirmation}}<p class="bb-editor-saved" tabindex="-1" role="status">{{template "reading-icon" "check"}}{{.Confirmation}}</p>{{end}}
+    {{template "record-evidence" .Evidence}}
+    {{template "record-facts" .Values}}
+    <div class="record-actions">
+      {{with .Edit}}<a class="bb-button" href="{{.URL}}">{{template "reading-icon" "edit"}}{{.Label}}</a>{{end}}
+      {{with .Next}}<a class="bb-button bb-button--primary" href="{{.URL}}">{{.Label}}{{template "reading-icon" "forward"}}</a>{{end}}
+    </div>
+  {{else}}
+    {{template "bb-record-form" .}}
+  {{end}}
+{{end}}

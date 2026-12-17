@@ -14,8 +14,9 @@ in a repository of its own, which meets the contract in
 **Building an app?** [Run the records example](examples/records/README.md).
 Try live search, a rejected edit and a return to the same row. Start a
 new form by choosing the fields in one short file.
-For a complete project, [try the Atlas print gallery](examples/collection/README.md). For other tasks,
-[choose a record flow](design-docs/record-flows.md).
+For a complete project, inspect a print in the [Atlas gallery](examples/collection/README.md)
+or compare measurements in the [Helm sound check](examples/readings/README.md).
+For other tasks, [choose a record flow](design-docs/record-flows.md).
 
 [Build and score a task](design-docs/task-review.md) gives authors a short brief.
 Reviewers can score the result from a task alone.

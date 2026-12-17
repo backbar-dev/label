@@ -14,11 +14,32 @@ It does not add an app wizard, a new pack schema or automatic issue submission.
 [Build and score a task](task-review.md) gives authors a short brief.
 Reviewers can score the result from a task alone.
 
-For a worked example, compare the [records page](../examples/records/README.md)
-with the [print gallery](../examples/collection/README.md). The gallery uses
-the same form and Atlas pack. Its designer prepared a project layout,
-the illustration set and a way to inspect the work before a decision.
-An author changing the fields can keep those decisions intact.
+## Design the decision before the fields
+
+Start with one populated record. Complete the sentence “Before I can
+___, I need to see ___.” Put those facts beside the action. If removing
+an element leaves the task, orientation and identity intact, leave it out.
+
+| What the person needs to see | What to prepare | Example |
+|---|---|---|
+| Two comparable facts | A labelled pair with units, still visible after rejection | [Frame width and wall space](../examples/records/README.md#put-the-comparison-beside-the-decision) |
+| Fine detail | A large view, a way to inspect it closely and a recognisable thumbnail on return | [Atlas print gallery](../examples/collection/README.md) |
+| A pattern over time | Comparable scales, exact values, a target and the time of observation | [Helm sound check](../examples/readings/README.md) |
+| What someone said | The conversation, including new arrivals, beside the unfinished reply | [Replies](../examples/replies/README.md) |
+
+Set the page hierarchy and the rhythm of rows in the project template.
+Pick a detail worth repeating. In the gallery it is the print silhouette
+on the list, at full size and on the review sheet. In the studio it is
+the channel number beside the microphone position. Remove colour and
+artwork briefly. The task and its next action should still be legible.
+
+Hand the next author a working page, the host's field objects and one
+unfamiliar task. Let them change the field list. Have them try two records
+with the same title and return from a rejected edit. If they have to
+rewrite the layout, identify which design choice the project left open
+before asking for more instructions.
+
+## Start with the material you have
 
 Start from the person's task and the records already available. An agent should
 recommend a suitable route, prepare a concrete example and ask only for missing
