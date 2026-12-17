@@ -548,6 +548,12 @@ the next input event. To test this, submit a correction immediately after
 validation and check that both POSTs carry `HX-Request`. A delayed settle
 can let the second submit navigate away from the editor.
 
+A boosted Cancel link inside the form inherits the form’s swap settings.
+The form repeats `show:none focus-scroll:false` so the link leaves a visible
+target in place. Check the scroll position after HTMX settles. Returning
+focus to a visible search field can still leave it off screen if the
+boosted link then scrolls to the results.
+
 Keep any outer page wrapper outside the response. If the app returns a
 different fragment, keep the app’s own target and swap.
 
