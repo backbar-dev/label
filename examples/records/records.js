@@ -8,6 +8,15 @@ document.addEventListener("alpine:init", () => {
       return form.querySelectorAll(".record-fields :is(input, select, textarea)")
     }
 
+    function rememberSelection(form) {
+      const box = form?.querySelector("[data-resume] textarea")
+      const field = box && drafts.get(form.dataset.record)?.fields.get(box.name)
+      if (field && field.value === box.value) {
+        field.selection = [box.selectionStart, box.selectionEnd, box.selectionDirection]
+        field.top = box.scrollTop
+      }
+    }
+
     function restore(form) {
       const draft = drafts.get(form.dataset.record)
       if (!draft || form.hasAttribute("data-removing")) return
@@ -28,12 +37,18 @@ document.addEventListener("alpine:init", () => {
         if (!field) continue
         if (control.type === "radio") control.checked = field.value === control.value
         else control.value = field.value
+        if (field.selection) {
+          control.setSelectionRange(...field.selection)
+          control.scrollTop = field.top
+          control.setAttribute("autofocus", "")
+        }
       }
     }
 
     function focusResult(root) {
       const next = root.querySelector("[data-return-search]") ? root.querySelector("input[type=search]") :
         root.querySelector(".bb-records [autofocus]") ||
+        root.querySelector("form:has([data-receipt]) [data-resume] textarea") ||
         root.querySelector(".bb-editor-saved:not(:empty)") ||
         root.querySelector(".bb-record-detail h2") ||
         root.querySelector(".record-results-heading h2")
@@ -60,6 +75,8 @@ document.addEventListener("alpine:init", () => {
       remember(event) {
         const form = event.target.form
         if (!form?.matches("form[data-record]") || saving) return
+        const receipt = form.querySelector("[data-receipt]")
+        if (receipt) receipt.hidden = true
         const fields = new Map()
         for (const control of controls(form)) {
           if (control.type === "radio" && !control.checked) continue
@@ -126,7 +143,7 @@ document.addEventListener("alpine:init", () => {
             // Lock the labels as well as the controls after HTMX has read the form.
             locked = root.querySelectorAll(":is(.record-find, .bb-record-list, .bb-record-detail a, .record-fields):not([inert])")
             locked.forEach(node => { node.inert = true })
-            elt.querySelector("button").disabled = true
+            elt.querySelector(".bb-save-actions button").disabled = true
           }
           xhr.addEventListener("loadend", () => {
             if (latest !== xhr) return
@@ -150,7 +167,10 @@ document.addEventListener("alpine:init", () => {
           if (!target.matches(".bb-records")) return
           if (xhr !== latest || (!saving && requested !== params())) {
             event.preventDefault()
-          } else if (scrollY > 0) {
+            return
+          }
+          rememberSelection(root.querySelector("form[data-record]"))
+          if (scrollY > 0) {
             const top = root.getBoundingClientRect().top
             root.style.minBlockSize = Math.ceil(innerHeight - Math.min(0, top)) + "px"
             window.addEventListener("scroll", releaseSpace, {passive: true})
@@ -163,7 +183,7 @@ document.addEventListener("alpine:init", () => {
           const form = root.querySelector("form[data-record]")
           if (elt.matches("[data-cancel]")) drafts.delete(elt.closest("form").dataset.record)
           if (elt.matches("form[data-record]")) {
-            if (!form) drafts.delete(elt.dataset.record)
+            if (!form || form.querySelector("[data-receipt]")) drafts.delete(elt.dataset.record)
           } else if (form) restore(form)
           if (elt !== find) focusResult(root)
         })

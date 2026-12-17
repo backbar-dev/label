@@ -71,6 +71,9 @@ first. See the [gallery invitation](testdata/art/collection.svg) and
 [queue marker](testdata/art/catalogue.svg) for two treatments of the same
 collection. Keep the task legible with the art covered.
 
+For a conversation, [keep incoming replies separate from the draft](../replies/README.md).
+That example reuses this page and replaces the fields file.
+
 ## Check the result
 
 From the Label root, use the [showcase browser setup](../../cmd/showcase/README.md)

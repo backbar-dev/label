@@ -83,3 +83,17 @@ func TestAuthorFields(t *testing.T) {
 		})
 	}
 }
+
+// Go accepts a later definition of the same name from another file. An
+// author filling the fields slot can accidentally replace shared controls.
+func TestFieldNames(t *testing.T) {
+	shared := template.Must(template.ParseFS(brands.Files(), "ui/_record*.html"))
+	template.Must(shared.ParseFiles("page.html", "controls.html"))
+	for _, path := range []string{"fields.html", "../replies/fields.html"} {
+		for _, part := range template.Must(template.ParseFiles(path)).Templates() {
+			if shared.Lookup(part.Name()) != nil {
+				t.Errorf("%s replaces %q in the page or controls", path, part.Name())
+			}
+		}
+	}
+}

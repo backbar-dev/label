@@ -1,0 +1,32 @@
+{{define "record-fields"}}
+  {{with .Thread}}
+  <section class="reply-thread" data-thread="{{.ID}}" x-data="replyLog" x-on:reply-arrived.window="receive">
+    <div class="reply-heading">
+      <h3 id="reply-title">{{.Title}}</h3>
+      <div class="reply-state">
+        <button type="button" class="bb-button reply-jump" x-bind:class="jumpClass" x-on:click="jump">{{.Latest}}</button>
+        {{if .Receipt}}<p class="reply-receipt" role="status" data-receipt>{{.Receipt}}</p>{{end}}
+      </div>
+    </div>
+    <div class="reply-history">
+      <div class="reply-window" role="log" aria-labelledby="reply-title" tabindex="0" x-on:scroll.passive="reading">
+        <ol hx-get="{{.URL}}" hx-trigger="arrivals" hx-sync="this:queue last"
+            hx-params="none" hx-target="this" hx-swap="beforeend settle:0ms show:none focus-scroll:false">
+          {{template "reply-entries" .}}
+        </ol>
+      </div>
+      <p class="bb-error" role="alert" hidden>{{.ReadError}}</p>
+    </div>
+  </section>
+  {{end}}
+  <div data-resume>{{template "record-notes" .Reply}}</div>
+{{end}}
+
+{{define "reply-entries"}}
+  {{range .Messages}}
+  <li data-entry="{{.ID}}">
+    <div><strong>{{.Author}}</strong> <time datetime="{{.Timestamp}}">{{.Time}}</time></div>
+    <p>{{.Text}}</p>
+  </li>
+  {{end}}
+{{end}}
