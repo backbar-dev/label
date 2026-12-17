@@ -274,7 +274,8 @@ html:has(.records-example) { scroll-padding-block-start: var(--record-inset, 0px
   background: var(--brand-band);
   color: var(--brand-on-band);
   border-radius: 0;
-  flex-basis: clamp(3.5rem, 7vw, 5rem);
+  flex-basis: clamp(4.25rem, 7vw, 5rem);
+  padding-inline: .375rem;
   font-size: 1.25rem;
 }
 .record-screen[data-pack="drydock"] .bb-record-text { padding: .9rem .9rem .9rem 0; }

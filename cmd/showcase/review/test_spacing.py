@@ -6,10 +6,32 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 from .records import check_record_context, check_rejection, record_has_focus
-from .spacing import measure_spacing, spacing_findings
+from .spacing import check_single_line, measure_spacing, spacing_findings
 
 
 class SpacingTest(unittest.TestCase):
+    def test_split_and_clipped_label(self):
+        with tempfile.TemporaryDirectory() as directory, sync_playwright() as pw:
+            path = Path(directory) / "index.html"
+            path.write_text("""
+                <div style="font: 16px/.95 monospace; width: 7ch; overflow-wrap: anywhere">Caption</div>
+            """)
+            browser = pw.chromium.launch()
+            page = browser.new_page()
+            page.goto(path.as_uri())
+            label = page.locator("div")
+            check_single_line(page, label)
+            label.evaluate("el => el.style.width = '6ch'")
+            with self.assertRaisesRegex(AssertionError, "wraps"):
+                check_single_line(page, label)
+            label.evaluate("el => { el.style.whiteSpace = 'nowrap'; el.style.overflow = 'hidden' }")
+            with self.assertRaisesRegex(AssertionError, "outside"):
+                check_single_line(page, label)
+            label.evaluate("el => el.style.display = 'none'")
+            with self.assertRaisesRegex(AssertionError, "visible"):
+                check_single_line(page, label)
+            browser.close()
+
     def test_layout_and_focus(self):
         with tempfile.TemporaryDirectory() as directory, sync_playwright() as pw:
             path = Path(directory) / "index.html"

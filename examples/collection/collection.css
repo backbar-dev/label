@@ -317,14 +317,16 @@ body.records-example { margin: 0; background: var(--paper); color: var(--brand-i
 .record-screen .record-actions .bb-error { max-width: 18rem; }
 .record-screen .bb-record-detail .record-fields > .bb-field:has(textarea) {
   grid-column: 1 / -1;
-  display: grid;
-  grid-template-columns: 1fr auto;
+  /* Let the hint take its own line before squeezing the label. */
+  display: flex;
+  flex-flow: row wrap;
+  justify-content: space-between;
   gap: .35rem 1rem;
   align-items: baseline;
 }
 .record-screen .bb-record-detail .record-fields > .bb-field:has(textarea) textarea {
   order: 3;
-  grid-column: 1 / -1;
+  flex-basis: 100%;
   max-width: none;
   min-height: 3.2rem;
   max-height: 13rem;
@@ -417,7 +419,7 @@ dialog::backdrop { background: #211a16a8; }
 .record-screen .caption .dimensions { display: inline-block; white-space: nowrap; }
 .record-screen dialog[open] { animation: none; }
 .record-screen .record-masthead > img { width: 44px; height: 44px; }
-.record-screen .bb-record-detail .record-fields > .bb-field:has(textarea) .bb-error { grid-column: 1 / -1; }
+.record-screen .bb-record-detail .record-fields > .bb-field:has(textarea) .bb-error { flex-basis: 100%; }
 .record-screen .record-fields > .bb-field:has(textarea) .bb-hint { max-width: 100%; }
 .record-screen .bb-record-detail .record-fields > .bb-field:has(textarea) textarea[aria-invalid] {
   border: 2px solid var(--brand-danger);
@@ -554,7 +556,6 @@ dialog::backdrop { background: #211a16a8; }
   .record-screen .record-choices .bb-choice,
   .record-screen .record-actions .bb-button,
   .record-screen .actions .bb-button { flex-basis: 100%; padding-inline: .35rem; }
-  .record-screen .bb-record-detail .record-fields > .bb-field:has(textarea) { grid-template-columns: minmax(0, 1fr); }
   .record-screen .record-find .bb-record-finder .bb-field input[type=search] { padding-left: .5rem; }
   .record-find .bb-field svg { display: none; }
   .record-screen dialog { padding: .55rem; }
