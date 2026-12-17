@@ -47,8 +47,13 @@
     {{/* A browser otherwise submits the first option for an unanswered question. */}}
     {{- $value := or .Value ""}}
     {{- $matched := false}}
-    {{- range .Options}}{{if eq .Value $value}}{{$matched = true}}{{end}}{{end}}
-    {{- if not $matched}}<option value="" selected></option>{{end}}
+    {{- $hasPrompt := false}}
+    {{- range .Options}}
+      {{- if eq .Value $value}}{{$matched = true}}{{end}}
+      {{- if eq .Value ""}}{{$hasPrompt = true}}{{end}}
+    {{- end}}
+    {{- if not $matched}}{{$value = ""}}{{end}}
+    {{- if and (eq $value "") (not $hasPrompt)}}<option value="" selected></option>{{end}}
     {{- range .Options}}<option value="{{.Value}}"{{if eq .Value $value}} selected{{end}}>{{.Label}}</option>{{end}}
   </select>
   {{template "record-messages" .}}

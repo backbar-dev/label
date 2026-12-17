@@ -112,6 +112,7 @@ func TestDropdownStartsWithTheHostsSelection(t *testing.T) {
 		{"retired", options, `<option value="" selected></option>`},
 		{"two", options, `<option value="two" selected>Two</option>`},
 		{"", withPrompt, `<option value="" selected>Choose</option>`},
+		{"retired", withPrompt, `<option value="" selected>Choose</option>`},
 	} {
 		var html bytes.Buffer
 		field := data{"Name": "answer", "Label": "Answer", "Value": tt.value, "Options": tt.items}
@@ -121,6 +122,39 @@ func TestDropdownStartsWithTheHostsSelection(t *testing.T) {
 		s := html.String()
 		if !strings.Contains(s, tt.want) || strings.Count(s, " selected") != 1 || strings.Count(s, `<option value=""`) > 1 {
 			t.Errorf("want %s in %s", tt.want, s)
+		}
+	}
+}
+
+func TestDecisionEvidence(t *testing.T) {
+	type data = map[string]any
+	parts := template.Must(template.ParseFS(brands.Files(), "ui/_record*.html"))
+	template.Must(parts.ParseFiles("page.html", "controls.html", "fields.html"))
+	for _, tt := range []struct {
+		saved, removing, supply bool
+	}{
+		{false, false, true}, {true, false, true}, {false, true, true}, {false, false, false},
+	} {
+		d := data{"Saved": tt.saved, "Removing": tt.removing}
+		if tt.supply {
+			d["Evidence"] = []data{{"Label": "Previous <peak>", "Value": "0 dB"}}
+		}
+		var out bytes.Buffer
+		if err := parts.ExecuteTemplate(&out, "bb-record-content", d); err != nil {
+			t.Fatal(err)
+		}
+		s := out.String()
+		if !tt.supply || tt.removing {
+			if strings.Contains(s, "record-evidence") {
+				t.Errorf("irrelevant evidence in %s", s)
+			}
+			continue
+		}
+		if strings.Count(s, "record-evidence") != 1 || !strings.Contains(s, "<dt>Previous &lt;peak&gt;</dt><dd>0 dB</dd>") {
+			t.Errorf("missing or repeated reference in %s", s)
+		}
+		if i := strings.Index(s, "<form"); i >= 0 && i < strings.Index(s, "record-evidence") {
+			t.Errorf("reference inside form in %s", s)
 		}
 	}
 }

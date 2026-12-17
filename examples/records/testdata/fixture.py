@@ -21,6 +21,7 @@ class Exhibits:
         self.pack = pack
         self.rows = {"83": ("Willow", "Reading room"), "86": ("Willow", "East wing"),
                      "90": ("Still life", "Atrium"), "92": ("Orchard", "Garden room")}
+        self.evidence = {}
         self.values = {}
         self.versions = {}
         self.next_id = 95
@@ -91,7 +92,7 @@ class Exhibits:
             mode = mode or ("read" if key in self.values else "edit")
             detail = dict(ID=key, Version=str(self.versions.get(key, 0)), Title=title, Summary=summary,
                           Marker=key if key != "new" else "", Meta=self.outcome(key),
-                          Saved=mode == "read", Confirmation=notice, Action="/save",
+                          Saved=mode == "read", Confirmation=notice, Action="/save", Evidence=self.evidence.get(key),
                           Hidden=[dict(Name=k, Value=v) for k, v in dict(filters, id=key, mode=mode).items()],
                           Fields=self.fields(params if error else self.values.get(key, {}), error),
                           Values=self.facts(key) if key in self.values else [],
@@ -203,13 +204,21 @@ def fixture(vendor, model, directory=HERE, port=0, *, updates=None, extra_assets
                 thread.join()
 
 
+def hanging_plan(pack):
+    model = Exhibits(pack)
+    for key, frame, space in [("83", 54, 62), ("86", 63, 60), ("90", 45, 80), ("92", 60, 72)]:
+        model.evidence[key] = [dict(Label="Frame width", Value=f"{frame} cm"),
+                               dict(Label="Wall space", Value=f"{space} cm")]
+    return model
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("gas", type=Path, help="Gas checkout with the local HTMX and Alpine CSP files")
     parser.add_argument("--pack", choices=PACKS, default="chartroom")
     parser.add_argument("--port", type=int, default=0)
     args = parser.parse_args()
-    with fixture(args.gas.resolve() / "internal/web/static/js/vendor", Exhibits(args.pack), port=args.port) as address:
+    with fixture(args.gas.resolve() / "internal/web/static/js/vendor", hanging_plan(args.pack), port=args.port) as address:
         print(address, flush=True)
         try:
             while True:

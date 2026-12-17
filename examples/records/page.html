@@ -79,7 +79,15 @@
   </dl>{{end}}
 {{end}}
 
+{{/* Read-only facts needed for this decision, taken from this record. */}}
+{{define "record-evidence"}}
+  {{with .}}<dl class="record-evidence">
+    {{range .}}<div><dt>{{.Label}}</dt><dd>{{.Value}}</dd></div>{{end}}
+  </dl>{{end}}
+{{end}}
+
 {{define "bb-saved-values"}}
+  {{template "record-evidence" .Evidence}}
   {{template "record-facts" .Values}}
   <div class="record-actions">
     {{with .Edit}}<a class="bb-button bb-button--primary" href="{{.URL}}">{{.Label}}</a>{{end}}
@@ -88,6 +96,7 @@
 {{end}}
 
 {{define "bb-record-form"}}
+  {{if not .Removing}}{{template "record-evidence" .Evidence}}{{end}}
   <form data-record="{{.ID}}" data-version="{{.Version}}"{{if .Removing}} data-removing{{end}} {{template "bb-record-save" .Action}}>
     {{range .Hidden}}<input type="hidden" name="{{.Name}}" value="{{.Value}}">{{end}}
     {{if .Warning}}<p class="bb-error" role="alert">{{.Warning}}</p>{{end}}
