@@ -8,9 +8,14 @@
 // is. A pack that holds illustrations/palette.yaml also gets
 // illustrations/palette.css, the colours of its scenes by day and by night. A pack's own @font-face rules, which sit before the opening comment
 // of brand.css, are kept.
+//
+// With -app, use the app's local brand.yaml and pack copy instead:
+//
+//	go run github.com/backbar-dev/label/cmd/packgen -app ./brand
 package main
 
 import (
+	"flag"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -22,9 +27,21 @@ import (
 )
 
 func main() {
+	app := flag.Bool("app", false, "generate an app's brand directory")
+	legacy := flag.Bool("legacy-signals", false, "preserve the older dashboard style with -app")
+	flag.Parse()
+	if flag.NArg() > 1 || (*legacy && !*app) || (*app && flag.NArg() != 1) {
+		fail(fmt.Errorf("usage: packgen [module-directory] or packgen -app [-legacy-signals] brand-directory"))
+	}
+	if *app {
+		if err := generateApp(flag.Arg(0), *legacy); err != nil {
+			fail(err)
+		}
+		return
+	}
 	dir := "."
-	if len(os.Args) > 1 {
-		dir = os.Args[1]
+	if flag.NArg() == 1 {
+		dir = flag.Arg(0)
 	}
 	names := contract.V2Packs(os.DirFS(dir))
 	scenes := scenePacks(dir)

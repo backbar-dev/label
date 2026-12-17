@@ -102,6 +102,7 @@ own repository, such as `github.com/your-org/site-brand`.
   release to copy. `make pack` copies the pack into `brand/pack/`, and
   `make generate` writes the app's `brand/brand.css` from it, so the app's
   builds need neither the network nor access to the pack's repository.
+  For the shared generator and Go loader, see [app branding](appbrand/README.md).
 
 A site shows the dark colours only when it sets `data-brand-dark` on
 `:root`, and sites stay light by the owner's decision. An app follows the
