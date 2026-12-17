@@ -104,14 +104,20 @@ document.addEventListener("alpine:init", () => {
       const field = next.closest(".bb-field")
       const box = field?.getBoundingClientRect()
       const back = root.querySelector(".bb-record-back")
-      const top = root.querySelector(".record-masthead[data-pinned]")?.getBoundingClientRect().bottom || 0
-      if (next.matches("[aria-invalid]") && box && box.height <= innerHeight - top - 16) {
-        if (box.top < top + 8 || box.bottom > innerHeight - 8) {
+      // The host owns any persistent navigation. Use the same clear area
+      // as browser scrolling, including a phone's bottom bar.
+      const view = getComputedStyle(document.documentElement)
+      const inset = value => (parseFloat(value) || 0) * (value.endsWith("%") ? innerHeight / 100 : 1)
+      const top = inset(view.scrollPaddingTop)
+      const bottom = innerHeight - inset(view.scrollPaddingBottom)
+      const start = back?.getBoundingClientRect().top
+      if (next.matches("[aria-invalid]") && box && box.height <= bottom - top - 16) {
+        if (box.top < top + 8 || box.bottom > bottom - 8) {
           field.scrollIntoView({block: "nearest", behavior: "instant"})
         }
-      } else if (next.matches("h2") && back && back.getBoundingClientRect().top < top) {
+      } else if (back && next.matches("h2") && start < top && rect.bottom - start <= bottom - top - 16) {
         back.scrollIntoView({block: "start", behavior: "instant"})
-      } else if (rect.top < top + 8 || rect.bottom > innerHeight - 8) {
+      } else if (rect.top < top + 8 || rect.bottom > bottom - 8) {
         next.scrollIntoView({block: "nearest", behavior: "instant"})
       }
     }
