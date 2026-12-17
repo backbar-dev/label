@@ -28,6 +28,17 @@ Keep real records and tokens out of the sample. With `--data` the new
 the same controls, each needs the keys from its own app. A key such as
 `handling-notes` gets an `(index . "handling-notes")` expression.
 
+If the job specifies a reading order, supply it once. For example, a
+loan form asks how a print should travel before it asks about handling.
+
+```sh
+python3 -B examples/records/testdata/prepare.py ../loans --data sample.json --order Route Handling
+```
+
+Use every field key once. The starter puts the comments in that order.
+The local check compares the rendered controls with `order.json`. The app
+needs no extra file. Omit `--order` if the author should choose the order.
+
 Copy in any extra project template. Give the author the
 [one-file instructions](README.md#add-a-form-to-a-prepared-page) and
 the extra template name for `sh check.sh`. The check will report

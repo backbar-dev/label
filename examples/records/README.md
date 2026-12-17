@@ -54,7 +54,8 @@ It contains the page layout and fictional data in `data.json`.
    The control uses `way` when posting the form.
 2. Edit [fields.html](fields.html) alone. Keep one definition of
    `record-fields`. Replace the field comments with one template call per
-   field in reading order. Keep the expression inside each comment.
+   field. Follow the task order in `order.json` when supplied. Otherwise
+   use the job to decide what comes first. Keep the field expression.
    For example, `{{/* .Route */}}` becomes `{{template "record-choice" .Route}}`
    to show both routes together.
    Each call gets the field object, including its label, current value,
