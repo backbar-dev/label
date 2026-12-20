@@ -2,7 +2,7 @@
 title: Creating illustrations
 summary: Pack-specific drawing rules, reusable SVG assets and a practical review cycle.
 weight: 10
-lastmod: 2026-12-10
+lastmod: 2026-12-20
 ---
 
 # Creating illustrations
@@ -55,13 +55,15 @@ logos or distinctive characters as if they were original assets.
 2. **Make the smallest useful composition.** For simple shapes and diagrams, use
    editable SVG. Use raster tools when the subject calls for photographic or
    painterly detail. Do not wrap a bitmap in an SVG and call it editable vector
-   work. Review any generated output as a candidate, including anatomy and object
-   relationships; generation is not validation.
-3. **Inspect it in the screen.** Review at the actual desktop and phone sizes,
-   supported themes and enlarged text. Check balance with the first task and
-   legibility of important detail. A beautiful standalone drawing can still make
-   the page harder to use. Use side-by-side alternatives only for a meaningful
-   unresolved choice.
+   work. Check the anatomy of any figures. Check how people hold and use
+   the objects in the drawing.
+3. **Review the illustrated page.** Use the actual text and controls. Compare
+   the whites in the drawing with the page background. Correct any unintended
+   yellow cast. If the phone crop loses the subject, compose a separate view.
+   Reserve space for each image with its dimensions or aspect ratio.
+   Check the first task and important details on desktop and phone, in each
+   supported theme and with enlarged text. Compare alternatives side by side
+   only when a design choice remains open.
 4. **Check meaning and behaviour.** Give informative images an accessible name
    and provide a text equivalent for detailed information. Hide redundant
    decorative art from assistive technology. Keep labels as real text where
