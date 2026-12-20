@@ -1,0 +1,33 @@
+{{define "bb-checklist"}}
+<div id="{{.ID}}" class="bb-checklist">
+  <section class="bb-checklist-work" aria-labelledby="{{.ID}}-work">
+    {{with .Context}}<p class="bb-checklist-context">{{.}}</p>{{end}}
+    <h2 id="{{.ID}}-work">{{.Heading}}</h2>
+    {{block "bb-checklist-work" .}}{{end}}
+  </section>
+  <section class="bb-checklist-progress" aria-labelledby="{{.ID}}-progress">
+    <header>
+      <h2 id="{{.ID}}-progress">{{.ProgressHeading}}</h2>
+      {{with .Progress}}<p class="bb-checklist-summary">{{.}}</p>{{end}}
+    </header>
+    {{with .Rows}}
+    <ol class="bb-checklist-rows">
+      {{range .}}
+      <li>
+        {{if .URL}}
+        <a class="bb-checklist-row" href="{{.URL}}"{{if .Current}} aria-current="step"{{end}}>{{template "bb-checklist-row" .}}</a>
+        {{else}}
+        <div class="bb-checklist-row"{{if .Current}} aria-current="step"{{end}}>{{template "bb-checklist-row" .}}</div>
+        {{end}}
+      </li>
+      {{end}}
+    </ol>
+    {{end}}
+  </section>
+</div>
+{{end}}
+
+{{define "bb-checklist-row"}}
+  <span class="bb-checklist-label">{{.Label}}</span>
+  <span class="bb-checklist-status">{{.Status}}</span>
+{{end}}

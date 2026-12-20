@@ -215,10 +215,14 @@ func checkSharedStylesheet(t *testing.T, name string) {
 	}
 }
 
-// controls.css and finder.css are scoped like instruments.css, define only
+// Shared stylesheets are scoped like instruments.css, define only
 // classes of their own, and are described by their Markdown pages.
-func TestControlsAndFinder(t *testing.T) {
-	for _, c := range []struct{ css, doc string }{{"ui/controls.css", "ui/CONTROLS.md"}, {"ui/finder.css", "ui/FINDER.md"}} {
+func TestSharedComponentStylesheets(t *testing.T) {
+	for _, c := range []struct{ css, doc string }{
+		{"ui/controls.css", "ui/CONTROLS.md"},
+		{"ui/finder.css", "ui/FINDER.md"},
+		{"ui/checklist.css", "ui/CHECKLIST.md"},
+	} {
 		checkSharedStylesheet(t, c.css)
 		b, err := fs.ReadFile(brands.Files(), c.css)
 		if err != nil {

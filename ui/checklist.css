@@ -1,0 +1,90 @@
+/* Load with common.css inside a bb-ui or bb-engineering root. */
+:is(.bb-ui, .bb-engineering) .bb-checklist {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  gap: var(--bb-space-5);
+  overflow-wrap: anywhere;
+}
+
+:is(.bb-ui, .bb-engineering) .bb-checklist-work,
+:is(.bb-ui, .bb-engineering) .bb-checklist-progress {
+  min-inline-size: 0;
+  padding-block-start: var(--bb-space-3);
+  border-block-start: 3px solid var(--brand-rule);
+}
+
+:is(.bb-ui, .bb-engineering) .bb-checklist-work {
+  flex: 3 1 22rem;
+  border-block-start-color: var(--brand-primary);
+}
+
+:is(.bb-ui, .bb-engineering) .bb-checklist-progress { flex: 2 1 16rem; }
+
+:is(.bb-ui, .bb-engineering) .bb-checklist-work > h2,
+:is(.bb-ui, .bb-engineering) .bb-checklist-progress > header > h2 {
+  margin: 0;
+  font-family: var(--brand-font-heading);
+  line-height: 1.15;
+}
+
+:is(.bb-ui, .bb-engineering) .bb-checklist-work > h2 { font-size: 1.6rem; }
+:is(.bb-ui, .bb-engineering) .bb-checklist-progress > header > h2 { font-size: 1.2rem; }
+
+:is(.bb-ui, .bb-engineering) .bb-checklist-context,
+:is(.bb-ui, .bb-engineering) .bb-checklist-summary,
+:is(.bb-ui, .bb-engineering) .bb-checklist-status {
+  color: var(--brand-muted);
+  font-size: .875rem;
+}
+
+:is(.bb-ui, .bb-engineering) .bb-checklist-context { margin: 0 0 var(--bb-space-1); }
+:is(.bb-ui, .bb-engineering) .bb-checklist-summary { margin: var(--bb-space-1) 0 0; }
+
+:is(.bb-ui, .bb-engineering) .bb-checklist-rows {
+  margin: var(--bb-space-3) 0 0;
+  padding-inline-start: calc(2ch + var(--bb-space-4));
+  border-block-start: 1px solid var(--brand-rule);
+}
+
+:is(.bb-ui, .bb-engineering) .bb-checklist-rows > li { border-block-end: 1px solid var(--brand-rule); }
+
+:is(.bb-ui, .bb-engineering) .bb-checklist-rows > li::marker {
+  color: var(--brand-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+:is(.bb-ui, .bb-engineering) .bb-checklist-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--bb-space-1);
+  align-content: center;
+  min-block-size: 44px;
+  padding: var(--bb-space-2);
+  border-inline-start: 3px solid transparent;
+}
+
+:is(.bb-ui, .bb-engineering) a.bb-checklist-row {
+  color: var(--brand-link);
+  text-decoration: none;
+}
+
+:is(.bb-ui, .bb-engineering) a.bb-checklist-row .bb-checklist-label {
+  text-decoration: underline;
+  text-underline-offset: .16em;
+}
+
+:is(.bb-ui, .bb-engineering) a.bb-checklist-row:is(:hover, :focus-visible) .bb-checklist-label {
+  text-decoration-thickness: 2px;
+}
+
+:is(.bb-ui, .bb-engineering) .bb-checklist-row[aria-current="step"] {
+  border-inline-start-color: var(--brand-primary);
+  background: var(--brand-primary-tint);
+}
+
+:is(.bb-ui, .bb-engineering) .bb-checklist :focus-visible { outline-color: var(--brand-focus, var(--brand-ink)); }
+
+@media (forced-colors: active) {
+  :is(.bb-ui, .bb-engineering) .bb-checklist-row[aria-current="step"] { border-inline-start-color: Highlight; }
+}

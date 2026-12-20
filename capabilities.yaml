@@ -69,6 +69,15 @@ capabilities:
     tests: [brands_test.go, records_test.go]
     docs: [ui/FINDER.md]
 
+  - id: label.checklist
+    name: Checklist with an active step
+    kind: capability
+    summary: Pair the current task with an ordered list of checks. The app supplies the form and the status of each check.
+    aka: [inspection, progress, step by step]
+    code: [ui/_checklist.html, ui/checklist.css, ui/common.css]
+    tests: [examples/checklist/close_test.go]
+    docs: [ui/CHECKLIST.md]
+
   - id: label.records-example
     name: Assemble and check a records page
     kind: capability
