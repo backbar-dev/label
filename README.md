@@ -17,6 +17,7 @@ Try live search, a rejected edit and a return to the same row. Start a
 new form by choosing the fields in [one short file](examples/records/README.md#add-a-form-to-a-prepared-page).
 For a complete project, inspect a print in the [Atlas gallery](examples/collection/README.md)
 or compare measurements in the [Helm sound check](examples/readings/README.md).
+For an ordered set of checks, [use the progress checklist](ui/CHECKLIST.md).
 For other tasks, [choose a record flow](design-docs/record-flows.md).
 
 [Build and score a task](design-docs/task-review.md) gives authors a short brief.

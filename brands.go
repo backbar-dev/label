@@ -21,7 +21,7 @@ import (
 	"gopkg.in/yaml.v3"
 )
 
-//go:embed brands status ui ui/_record*.html
+//go:embed brands status ui ui/_record*.html ui/_checklist.html
 var files embed.FS
 
 // Info is a pack's brand.yaml as a version 1 pack writes it. For a
@@ -117,6 +117,7 @@ func Symbols() []byte {
 // symbol sheet ui/symbols.svg, a pack's scenes brands/<name>/illustrations/…
 // and the opt-in ui/common.css, ui/engineering.css, ui/instruments.css,
 // ui/controls.css, ui/finder.css, ui/symbols.css and ui/illustrations.css
-// stylesheets and the ui/_record*.html partials. Serve
-// it under one path, so that each brand.css finds ../fonts/fonts.css.
+// stylesheets. It also includes ui/checklist.css, ui/_checklist.html
+// and the ui/_record*.html partials. Serve the files under one path so
+// that each brand.css finds ../fonts/fonts.css.
 func Files() fs.FS { return files }
