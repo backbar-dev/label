@@ -189,7 +189,9 @@ For a short task opened from a row, call `showModal()` on a native
 `dialog` with class `bb-task`. Put a labelled heading and close button in a direct
 `header`, followed by a `div` with class `bb-task-body`. Only the body scrolls as
 entries arrive. Restore focus to the initiating row with `preventScroll`
-and keep unsent text with its original record.
+and keep unsent text with its original record. The [cue sheet example](../examples/short-task/README.md)
+keeps an edited note when the dialog closes. Its link also opens a full
+page with scripts off.
 
 Wrap the toolbar and results together in `bb-filter-view` to keep a
 viewport of space available when a filter hides the last row.

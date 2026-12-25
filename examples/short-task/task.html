@@ -1,0 +1,28 @@
+{{/* Keep this beside the list, outside any target that a search or refresh replaces.
+     Use distinct, selector-safe IDs. The URL also serves a complete page. */}}
+{{define "short-task"}}
+<div class="short-task" x-data="shortTask" hx-boost="false" hx-history="false">
+  <a class="bb-button bb-button--primary" href="{{.URL}}" x-ref="opener"
+     x-on:click="open" x-bind:data-edited="edited"
+     hx-get="{{.URL}}" hx-trigger="task-load" hx-request='{"timeout":30000}'
+     hx-target="#{{.ID}}-fields" hx-select="#{{.FormID}}" hx-push-url="false"
+     hx-swap="innerHTML ignoreTitle:true show:none focus-scroll:false"
+     x-on:htmx:after-request="received">
+    <span>{{.Label}}</span><span>{{.Resume}}</span>
+  </a>
+  <dialog class="bb-task" id="{{.ID}}" x-ref="panel" aria-labelledby="{{.ID}}-title"
+          x-on:close="returnFocus">
+    <header>
+      <h2 id="{{.ID}}-title">{{.Label}}</h2>
+      <button type="button" class="bb-button" autofocus x-on:click="close">{{.Close}}</button>
+    </header>
+    <div class="bb-task-body" x-ref="body">
+      <div id="{{.ID}}-fields" x-ref="fields" x-on:input="remember" x-on:change="remember"></div>
+      <p role="status" x-bind:hidden="ready">
+        <span x-text="message" data-loading="{{.Loading}}" data-failed="{{.Failed}}" x-ref="status"></span>
+        <a href="{{.URL}}">{{.FullPage}}</a>
+      </p>
+    </div>
+  </dialog>
+</div>
+{{end}}
