@@ -54,6 +54,11 @@ a page-local draft when the reader returns to the list. Arrivals leave the
 decision unchanged. The jump action appears when a new entry arrives
 while the reader is further up the log.
 
+If the read fails, **Check replies** asks for messages after the last
+one already loaded. The draft stays in place. A successful read
+returns focus to the conversation if the button still has focus. A later
+notice can also clear the error while the person continues typing.
+
 ## Check two conversations with the same title
 
 From the Label root, run
@@ -65,6 +70,6 @@ python3 -B examples/replies/testdata/check.py ../gas --browser webkit
 
 The [local host](testdata/thread.py) uses fictional messages. The test
 supplies the change signal and checks the real GET and POST responses,
-including two arrivals in flight, a failed read, a rejected reply,
+including two arrivals in flight, retrying a failed read, a rejected reply,
 resuming a scrolled draft and one confirmed write. It also submits a
 native form. Check the app's notification delivery independently.

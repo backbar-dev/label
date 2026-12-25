@@ -61,14 +61,35 @@ def check(browser, vendor, width, js, screens):
                 screens.mkdir(exist_ok=True, parents=True)
                 page.screenshot(path=screens/f"conversation-{width}.png", full_page=True)
             log.evaluate("el => el.scrollTop = 0")
+            # A failed final notice must be recoverable without another one.
+            recovery = find(".reply-recovery")
+            retry = recovery.get_by_role("button")
+            model.add("86", "Committee", "The office closes at five.")
+            page.route("**/updates?*", lambda route: route.fulfill(status=503), times=1)
             with stationary(page, draft="textarea", send=".bb-save-actions button"):
-                model.add("86", "Committee", "The office closes at five.")
-                notice()
-                expect(entries).to_have_count(8)
-                expect(latest).to_be_visible()
+                with page.expect_request("**/updates?*") as failed:
+                    notice()
+                expect(recovery.get_by_role("alert")).to_be_visible()
+                expect(retry).to_be_visible()
+                expect(field).to_be_focused()
+                expect(entries).to_have_count(7)
             assert selection() == original
+            if screens:
+                page.screenshot(path=screens/f"retry-{width}.png", full_page=True)
+            retry.scroll_into_view_if_needed()
+            with stationary(page, draft="textarea", send=".bb-save-actions button"):
+                with page.expect_request("**/updates?*") as recovered:
+                    retry.tap() if touch else retry.press("Enter")
+                expect(recovery).to_be_hidden()
+                expect(entries).to_have_count(8)
+            assert recovered.value.url == failed.value.url
+            assert model.reads[-1] == dict(id="86", after="7")
+            expect(entries.last).to_contain_text("closes at five")
+            expect(log).to_be_focused()
+            expect(latest).to_be_visible()
             assert log.evaluate("el => el.scrollTop") == 0
-            expect(field).to_be_focused()
+            assert selection() == original
+            assert not model.posts and not model.writes
             latest.click()
             expect(latest).to_be_hidden()
             expect(log).to_be_focused()
@@ -89,14 +110,15 @@ def check(browser, vendor, width, js, screens):
             assert model.reads[-2:] == [dict(id="86", after="8"), dict(id="86", after="9")], model.reads
             expect(entries.filter(has_text="labelled")).to_have_count(1)
             expect(entries.last).to_contain_text("collect one")
-            # A failed read can recover on the next notice without a write.
+            # A later notice can also clear a transient failure without a retry.
             page.route("**/updates?*", lambda route: route.fulfill(status=503), times=1)
             with stationary(page, draft="textarea", send=".bb-save-actions button"):
                 notice()
-                expect(find(".reply-thread [role=alert]")).to_be_visible()
+                expect(recovery).to_be_visible()
                 notice()
-                expect(find(".reply-thread [role=alert]")).to_be_hidden()
+                expect(recovery).to_be_hidden()
             expect(entries).to_have_count(10)
+            assert log.evaluate("el => el.scrollHeight - el.clientHeight - el.scrollTop <= 2")
             assert not model.posts and not model.writes
             back.click()
             expect(second).to_be_focused()
