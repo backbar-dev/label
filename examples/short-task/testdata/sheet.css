@@ -1,0 +1,15 @@
+body { margin: 0; background: var(--brand-ground); color: var(--brand-ink); font: 1rem/1.5 var(--brand-font-body); }
+main { max-width: 44rem; margin: auto; padding: clamp(1rem, 5vw, 3rem); }
+main > header { display: flex; gap: .5rem; flex-wrap: wrap; justify-content: space-between; border-block-end: 2px solid currentColor; padding-block: .75rem; }
+main > header strong { font-family: var(--brand-font-heading); }
+h1 { font: bold clamp(2rem, 6vw, 3rem)/1.1 var(--brand-font-heading); }
+ol { list-style: none; margin: 0; padding: 0; }
+li { background: var(--brand-surface); padding: 1.25rem; border-inline-start: .3rem solid var(--brand-rule); }
+li[aria-current] { border-color: var(--brand-primary); }
+li + li { margin-top: 1rem; }
+li small { color: var(--brand-muted); font: 600 .875rem/1.5 var(--brand-font-figures); }
+li h2 { margin: .25rem 0 0; font-size: 1.25rem; }
+.short-task { margin-top: 1rem; }
+p { overflow-wrap: anywhere; }
+form > p { margin-block: 0 1rem; }
+a { color: var(--brand-link); }

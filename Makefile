@@ -21,7 +21,7 @@ check-examples:
 	cd examples/records/testdata && "$(PYTHON)" -B -m unittest test_prepare
 	@set -e; for browser in $(BROWSERS); do \
 		for script in records/testdata/check.py records/testdata/edges.py \
-			replies/testdata/check.py collection/testdata/check.py readings/testdata/check.py; do \
+			replies/testdata/check.py short-task/testdata/check.py collection/testdata/check.py readings/testdata/check.py; do \
 			"$(PYTHON)" -B "examples/$$script" "$(GAS)" --browser "$$browser"; \
 		done; \
 	done

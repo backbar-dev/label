@@ -1,0 +1,53 @@
+{{define "page"}}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="htmx-config" content='{"allowEval":false,"allowScriptTags":false,"selfRequestsOnly":true,"historyCacheSize":0,"includeIndicatorStyles":false}'>
+  <title>{{if .Detail}}Add a cue note{{else}}Cue sheet{{end}} · The crossing</title>
+  <link rel="stylesheet" href="/label/brands/{{.Pack}}/brand.css">
+  <link rel="stylesheet" href="/label/ui/common.css">
+  <link rel="stylesheet" href="/label/ui/controls.css">
+  <link rel="stylesheet" href="/label/ui/finder.css">
+  <link rel="stylesheet" href="/task.css">
+  <link rel="stylesheet" href="/sheet.css">
+  <script defer src="/vendor/htmx.min.js"></script>
+  <script defer src="/task.js"></script>
+  <script defer src="/vendor/alpine-csp.min.js"></script>
+</head>
+<body class="bb-ui">
+<main>
+  <header><strong>The crossing</strong><span>Act 2 · Scene 3</span></header>
+  {{if .Detail}}
+    <h1>Add a cue note</h1>
+    {{template "cue-form" .}}
+    <p><a href="/">Back to cues</a></p>
+  {{else}}
+    <h1>Cue sheet</h1>
+    <ol>
+      {{range .Cues}}
+      <li{{if .Task}} aria-current="step"{{end}}>
+        <small>{{if .Task}}Now · {{end}}Cue {{.Number}} · {{.Department}}</small>
+        <h2>{{.Action}}</h2>
+        {{if .Note}}<p role="status">{{.Note}}</p>{{end}}
+        {{with .Task}}{{template "short-task" .}}{{end}}
+      </li>
+      {{end}}
+    </ol>
+  {{end}}
+</main>
+</body>
+</html>{{end}}
+
+{{define "cue-form"}}
+  {{with .Detail}}
+  <form id="{{.FormID}}" action="/save" method="post">
+    <input type="hidden" name="cue" value="{{.Number}}">
+    <p><strong>Cue {{.Number}} · {{.Action}}</strong></p>
+    {{template "record-notes" .Field}}
+    <div class="bb-button-row">
+      <button class="bb-button bb-button--primary" type="submit">Save note</button>
+    </div>
+  </form>
+  {{end}}
+{{end}}

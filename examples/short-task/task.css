@@ -1,0 +1,22 @@
+/* Keep the document width and both versions of the opener stable. */
+html:has(.short-task) { scrollbar-gutter: stable; }
+.short-task > a.bb-button {
+  display: inline-grid;
+  max-inline-size: 100%;
+  min-block-size: 44px;
+  text-align: center;
+}
+.short-task > a[aria-haspopup="dialog"] { -webkit-tap-highlight-color: transparent; }
+.short-task > a > span { grid-area: 1 / 1; overflow-wrap: anywhere; }
+.short-task > a[data-edited="true"] > span:first-child,
+.short-task > a:not([data-edited="true"]) > span:last-child { visibility: hidden; }
+.short-task [role="status"] { margin: 0; }
+
+/* Loading the form must not move Close, even if the form needs its own scroll. */
+.short-task > dialog.bb-task[open] {
+  --task-top: clamp(1rem, (100dvh - 24rem) / 2, 24dvh);
+  margin-block: var(--task-top) auto;
+  max-height: calc(100dvh - var(--task-top) - 1rem);
+}
+.short-task > dialog.bb-task > header { flex-wrap: wrap; }
+.short-task > dialog.bb-task > header button { max-inline-size: 100%; }
