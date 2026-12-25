@@ -616,6 +616,11 @@ Use a fresh page at the top for this check. Verify the query and
 neighbouring records too. For a row initially outside the viewport,
 allow the browser to bring it into view.
 
+With scripts on, tap Back from a record near the end of a long list.
+If the app targets the [list item](../../ui/FINDER.md#return-with-scripts-off),
+press Tab. Check that the first link with visible focus opens that
+record. Repeat after a new entry has moved the record to another page.
+
 ## Check a rejected draft
 
 Double the text size and use a short viewport. Enter a value the server
