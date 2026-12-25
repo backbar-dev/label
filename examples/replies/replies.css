@@ -17,6 +17,15 @@
   grid-template-rows: minmax(0, 1fr) auto;
   block-size: clamp(9rem, 27svh, 17rem);
 }
+.reply-recovery:not([hidden]) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  padding-top: .5rem;
+}
+.reply-recovery .bb-button { flex: none; }
+.record-screen .reply-recovery .bb-error:not([hidden]) { margin: 0; }
 .reply-window {
   padding-inline: 1rem;
   border-block: 1px solid var(--brand-rule);

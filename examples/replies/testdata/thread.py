@@ -55,7 +55,7 @@ class Conversations(Exhibits):
         if detail := page["Detail"]:
             receipt = "Reply sent." if sent else ""
             thread = dict(ID=key, Title="Messages", URL=f"/updates?id={key}", Messages=self.messages[key],
-                          Receipt=receipt, Latest="Latest", ReadError="Messages could not be refreshed.")
+                          Receipt=receipt, Latest="Latest", ReadError="Replies didn’t load.")
             reply = dict(Name="reply", Label="Reply", Value="" if sent else params.get("reply", ""),
                          Error="Enter a reply." if post and not sent else "", First=post and not sent)
             detail.update(Fields=dict(Thread=thread, Reply=reply), SubmitLabel="Send reply",

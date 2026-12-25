@@ -15,7 +15,10 @@
           {{template "reply-entries" .}}
         </ol>
       </div>
-      <p class="bb-error" role="alert" hidden>{{.ReadError}}</p>
+      <div class="reply-recovery" hidden>
+        <span class="bb-error" id="reply-problem" role="alert">{{.ReadError}}</span>
+        <button type="button" class="bb-button" aria-describedby="reply-problem" x-on:click="retry">Check replies</button>
+      </div>
     </div>
   </section>
   {{end}}

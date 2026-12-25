@@ -3,14 +3,19 @@ document.addEventListener("alpine:init", () => {
   Alpine.data("replyLog", () => {
     let log, entries
     const atEnd = () => log.scrollHeight - log.clientHeight - log.scrollTop <= 2
+    const read = () => entries.dispatchEvent(new Event("arrivals", {bubbles: true}))
     return {
       unread: false,
       get jumpClass() { return this.unread ? "reply-unread" : "" },
 
       receive(event) {
-        if (event.detail?.id === this.$root.dataset.thread) {
-          entries.dispatchEvent(new Event("arrivals", {bubbles: true}))
-        }
+        if (event.detail?.id === this.$root.dataset.thread) read()
+      },
+
+      retry(event) {
+        // A tap in WebKit can leave focus on the page instead of the button.
+        event.currentTarget.focus({preventScroll: true})
+        read()
       },
 
       reading() {
@@ -26,7 +31,7 @@ document.addEventListener("alpine:init", () => {
       init() {
         log = this.$root.querySelector(".reply-window")
         entries = log.querySelector("ol")
-        const error = this.$root.querySelector("[role=alert]")
+        const recovery = this.$root.querySelector(".reply-recovery")
         this.$nextTick(() => { log.scrollTop = log.scrollHeight })
 
         // A second signal can arrive during the first read. Start from the
@@ -40,7 +45,13 @@ document.addEventListener("alpine:init", () => {
         entries.addEventListener("htmx:beforeRequest", ({detail: {xhr}}) => {
           xhr.timeout = 10000
           xhr.addEventListener("loadend", () => {
-            error.hidden = xhr.status === 200 || xhr.status === 204
+            const ok = xhr.status === 200 || xhr.status === 204
+            if (recovery.hidden === ok) return
+            if (ok && recovery.contains(document.activeElement)) log.focus({preventScroll: true})
+            // Keep the newest reply in view as the retry row takes space.
+            const follow = atEnd()
+            recovery.hidden = ok
+            if (follow) log.scrollTop = log.scrollHeight
           }, {once: true})
         })
         entries.addEventListener("htmx:beforeSwap", event => {
