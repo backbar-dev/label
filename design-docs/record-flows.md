@@ -121,9 +121,16 @@ Keep the form in place while saving. Mark it busy and use
 connection drops, clear the busy state and keep the draft. Tell the person
 when the outcome is unknown. The server may have saved the change before the reply was lost.
 
-Offer a retry only if the server recognises the original token and payload
-and prevents a second write. Otherwise let the person check the saved
-record alongside the draft first.
+Offer a retry only when the server can recognise a repeat submission
+and prevent a second write. Send the original token and the exact values
+submitted the first time.
+
+Without a token, keep the draft open and let the person check the saved
+records. A shared list may show only the latest 50 notes. A missing note
+could be older, filtered out or still on its way. Someone else may have
+written the same words. Tell the person when the save is still uncertain.
+Keep the draft out of the lookup URL. If the app allows a second copy, ask the
+person to confirm that choice before sending the same text again.
 
 If the submitted choices stay locked until confirmation, include their
 labels in the locked region. A click on a label can still change a radio
@@ -135,9 +142,10 @@ Test these cases against a disposable server and count writes.
 | Interruption | What to check |
 |---|---|
 | Press Enter twice during a slow save | One submission reaches the server. |
-| Disconnect before the write | The draft stays visible and a retry saves it once. |
-| Lose the reply after the write | Retrying the same submission leaves one write in total. |
+| Disconnect before a write with a token | The draft stays visible. Retrying with the same token saves it once. |
+| Lose the reply after a write with a token | Retrying with the same token leaves one write in total. |
 | Someone else corrects the record before retry | Show the current value and preserve the correction. |
+| Lose the reply without a token, then add 50 newer notes | Checking the list keeps the draft and sends no write. Pressing Enter again cannot silently add a copy. |
 
 ### When a search overlaps a save
 
@@ -155,9 +163,10 @@ the original action cannot add another write.
 
 ### When typing continues during a save
 
-Keep the submitted value and its token separate from the editable draft.
-After a lost reply, show which value the retry will send. Keep the later
-draft visible. Enable its save only when the first outcome is known.
+For a retry, keep the submitted value and its token separate from the
+editable draft. After a lost reply, show which value the retry will send.
+Keep the later draft visible. Enable its save only when the first outcome
+is known.
 A successful retry confirms the first value. Leave the newer text alone
 until the person saves it with a fresh token.
 
