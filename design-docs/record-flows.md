@@ -165,6 +165,31 @@ Keep track of outstanding requests outside the replaceable editor.
 An editor can leave the page before its request finishes. Check recovery
 both in place and [after reopening](../cmd/showcase/README.md#retry-while-a-later-draft-exists).
 
+### When a report includes a photo
+
+Send a report with a photo. Change the description or choose another
+photo while the server is still saving. Try three replies.
+
+| Reply for the earlier report | What the person sees |
+|---|---|
+| A receipt | Confirmation of the earlier save. The new draft stays open and unsent. |
+| A possible duplicate | A choice to send a separate report only if the details and photo still match. |
+| No reply | A way to check the saved reports without losing the current draft. |
+
+Keep the file input outside the HTMX swap. Replace only the feedback on
+a correction. A receipt sent with `HX-Redirect` can still take the person
+away before a swap. For an edited draft, handle that receipt in
+`htmx:beforeOnLoad` on the form. Cancel only the obsolete navigation.
+Keep sign-in and other redirects working.
+
+Try the same correction with scripts off. A full page clears the file
+picker. If someone chose a photo, ask them to choose it again or explicitly
+continue without it. Check that an empty picker alone cannot save a report
+without the photo.
+
+After a receipt, send the second draft with the replacement photo. Open
+both reports and check which photo belongs to each.
+
 ### Reopening a record before the reply
 
 A replacement form has its own submit button. Disabling the original
