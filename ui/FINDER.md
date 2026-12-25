@@ -506,6 +506,15 @@ Keep only one autofocus target. A fragment link can scroll an already
 visible row to the top. [Check both focus and position](../cmd/showcase/README.md#check-a-native-return)
 on a list longer than the screen.
 
+Some apps already return to a fragment instead of using autofocus.
+Keep the record link’s unique ID in the Back link for keyboard use,
+modified clicks and visits without scripts. If a tap or click leaves
+a focus ring around the whole row, send just that plain pointer
+activation to an ID on the enclosing list item. Keep the same filters
+and page. Tab should reach the record link first, with visible focus
+and no jump. If the record has moved off the page, give the return
+target a link to that record. Leave keyboard outlines intact.
+
 For a multi-field editor, leave the fragment off the form action.
 A fixed target such as `/save#venue` can take focus from another
 invalid field and follow a redirect back to the list. Choose the

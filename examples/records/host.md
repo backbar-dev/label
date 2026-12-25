@@ -115,6 +115,12 @@ the space it takes up. Account for the bottom of the screen as well
 as the top. The example uses that space when revealing a result. Leave
 it at the browser default when the whole screen is available.
 
+Scroll far enough to reveal any shortcut back to the top. Try the last
+button in the bottom navigation. If the shortcut covers it, reserve a
+place for the shortcut in the header instead. Keep that space while
+the shortcut is hidden so the title stays still. Use `visibility: hidden`
+to keep a hidden button out of the tab order.
+
 ## Use the existing Gas layout
 
 1. Pin Label in the app and [copy the chosen pack](../../README.md).
