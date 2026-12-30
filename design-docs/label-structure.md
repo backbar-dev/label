@@ -134,7 +134,7 @@ failed result, and compare two records. Record errors and observations; do not
 claim a usability improvement from screenshots alone. A named style-selection
 contract comes after these compatibility findings, not before them.
 
-The [six-pack collection](pack-collection.md) records intent and iteration.
+The [six-pack collection](pack-collection.md) records the design intent and review status.
 [Design creation](design-creation.md) provides the entry routes and review cycle;
 [illustration creation](illustration-creation.md) extends it to artwork.
 [Adoption and feedback](adoption-and-feedback.md) assigns organisation preferences,
